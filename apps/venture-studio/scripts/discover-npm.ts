@@ -1,0 +1,41 @@
+// Runs the npm side of discovery and writes a raw corpus. Read-only; no database.
+//   pnpm --filter @hl-bos/venture-studio-app discover:npm <out.json> [--limit N]
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { normaliseRepoUrl, npmSearchPlan, runNpmDiscovery, type NpmSearchFn } from "@hl-bos/venture-studio";
+
+const out = process.argv[2];
+const li = process.argv.indexOf("--limit");
+const limit = li > 0 ? Number(process.argv[li + 1]) : npmSearchPlan().length;
+if (!out) { console.error("usage: discover-npm.ts <out.json> [--limit N]"); process.exit(2); }
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const search: NpmSearchFn = async (text, from, size) => {
+  await sleep(1000);
+  const url = `https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(text)}&size=${size}&from=${from}`;
+  const raw = execFileSync("curl", ["-sS", "--fail", "-m", "60", url], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const j = JSON.parse(raw);
+  return {
+    total: j.total,
+    packages: j.objects.map((o: any) => ({
+      name: o.package.name,
+      version: o.package.version,
+      description: o.package.description ?? null,
+      keywords: o.package.keywords ?? [],
+      license: typeof o.package.license === "string" ? o.package.license : null,
+      weeklyDownloads: o.downloads?.weekly ?? 0,
+      monthlyDownloads: o.downloads?.monthly ?? 0,
+      updated: o.updated ?? null,
+      repositoryUrl: normaliseRepoUrl(o.package.links?.repository),
+      npmUrl: o.package.links?.npm ?? `https://www.npmjs.com/package/${o.package.name}`,
+    })),
+  };
+};
+
+const run = await runNpmDiscovery(npmSearchPlan().slice(0, limit), search, {
+  onProgress: (r, done, total) => {
+    writeFileSync(out, JSON.stringify(r, null, 1));
+    console.log(`[${done}/${total}] unique packages so far: ${r.packages.length}`);
+  },
+});
+console.log(`searches ${run.queries.length} (failed ${run.queries.filter((q) => q.status === "failed").length}) · unique packages ${run.packages.length}`);

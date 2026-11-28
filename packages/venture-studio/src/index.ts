@@ -12,6 +12,7 @@ export * from "./notebook";
 export * from "./discovery-matrix";
 export * from "./discovery-runner";
 export * from "./triage";
+export * from "./npm-discovery";
 export * from "./catalog";
 export * from "./scoring";
 export * from "./portfolios";

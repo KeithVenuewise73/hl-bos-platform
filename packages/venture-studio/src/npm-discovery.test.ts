@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { keywordFor, normaliseRepoUrl, npmSearchPlan, runNpmDiscovery, triageNpm, type NpmPage, type NpmSearchFn } from "./npm-discovery";
+
+const pkg = (name: string, o: Partial<NpmPage["packages"][number]> = {}): NpmPage["packages"][number] => ({
+  name, version: "1.0.0", description: null, keywords: [], license: "MIT", weeklyDownloads: 1,
+  monthlyDownloads: 4, updated: null, repositoryUrl: null, npmUrl: `https://www.npmjs.com/package/${name}`, ...o,
+});
+
+describe("npm discovery", () => {
+  it("turns topic qualifiers into keywords and skips anything else", () => {
+    expect(keywordFor("topic:invoicing")).toBe("invoicing");
+    expect(keywordFor('"alternative to" in:readme')).toBeNull();
+    expect(npmSearchPlan().length).toBeGreaterThan(100);
+  });
+  it("normalises repository links so they can be matched to GitHub", () => {
+    expect(normaliseRepoUrl("git+https://github.com/Foo/Bar.git")).toBe("https://github.com/foo/bar");
+    expect(normaliseRepoUrl("git@github.com:Foo/Bar.git")).toBe("https://github.com/foo/bar");
+    expect(normaliseRepoUrl("https://gitlab.com/a/b")).toBeNull();
+    expect(normaliseRepoUrl(null)).toBeNull();
+  });
+  it("dedupes by package name, records every finder, and records failures", async () => {
+    const search: NpmSearchFn = async (text) => {
+      if (text === "keywords:bad") throw new Error("HTTP 500");
+      return { total: 1, packages: [pkg("shared")] };
+    };
+    const run = await runNpmDiscovery(
+      [{ categoryKey: "a", keyword: "a" }, { categoryKey: "b", keyword: "b" }, { categoryKey: "c", keyword: "bad" }], search);
+    expect(run.packages).toHaveLength(1);
+    expect(run.packages[0]!.foundBy.map((f) => f.categoryKey)).toEqual(["a", "b"]);
+    expect(run.queries[2]).toMatchObject({ status: "failed", error: "HTTP 500" });
+  });
+  it("ranks each area by weekly downloads", () => {
+    const mk = (name: string, w: number, desc: string, cat: string) => ({ ...pkg(name, { weeklyDownloads: w, description: desc }), foundBy: [{ categoryKey: cat, keyword: cat }] });
+    const t = triageNpm([
+      mk("small-wms", 10, "warehouse inventory management", "inventory-management"),
+      mk("big-wms", 5000, "warehouse inventory management", "inventory-management"),
+      mk("other", 99999, "a thing", "api"),
+    ]);
+    expect(t.areas["logistics"]!.top.map((p) => p.name)).toEqual(["big-wms", "small-wms"]);
+    expect(t.areas["outside-core"]!.top.map((p) => p.name)).toEqual(["other"]);
+  });
+});
