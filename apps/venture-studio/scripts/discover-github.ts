@@ -41,7 +41,13 @@ const search: SearchFn = async (query, page, perPage) => {
   };
 };
 
-const run = await runDiscovery(DISCOVERY_QUERIES.slice(0, limit), search, { maxPages });
-writeFileSync(out, JSON.stringify(run, null, 1));
+// Save after EVERY query so an interrupted sweep never loses what it found.
+const run = await runDiscovery(DISCOVERY_QUERIES.slice(0, limit), search, {
+  maxPages,
+  onProgress: (r, done, total) => {
+    writeFileSync(out, JSON.stringify(r, null, 1));
+    console.log(`[${done}/${total}] unique repositories so far: ${r.opportunities.length}`);
+  },
+});
 const failed = run.queries.filter((q) => q.status === "failed").length;
 console.log(`queries ${run.queries.length} (failed ${failed}) · unique repositories ${run.opportunities.length}`);

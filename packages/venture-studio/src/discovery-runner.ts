@@ -57,11 +57,18 @@ export function canonicalRepoUrl(url: string): string {
 export async function runDiscovery(
   queries: readonly DiscoveryQuery[],
   search: SearchFn,
-  opts: { maxPages?: number } = {},
+  opts: { maxPages?: number; onProgress?: (run: DiscoveryRun, done: number, total: number) => void } = {},
 ): Promise<DiscoveryRun> {
   const maxPages = Math.min(opts.maxPages ?? PAGINATION.maxPagesPerQuery, PAGINATION.maxPagesPerQuery);
   const found = new Map<string, FoundOpportunity>();
   const outcomes: QueryOutcome[] = [];
+
+  const snapshot = (): DiscoveryRun => ({
+    matrixVersion: MATRIX_VERSION,
+    dedupeKey: DEDUPE_KEY,
+    queries: [...outcomes],
+    opportunities: [...found.values()],
+  });
 
   for (const q of queries) {
     let total = 0;
@@ -93,6 +100,7 @@ export async function runDiscovery(
       hardLimited: total > PAGINATION.maxResultsPerQuery,
       ...(error ? { error } : {}),
     });
+    opts.onProgress?.(snapshot(), outcomes.length, queries.length);
   }
-  return { matrixVersion: MATRIX_VERSION, dedupeKey: DEDUPE_KEY, queries: outcomes, opportunities: [...found.values()] };
+  return snapshot();
 }

@@ -44,6 +44,13 @@ describe("runDiscovery", () => {
     expect(run.opportunities).toHaveLength(101);
   });
 
+  it("reports progress after every query", async () => {
+    const seen: number[] = [];
+    const search: SearchFn = async () => ({ totalCount: 1, items: [hit("https://github.com/a/b")] });
+    await runDiscovery([q("a::POPULAR"), q("b::POPULAR")], search, { onProgress: (r, done) => seen.push(done + r.queries.length * 10) });
+    expect(seen).toEqual([11, 22]);
+  });
+
   it("canonicalises", () => {
     expect(canonicalRepoUrl("https://GitHub.com/A/B.git/")).toBe("https://github.com/a/b");
   });
