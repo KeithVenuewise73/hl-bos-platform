@@ -14,6 +14,9 @@ export interface RepoHit {
   fullName: string;
   description: string | null;
   stars: number;
+  forks: number;
+  openIssues: number;
+  archived: boolean;
   language: string | null;
   license: string | null;
   pushedAt: string | null;

@@ -4,7 +4,7 @@ import type { DiscoveryQuery } from "./discovery-matrix";
 
 const hit = (url: string): RepoHit => ({
   repositoryUrl: url, fullName: url.split("github.com/")[1] ?? url, description: null,
-  stars: 1, language: null, license: null, pushedAt: null, topics: [],
+  stars: 1, forks: 0, openIssues: 0, archived: false, language: null, license: null, pushedAt: null, topics: [],
 });
 const q = (id: string): DiscoveryQuery => ({
   id, categoryKey: id.split("::")[0]!, categoryLabel: "x", pattern: "POPULAR", query: `q-${id}`,
