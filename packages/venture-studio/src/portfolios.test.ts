@@ -8,6 +8,7 @@ import {
   QUALIFICATION_THRESHOLD,
   SPORTS,
   VENUES_EVENTS_MEDIA,
+  WEBSITE_AGENCIES,
   TRANSFORMATION,
   bestCoreMatch,
   matchPortfolio,
@@ -25,12 +26,13 @@ const subject = (over: Partial<MatchSubject> = {}): MatchSubject => ({
 });
 
 describe("portfolio definitions", () => {
-  it("defines the five repository portfolios the CEO named", () => {
+  it("defines the six repository portfolios the CEO named", () => {
     expect(ALL_PORTFOLIOS.map((p) => p.key)).toEqual([
       "logistics",
       "transformation",
       "sports",
       "venues-events-media",
+      "website-agencies",
       "outside-core",
     ]);
   });
@@ -46,6 +48,24 @@ describe("portfolio definitions", () => {
       VENUES_EVENTS_MEDIA,
     );
     expect(media.value).toBe(0);
+  });
+
+  it("matches website-agency and video-highlight products, but not a lone generic word", () => {
+    const agency = matchPortfolio(
+      { category: null, title: "sitekit", summary: "White-label website builder for agencies with client portal", topics: [] },
+      WEBSITE_AGENCIES,
+    );
+    expect(agency.value).toBeGreaterThanOrEqual(0.35);
+    const blog = matchPortfolio(
+      { category: null, title: "myblog", summary: "A personal blog with themes and a portfolio page", topics: [] },
+      WEBSITE_AGENCIES,
+    );
+    expect(blog.value).toBe(0);
+    const hype = matchPortfolio(
+      { category: null, title: "reelmaker", summary: "Automatic highlights and hype video maker for game film", topics: [] },
+      SPORTS,
+    );
+    expect(hype.value).toBeGreaterThanOrEqual(0.35);
   });
 
   it("ranks outside-core on popularity — ranking it on HLG fit would defeat its purpose", () => {

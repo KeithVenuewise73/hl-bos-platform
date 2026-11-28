@@ -178,6 +178,15 @@ export const TRANSFORMATION: PortfolioDefinition = {
     "saas",
     "erp",
     "onboarding",
+    "service business",
+    "business operating system",
+    "client portal",
+    "job management",
+    "dispatch",
+    "contractor",
+    "salon",
+    "barber",
+    "restaurant",
   ],
   supportingTerms: [
     "lead",
@@ -243,6 +252,11 @@ export const SPORTS: PortfolioDefinition = {
     "wrestling",
     "gymnastics",
     "swimming",
+    "team calendar",
+    "sports calendar",
+    "game schedule",
+    "hype video",
+    "highlight reel",
   ],
   supportingTerms: [
     "schedule",
@@ -317,6 +331,15 @@ export const VENUES_EVENTS_MEDIA: PortfolioDefinition = {
     "community events",
     "fundraising",
     "sponsors",
+    "highlight reel",
+    "highlight reels",
+    "hype video",
+    "video highlights",
+    "automatic highlights",
+    "video clipping",
+    "montage",
+    "social video",
+    "video editing",
   ],
   supportingTerms: [
     "schedule",
@@ -337,6 +360,63 @@ export const VENUES_EVENTS_MEDIA: PortfolioDefinition = {
     "5 Star Community Events",
     "JerseySort",
     "DateSort",
+  ],
+};
+
+/**
+ * Website build agencies — building, selling and servicing client websites.
+ * HLG sells this (Herman Legacy Digital, the Instant Site Builder), so the
+ * vocabulary is agency delivery: site/page builders, CMS, templates, client
+ * hand-off, SEO and white-label. Generic words ("website", "blog", "theme")
+ * are supporting only, so a personal blog engine does not qualify by itself.
+ */
+export const WEBSITE_AGENCIES: PortfolioDefinition = {
+  key: "website-agencies",
+  label: "Website Build Agencies",
+  rankBy: "suitability",
+  targetSize: 100,
+  categories: ["cms", "static-site-generators"],
+  coreTerms: [
+    "website builder",
+    "site builder",
+    "page builder",
+    "landing page builder",
+    "drag and drop",
+    "headless cms",
+    "cms",
+    "web design",
+    "website templates",
+    "client sites",
+    "white label",
+    "white-label",
+    "agency",
+    "agencies",
+    "freelancers",
+    "seo",
+    "multi-tenant",
+    "multi tenant",
+    "client portal",
+    "web agency",
+    "static site",
+    "site generator",
+  ],
+  supportingTerms: [
+    "website",
+    "websites",
+    "templates",
+    "template",
+    "themes",
+    "hosting",
+    "forms",
+    "analytics",
+    "blog",
+    "portfolio",
+  ],
+  hlgContext: [
+    "Herman Legacy Digital",
+    "HLG Instant Site Builder",
+    "HLG Presence Scanner",
+    "HLD Creative Studios",
   ],
 };
 
@@ -364,12 +444,14 @@ export const CORE_PORTFOLIOS: readonly PortfolioDefinition[] = [
   TRANSFORMATION,
   SPORTS,
   VENUES_EVENTS_MEDIA,
+  WEBSITE_AGENCIES,
 ];
 export const ALL_PORTFOLIOS: readonly PortfolioDefinition[] = [
   LOGISTICS,
   TRANSFORMATION,
   SPORTS,
   VENUES_EVENTS_MEDIA,
+  WEBSITE_AGENCIES,
   OUTSIDE_CORE,
 ];
 
