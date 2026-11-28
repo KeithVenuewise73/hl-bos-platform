@@ -30,10 +30,10 @@ let cache: { key: string; value: LocalDiscovery } | null = null;
 /** Newest corpus by completeness first (more queries done), then recency. */
 export function loadLocalDiscovery(): LocalDiscovery {
   const dir = discoveryDir();
-  if (!existsSync(dir)) return { state: "none", dir };
-  const files = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => {
+  if (!existsSync(/*turbopackIgnore: true*/ dir)) return { state: "none", dir };
+  const files = readdirSync(/*turbopackIgnore: true*/ dir).filter((f) => f.endsWith(".json")).map((f) => {
     const p = path.join(/*turbopackIgnore: true*/ dir, f);
-    return { f, p, mtime: statSync(p).mtimeMs, size: statSync(p).size };
+    return { f, p, mtime: statSync(/*turbopackIgnore: true*/ p).mtimeMs, size: statSync(/*turbopackIgnore: true*/ p).size };
   });
   if (files.length === 0) return { state: "none", dir };
 
@@ -43,7 +43,7 @@ export function loadLocalDiscovery(): LocalDiscovery {
   let best: { f: string; mtime: number; run: DiscoveryRun } | null = null;
   for (const x of files) {
     try {
-      const run = JSON.parse(readFileSync(x.p, "utf8")) as DiscoveryRun;
+      const run = JSON.parse(readFileSync(/*turbopackIgnore: true*/ x.p, "utf8")) as DiscoveryRun;
       if (!Array.isArray(run.queries) || !Array.isArray(run.opportunities)) continue;
       if (!best || run.queries.length > best.run.queries.length ||
           (run.queries.length === best.run.queries.length && x.mtime > best.mtime)) {
