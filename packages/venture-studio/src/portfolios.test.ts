@@ -7,6 +7,7 @@ import {
   OUTSIDE_CORE,
   QUALIFICATION_THRESHOLD,
   SPORTS,
+  VENUES_EVENTS_MEDIA,
   TRANSFORMATION,
   bestCoreMatch,
   matchPortfolio,
@@ -24,13 +25,27 @@ const subject = (over: Partial<MatchSubject> = {}): MatchSubject => ({
 });
 
 describe("portfolio definitions", () => {
-  it("defines the four repository portfolios the CEO named", () => {
+  it("defines the five repository portfolios the CEO named", () => {
     expect(ALL_PORTFOLIOS.map((p) => p.key)).toEqual([
       "logistics",
       "transformation",
       "sports",
+      "venues-events-media",
       "outside-core",
     ]);
+  });
+
+  it("covers Venuewise and 5 Star operations, and does not claim bare 'streaming' or 'schedule'", () => {
+    const m = matchPortfolio(
+      { category: null, title: "gallery-app", summary: "Sports photography photo gallery for teams and photographers", topics: [] },
+      VENUES_EVENTS_MEDIA,
+    );
+    expect(m.value).toBeGreaterThanOrEqual(0.35);
+    const media = matchPortfolio(
+      { category: null, title: "media-server", summary: "Self-hosted streaming and schedule dashboard", topics: [] },
+      VENUES_EVENTS_MEDIA,
+    );
+    expect(media.value).toBe(0);
   });
 
   it("ranks outside-core on popularity — ranking it on HLG fit would defeat its purpose", () => {

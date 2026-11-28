@@ -271,6 +271,76 @@ export const SPORTS: PortfolioDefinition = {
 };
 
 /**
+ * Venues, events and sports-media operations — the businesses behind
+ * Venuewise and 5 Star Sports Media / 5 Star Community Events.
+ *
+ * DERIVED FROM THE CATALOG, NOT GUESSED: the catalog records Venuewise as the
+ * source of scheduling, booking, documents, sports and media-operation
+ * capabilities, and 5 Star Sports Media as team photo galleries, game photos
+ * and JerseySort/DateSort photo handling, alongside 5 Star Community Events.
+ * Terms here are the vocabulary of those operations. If the CEO's description
+ * of either business differs, this list is the one place to correct.
+ */
+export const VENUES_EVENTS_MEDIA: PortfolioDefinition = {
+  key: "venues-events-media",
+  label: "Venues, Events & Sports Media Operations (Venuewise, 5 Star)",
+  rankBy: "suitability",
+  targetSize: 100,
+  categories: ["events-ticketing", "photography"],
+  coreTerms: [
+    "venue",
+    "venues",
+    "venue management",
+    "event management",
+    "event registration",
+    "ticketing",
+    "tickets",
+    "reservations",
+    "booking",
+    "bookings",
+    "photo gallery",
+    "photo galleries",
+    "photographer",
+    "photographers",
+    "sports photography",
+    "event photography",
+    "photo management",
+    "photo sorting",
+    "team photos",
+    "game photos",
+    "live streaming",
+    "broadcast",
+    "waiver",
+    "waivers",
+    "volunteer",
+    "volunteers",
+    "community events",
+    "fundraising",
+    "sponsors",
+  ],
+  supportingTerms: [
+    "schedule",
+    "calendar",
+    "payments",
+    "gallery",
+    "photos",
+    "video",
+    "documents",
+    "e-sign",
+    "check-in",
+    "attendees",
+    "community",
+  ],
+  hlgContext: [
+    "Venuewise",
+    "5 Star Sports Media",
+    "5 Star Community Events",
+    "JerseySort",
+    "DateSort",
+  ],
+};
+
+/**
  * Outside-core is defined by EXCLUSION and ranked on POPULARITY.
  *
  * Both choices are deliberate. Ranking it on HLG fit would recreate exactly
@@ -293,11 +363,13 @@ export const CORE_PORTFOLIOS: readonly PortfolioDefinition[] = [
   LOGISTICS,
   TRANSFORMATION,
   SPORTS,
+  VENUES_EVENTS_MEDIA,
 ];
 export const ALL_PORTFOLIOS: readonly PortfolioDefinition[] = [
   LOGISTICS,
   TRANSFORMATION,
   SPORTS,
+  VENUES_EVENTS_MEDIA,
   OUTSIDE_CORE,
 ];
 
