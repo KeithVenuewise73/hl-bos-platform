@@ -9,7 +9,7 @@ import { DISCOVERY_QUERIES, triage, type DiscoveryRun, type Triage } from "@hl-b
  * anywhere, and nothing is invented: no file means an honest empty state.
  */
 export function discoveryDir(): string {
-  return process.env["VSTUDIO_DISCOVERY_DIR"] ?? path.resolve(process.cwd(), "../../.hlbos/discovery");
+  return process.env["VSTUDIO_DISCOVERY_DIR"] ?? path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../../.hlbos/discovery");
 }
 
 export interface LocalDiscovery {
@@ -32,7 +32,7 @@ export function loadLocalDiscovery(): LocalDiscovery {
   const dir = discoveryDir();
   if (!existsSync(dir)) return { state: "none", dir };
   const files = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => {
-    const p = path.join(dir, f);
+    const p = path.join(/*turbopackIgnore: true*/ dir, f);
     return { f, p, mtime: statSync(p).mtimeMs, size: statSync(p).size };
   });
   if (files.length === 0) return { state: "none", dir };
