@@ -114,10 +114,12 @@ export function triageNpm(packages: readonly NpmPackage[], topN = 25): NpmTriage
   const placed = packages.map((p) => {
     let area = "outside-core", best = 0;
     for (const def of CORE_PORTFOLIOS) {
-      for (const f of p.foundBy) {
-        const m = matchPortfolio({ category: f.categoryKey, title: p.name, summary: p.description ?? "", topics: p.keywords }, def);
-        if (m.value > best) { best = m.value; area = def.key; }
-      }
+      // The search keyword is NOT evidence of an area on npm: keywords are loose
+      // ("integration" tags integration TESTS as readily as integration platforms,
+      // which put @testing-library in Business Transformation). So no category
+      // provenance — a package must say it in its own name, description or keywords.
+      const m = matchPortfolio({ category: null, title: p.name, summary: p.description ?? "", topics: p.keywords }, def);
+      if (m.value > best) { best = m.value; area = def.key; }
     }
     if (best < QUALIFICATION_THRESHOLD) area = "outside-core";
     return { ...p, area };

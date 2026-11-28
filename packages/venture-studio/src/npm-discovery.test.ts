@@ -29,6 +29,12 @@ describe("npm discovery", () => {
     expect(run.packages[0]!.foundBy.map((f) => f.categoryKey)).toEqual(["a", "b"]);
     expect(run.queries[2]).toMatchObject({ status: "failed", error: "HTTP 500" });
   });
+  it("does not place a package in an area just because a loose search keyword found it", () => {
+    const t = triageNpm([{ ...pkg("@testing-library/dom", { weeklyDownloads: 9e7, description: "Simple and complete DOM testing utilities", keywords: ["testing", "integration"] }),
+      foundBy: [{ categoryKey: "integration-ipaas", keyword: "integration" }] }]);
+    expect(t.areas["transformation"]!.count).toBe(0);
+    expect(t.areas["outside-core"]!.count).toBe(1);
+  });
   it("ranks each area by weekly downloads", () => {
     const mk = (name: string, w: number, desc: string, cat: string) => ({ ...pkg(name, { weeklyDownloads: w, description: desc }), foundBy: [{ categoryKey: cat, keyword: cat }] });
     const t = triageNpm([
