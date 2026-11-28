@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "clean": "rm -rf .next dist *.tsbuildinfo",
-    "discover:github": "tsx scripts/discover-github.ts"
+    "discover:github": "tsx scripts/discover-github.ts",
+    "triage": "tsx scripts/triage.ts"
   },
   "dependencies": {
     "@hl-bos/catalog": "workspace:*",
