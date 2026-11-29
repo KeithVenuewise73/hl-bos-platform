@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  fetchJsonWithRetry,
   keywordFor,
   normaliseRepoUrl,
   npmSearchPlan,
@@ -88,5 +89,52 @@ describe("npm discovery", () => {
       "small-wms",
     ]);
     expect(t.areas["outside-core"]!.top.map((p) => p.name)).toEqual(["other"]);
+  });
+});
+
+describe("fetchJsonWithRetry", () => {
+  const ok = (body: unknown) => ({
+    ok: true,
+    status: 200,
+    json: () => Promise.resolve(body),
+  });
+  const bad = (status: number) => ({
+    ok: false,
+    status,
+    json: () => Promise.resolve(null),
+  });
+  const sequence = (...rs: ReturnType<typeof ok | typeof bad>[]) => {
+    let i = 0;
+    return () => Promise.resolve(rs[Math.min(i++, rs.length - 1)]!);
+  };
+
+  it("slows down and retries on 429, then succeeds", async () => {
+    const waits: number[] = [];
+    const out = await fetchJsonWithRetry(
+      sequence(bad(429), bad(429), ok({ a: 1 })),
+      (ms) => {
+        waits.push(ms);
+        return Promise.resolve();
+      },
+    );
+    expect(out).toEqual({ a: 1 });
+    expect(waits).toEqual([5_000, 15_000]);
+  });
+
+  it("gives up after the last retry and says so, never pretending", async () => {
+    await expect(
+      fetchJsonWithRetry(sequence(bad(429)), () => Promise.resolve()),
+    ).rejects.toThrow("npm answered HTTP 429");
+  });
+
+  it("does not retry a real error like 404", async () => {
+    const waits: number[] = [];
+    await expect(
+      fetchJsonWithRetry(sequence(bad(404)), (ms) => {
+        waits.push(ms);
+        return Promise.resolve();
+      }),
+    ).rejects.toThrow("HTTP 404");
+    expect(waits).toEqual([]);
   });
 });

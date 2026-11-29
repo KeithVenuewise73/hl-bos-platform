@@ -3,6 +3,7 @@
 import { writeFileSync } from "node:fs";
 import { argValue, makeReporter } from "./job-status";
 import {
+  fetchJsonWithRetry,
   normaliseRepoUrl,
   npmSearchPlan,
   runNpmDiscovery,
@@ -34,13 +35,14 @@ interface NpmSearch {
   objects: NpmObject[];
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const search: NpmSearchFn = async (text, from, size) => {
   await sleep(1000);
   const url = `https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(text)}&size=${size}&from=${from}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-  if (!res.ok) throw new Error(`npm answered HTTP ${res.status}`);
-  const j = (await res.json()) as NpmSearch;
+  const j = (await fetchJsonWithRetry(
+    () => fetch(url, { signal: AbortSignal.timeout(60_000) }),
+    sleep,
+  )) as NpmSearch;
   return {
     total: j.total,
     packages: j.objects.map((o) => ({

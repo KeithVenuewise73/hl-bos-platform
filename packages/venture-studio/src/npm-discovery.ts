@@ -179,3 +179,33 @@ export function triageNpm(packages: readonly NpmPackage[], topN = 25): NpmTriage
   }
   return { total: packages.length, areas };
 }
+
+/** Waits between retries when npm says "too many requests" (HTTP 429) or has a hiccup (5xx). */
+export const NPM_RETRY_DELAYS_MS = [5_000, 15_000, 45_000] as const;
+
+export interface HttpResponseLike {
+  ok: boolean;
+  status: number;
+  json(): Promise<unknown>;
+}
+
+/**
+ * GET a JSON document, slowing down and retrying on 429/5xx. Any other failure
+ * is final. After the last retry the failure is reported, never hidden.
+ * Pure: the fetch and the sleep are injected.
+ */
+export async function fetchJsonWithRetry(
+  get: () => Promise<HttpResponseLike>,
+  sleep: (ms: number) => Promise<void>,
+  delays: readonly number[] = NPM_RETRY_DELAYS_MS,
+): Promise<unknown> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await get();
+    if (res.ok) return res.json();
+    const retryable = res.status === 429 || res.status >= 500;
+    if (!retryable || attempt >= delays.length) {
+      throw new Error(`npm answered HTTP ${res.status}`);
+    }
+    await sleep(delays[attempt]!);
+  }
+}
