@@ -29,8 +29,7 @@ export default function Discovery() {
       ) : (
         <>
           <p style={{ color: colors.dim, fontSize: 13 }}>
-            From <code>{d.file}</code>, saved{" "}
-            {d.savedAt?.slice(0, 16).replace("T", " ")} UTC.{" "}
+            From <code>{d.file}</code> ({d.origin}), run on {d.ranOn}.{" "}
             {d.partial ? (
               <Badge tone="warn">
                 partial: {d.queriesDone} of {d.queriesExpected} searches
@@ -112,7 +111,7 @@ export default function Discovery() {
       ) : (
         <>
           <p style={{ color: colors.dim, fontSize: 13 }}>
-            From <code>{n.file}</code> · {n.searches} searches
+            From <code>{n.file}</code> ({n.origin}) · {n.searches} searches
             {n.failed ? `, ${n.failed} failed` : ""} · {n.triage.total.toLocaleString()}{" "}
             packages. Ranked by <strong>weekly installs</strong> (measured by npm). HLG
             suitability is <strong>not computed for npm yet</strong>.
