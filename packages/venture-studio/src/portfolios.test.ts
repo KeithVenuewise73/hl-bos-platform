@@ -39,12 +39,22 @@ describe("portfolio definitions", () => {
 
   it("covers Venuewise and 5 Star operations, and does not claim bare 'streaming' or 'schedule'", () => {
     const m = matchPortfolio(
-      { category: null, title: "gallery-app", summary: "Sports photography photo gallery for teams and photographers", topics: [] },
+      {
+        category: null,
+        title: "gallery-app",
+        summary: "Sports photography photo gallery for teams and photographers",
+        topics: [],
+      },
       VENUES_EVENTS_MEDIA,
     );
     expect(m.value).toBeGreaterThanOrEqual(0.35);
     const media = matchPortfolio(
-      { category: null, title: "media-server", summary: "Self-hosted streaming and schedule dashboard", topics: [] },
+      {
+        category: null,
+        title: "media-server",
+        summary: "Self-hosted streaming and schedule dashboard",
+        topics: [],
+      },
       VENUES_EVENTS_MEDIA,
     );
     expect(media.value).toBe(0);
@@ -52,17 +62,32 @@ describe("portfolio definitions", () => {
 
   it("matches website-agency and video-highlight products, but not a lone generic word", () => {
     const agency = matchPortfolio(
-      { category: null, title: "sitekit", summary: "White-label website builder for agencies with client portal", topics: [] },
+      {
+        category: null,
+        title: "sitekit",
+        summary: "White-label website builder for agencies with client portal",
+        topics: [],
+      },
       WEBSITE_AGENCIES,
     );
     expect(agency.value).toBeGreaterThanOrEqual(0.35);
     const blog = matchPortfolio(
-      { category: null, title: "myblog", summary: "A personal blog with themes and a portfolio page", topics: [] },
+      {
+        category: null,
+        title: "myblog",
+        summary: "A personal blog with themes and a portfolio page",
+        topics: [],
+      },
       WEBSITE_AGENCIES,
     );
     expect(blog.value).toBe(0);
     const hype = matchPortfolio(
-      { category: null, title: "reelmaker", summary: "Automatic highlights and hype video maker for game film", topics: [] },
+      {
+        category: null,
+        title: "reelmaker",
+        summary: "Automatic highlights and hype video maker for game film",
+        topics: [],
+      },
       SPORTS,
     );
     expect(hype.value).toBeGreaterThanOrEqual(0.35);

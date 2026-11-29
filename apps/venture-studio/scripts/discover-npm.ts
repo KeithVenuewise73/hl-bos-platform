@@ -2,12 +2,20 @@
 //   pnpm --filter @hl-bos/venture-studio-app discover:npm <out.json> [--limit N]
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { normaliseRepoUrl, npmSearchPlan, runNpmDiscovery, type NpmSearchFn } from "@hl-bos/venture-studio";
+import {
+  normaliseRepoUrl,
+  npmSearchPlan,
+  runNpmDiscovery,
+  type NpmSearchFn,
+} from "@hl-bos/venture-studio";
 
 const out = process.argv[2];
 const li = process.argv.indexOf("--limit");
 const limit = li > 0 ? Number(process.argv[li + 1]) : npmSearchPlan().length;
-if (!out) { console.error("usage: discover-npm.ts <out.json> [--limit N]"); process.exit(2); }
+if (!out) {
+  console.error("usage: discover-npm.ts <out.json> [--limit N]");
+  process.exit(2);
+}
 
 interface NpmObject {
   package: {
@@ -30,7 +38,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const search: NpmSearchFn = async (text, from, size) => {
   await sleep(1000);
   const url = `https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(text)}&size=${size}&from=${from}`;
-  const raw = execFileSync("curl", ["-sS", "--fail", "-m", "60", url], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const raw = execFileSync("curl", ["-sS", "--fail", "-m", "60", url], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
   const j = JSON.parse(raw) as NpmSearch;
   return {
     total: j.total,
@@ -55,4 +66,6 @@ const run = await runNpmDiscovery(npmSearchPlan().slice(0, limit), search, {
     console.log(`[${done}/${total}] unique packages so far: ${r.packages.length}`);
   },
 });
-console.log(`searches ${run.queries.length} (failed ${run.queries.filter((q) => q.status === "failed").length}) · unique packages ${run.packages.length}`);
+console.log(
+  `searches ${run.queries.length} (failed ${run.queries.filter((q) => q.status === "failed").length}) · unique packages ${run.packages.length}`,
+);

@@ -1,7 +1,15 @@
 import "server-only";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { DISCOVERY_QUERIES, triage, triageNpm, type DiscoveryRun, type NpmRun, type NpmTriage, type Triage } from "@hl-bos/venture-studio";
+import {
+  DISCOVERY_QUERIES,
+  triage,
+  triageNpm,
+  type DiscoveryRun,
+  type NpmRun,
+  type NpmTriage,
+  type Triage,
+} from "@hl-bos/venture-studio";
 
 /**
  * Reads the discovery corpus that lives ON THIS COMPUTER and triages it.
@@ -9,7 +17,10 @@ import { DISCOVERY_QUERIES, triage, triageNpm, type DiscoveryRun, type NpmRun, t
  * anywhere, and nothing is invented: no file means an honest empty state.
  */
 export function discoveryDir(): string {
-  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../../.hlbos/discovery");
+  return path.resolve(
+    /*turbopackIgnore: true*/ process.cwd(),
+    "../../.hlbos/discovery",
+  );
 }
 
 export interface LocalDiscovery {
@@ -31,10 +42,17 @@ let cache: { key: string; value: LocalDiscovery } | null = null;
 export function loadLocalDiscovery(): LocalDiscovery {
   const dir = discoveryDir();
   if (!existsSync(/*turbopackIgnore: true*/ dir)) return { state: "none", dir };
-  const files = readdirSync(/*turbopackIgnore: true*/ dir).filter((f) => f.startsWith("github-") && f.endsWith(".json")).map((f) => {
-    const p = path.join(/*turbopackIgnore: true*/ dir, f);
-    return { f, p, mtime: statSync(/*turbopackIgnore: true*/ p).mtimeMs, size: statSync(/*turbopackIgnore: true*/ p).size };
-  });
+  const files = readdirSync(/*turbopackIgnore: true*/ dir)
+    .filter((f) => f.startsWith("github-") && f.endsWith(".json"))
+    .map((f) => {
+      const p = path.join(/*turbopackIgnore: true*/ dir, f);
+      return {
+        f,
+        p,
+        mtime: statSync(/*turbopackIgnore: true*/ p).mtimeMs,
+        size: statSync(/*turbopackIgnore: true*/ p).size,
+      };
+    });
   if (files.length === 0) return { state: "none", dir };
 
   const key = files.map((x) => `${x.f}:${x.mtime}:${x.size}`).join("|");
@@ -43,10 +61,15 @@ export function loadLocalDiscovery(): LocalDiscovery {
   let best: { f: string; mtime: number; run: DiscoveryRun } | null = null;
   for (const x of files) {
     try {
-      const run = JSON.parse(readFileSync(/*turbopackIgnore: true*/ x.p, "utf8")) as DiscoveryRun;
+      const run = JSON.parse(
+        readFileSync(/*turbopackIgnore: true*/ x.p, "utf8"),
+      ) as DiscoveryRun;
       if (!Array.isArray(run.queries) || !Array.isArray(run.opportunities)) continue;
-      if (!best || run.queries.length > best.run.queries.length ||
-          (run.queries.length === best.run.queries.length && x.mtime > best.mtime)) {
+      if (
+        !best ||
+        run.queries.length > best.run.queries.length ||
+        (run.queries.length === best.run.queries.length && x.mtime > best.mtime)
+      ) {
         best = { f: x.f, mtime: x.mtime, run };
       }
     } catch {
@@ -66,7 +89,11 @@ export function loadLocalDiscovery(): LocalDiscovery {
     failed: best.run.queries.filter((q) => q.status === "failed").length,
     hardLimited: best.run.queries.filter((q) => q.hardLimited).length,
     partial: best.run.queries.length < expected,
-    triage: triage(best.run.opportunities, new Date(best.mtime).toISOString().slice(0, 10), 25),
+    triage: triage(
+      best.run.opportunities,
+      new Date(best.mtime).toISOString().slice(0, 10),
+      25,
+    ),
   };
   cache = { key, value };
   return value;
@@ -86,7 +113,9 @@ let npmCache: { key: string; value: LocalNpm } | null = null;
 export function loadLocalNpm(): LocalNpm {
   const dir = discoveryDir();
   if (!existsSync(/*turbopackIgnore: true*/ dir)) return { state: "none" };
-  const names = readdirSync(/*turbopackIgnore: true*/ dir).filter((f) => f.startsWith("npm-") && f.endsWith(".json")).sort();
+  const names = readdirSync(/*turbopackIgnore: true*/ dir)
+    .filter((f) => f.startsWith("npm-") && f.endsWith(".json"))
+    .sort();
   const f = names[names.length - 1];
   if (!f) return { state: "none" };
   const p = path.join(/*turbopackIgnore: true*/ dir, f);
@@ -95,7 +124,8 @@ export function loadLocalNpm(): LocalNpm {
   if (npmCache?.key === key) return npmCache.value;
   try {
     const run = JSON.parse(readFileSync(/*turbopackIgnore: true*/ p, "utf8")) as NpmRun;
-    if (!Array.isArray(run.packages) || !Array.isArray(run.queries)) return { state: "none" };
+    if (!Array.isArray(run.packages) || !Array.isArray(run.queries))
+      return { state: "none" };
     const value: LocalNpm = {
       state: "ready",
       file: f,

@@ -40,7 +40,20 @@ const search: SearchFn = async (query, page, perPage) => {
   await sleep(2100); // GitHub Search ceiling: 30 requests/minute
   const raw = execFileSync(
     "gh",
-    ["api", "-X", "GET", "search/repositories", "-f", `q=${query}`, "-f", `per_page=${perPage}`, "-f", `page=${page}`, "-f", "sort=stars"],
+    [
+      "api",
+      "-X",
+      "GET",
+      "search/repositories",
+      "-f",
+      `q=${query}`,
+      "-f",
+      `per_page=${perPage}`,
+      "-f",
+      `page=${page}`,
+      "-f",
+      "sort=stars",
+    ],
     { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
   );
   const j = JSON.parse(raw) as GhSearch;
@@ -67,8 +80,12 @@ const run = await runDiscovery(DISCOVERY_QUERIES.slice(0, limit), search, {
   maxPages,
   onProgress: (r, done, total) => {
     writeFileSync(out, JSON.stringify(r, null, 1));
-    console.log(`[${done}/${total}] unique repositories so far: ${r.opportunities.length}`);
+    console.log(
+      `[${done}/${total}] unique repositories so far: ${r.opportunities.length}`,
+    );
   },
 });
 const failed = run.queries.filter((q) => q.status === "failed").length;
-console.log(`queries ${run.queries.length} (failed ${failed}) · unique repositories ${run.opportunities.length}`);
+console.log(
+  `queries ${run.queries.length} (failed ${failed}) · unique repositories ${run.opportunities.length}`,
+);

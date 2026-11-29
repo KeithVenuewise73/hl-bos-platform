@@ -28,15 +28,43 @@ export const TRIAGE_VERSION = "2026-11-28-v1" as const;
 
 /** Name/description/topic signals that a repository is learning material or a list, not software. */
 export const NOT_A_PRODUCT_TERMS = [
-  "awesome", "awesome-list", "curated list", "list of", "cheatsheet", "cheat sheet",
-  "tutorial", "tutorials", "courses", "curriculum", "interview", "interview-questions",
-  "free books", "ebook", "ebooks", "handbook", "study guide",
-  "leetcode", "dotfiles", "resources", "collection of", "boilerplate list", "public apis",
-  "bootcamp", "lecture", "lectures", "textbook", "workshop", 
+  "awesome",
+  "awesome-list",
+  "curated list",
+  "list of",
+  "cheatsheet",
+  "cheat sheet",
+  "tutorial",
+  "tutorials",
+  "courses",
+  "curriculum",
+  "interview",
+  "interview-questions",
+  "free books",
+  "ebook",
+  "ebooks",
+  "handbook",
+  "study guide",
+  "leetcode",
+  "dotfiles",
+  "resources",
+  "collection of",
+  "boilerplate list",
+  "public apis",
+  "bootcamp",
+  "lecture",
+  "lectures",
+  "textbook",
+  "workshop",
 ] as const;
 
-export function notAProduct(r: Pick<FoundOpportunity, "fullName" | "description" | "topics">): string[] {
-  const hay = [r.fullName, r.description ?? "", ...r.topics].join(" ").toLowerCase().replace(/[_/\\]+/g, " ");
+export function notAProduct(
+  r: Pick<FoundOpportunity, "fullName" | "description" | "topics">,
+): string[] {
+  const hay = [r.fullName, r.description ?? "", ...r.topics]
+    .join(" ")
+    .toLowerCase()
+    .replace(/[_/\\]+/g, " ");
   return NOT_A_PRODUCT_TERMS.filter((t) => containsTerm(hay, t));
 }
 
@@ -62,7 +90,10 @@ export interface Triage {
   total: number;
   flaggedNotProduct: number;
   considered: number;
-  areas: Record<string, { label: string; rankedBy: string; count: number; top: TriagedRepo[] }>;
+  areas: Record<
+    string,
+    { label: string; rankedBy: string; count: number; top: TriagedRepo[] }
+  >;
 }
 
 function percentileWithin(values: number[], v: number): number {
@@ -72,7 +103,11 @@ function percentileWithin(values: number[], v: number): number {
   return below / (values.length - 1);
 }
 
-export function triage(corpus: readonly FoundOpportunity[], asOf: string, topN = 100): Triage {
+export function triage(
+  corpus: readonly FoundOpportunity[],
+  asOf: string,
+  topN = 100,
+): Triage {
   const products = corpus.filter((r) => notAProduct(r).length === 0);
 
   // Percentiles are computed within each repository's first-found category.
@@ -90,9 +125,15 @@ export function triage(corpus: readonly FoundOpportunity[], asOf: string, topN =
     const primary = r.foundBy[0]!;
     const e = byCat.get(primary.categoryKey)!;
     const base: ScoringInput = {
-      stars: r.stars, forks: r.forks ?? null, openIssues: r.openIssues ?? null,
-      pushedAt: r.pushedAt, archived: r.archived ?? false, topics: r.topics,
-      license: r.license, language: r.language, category: primary.categoryKey,
+      stars: r.stars,
+      forks: r.forks ?? null,
+      openIssues: r.openIssues ?? null,
+      pushedAt: r.pushedAt,
+      archived: r.archived ?? false,
+      topics: r.topics,
+      license: r.license,
+      language: r.language,
+      category: primary.categoryKey,
       searchPattern: primary.pattern,
       starsPercentileInCategory: percentileWithin(e.stars, r.stars),
       forksPercentileInCategory: percentileWithin(e.forks, r.forks ?? 0),
@@ -105,28 +146,61 @@ export function triage(corpus: readonly FoundOpportunity[], asOf: string, topN =
     let areaBasis = "no overlap with HLG's current domains";
     for (const def of CORE_PORTFOLIOS) {
       for (const cat of cats) {
-        const subject: MatchSubject = { category: cat, title: r.fullName, summary: r.description ?? "", topics: r.topics };
+        const subject: MatchSubject = {
+          category: cat,
+          title: r.fullName,
+          summary: r.description ?? "",
+          topics: r.topics,
+        };
         const m = matchPortfolio(subject, def);
-        if (m.value > areaValue) { areaValue = m.value; area = def.key; areaBasis = m.basis; }
+        if (m.value > areaValue) {
+          areaValue = m.value;
+          area = def.key;
+          areaBasis = m.basis;
+        }
       }
     }
-    if (areaValue < QUALIFICATION_THRESHOLD) { area = "outside-core"; areaValue = 0; areaBasis = "no overlap with HLG's current domains"; }
+    if (areaValue < QUALIFICATION_THRESHOLD) {
+      area = "outside-core";
+      areaValue = 0;
+      areaBasis = "no overlap with HLG's current domains";
+    }
 
     return {
-      fullName: r.fullName, url: r.repositoryUrl, description: r.description, stars: r.stars,
-      language: r.language, license: r.license,
+      fullName: r.fullName,
+      url: r.repositoryUrl,
+      description: r.description,
+      stars: r.stars,
+      language: r.language,
+      license: r.license,
       popularity: popularityScore(base).score,
       suitability: suitabilityScore(base, { value: areaValue, basis: areaBasis }).score,
-      area, areaBasis, categories: cats, notAProductReasons: [],
+      area,
+      areaBasis,
+      categories: cats,
+      notAProductReasons: [],
     };
   });
 
   const areas: Triage["areas"] = {};
   for (const def of ALL_PORTFOLIOS) {
     const members = scored.filter((s) => s.area === def.key);
-    const key: "suitability" | "popularity" = def.rankBy === "popularity" ? "popularity" : "suitability";
+    const key: "suitability" | "popularity" =
+      def.rankBy === "popularity" ? "popularity" : "suitability";
     members.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1) || b.stars - a.stars);
-    areas[def.key] = { label: def.label, rankedBy: key, count: members.length, top: members.slice(0, topN) };
+    areas[def.key] = {
+      label: def.label,
+      rankedBy: key,
+      count: members.length,
+      top: members.slice(0, topN),
+    };
   }
-  return { version: TRIAGE_VERSION, asOf, total: corpus.length, flaggedNotProduct: corpus.length - products.length, considered: products.length, areas };
+  return {
+    version: TRIAGE_VERSION,
+    asOf,
+    total: corpus.length,
+    flaggedNotProduct: corpus.length - products.length,
+    considered: products.length,
+    areas,
+  };
 }

@@ -4,7 +4,12 @@ import { loadLocalDiscovery, loadLocalNpm } from "@/lib/discovery-local";
 
 export const dynamic = "force-dynamic";
 
-const cell = { padding: "6px 8px", borderBottom: `1px solid ${colors.border}`, fontSize: 12.5, verticalAlign: "top" } as const;
+const cell = {
+  padding: "6px 8px",
+  borderBottom: `1px solid ${colors.border}`,
+  fontSize: 12.5,
+  verticalAlign: "top",
+} as const;
 
 export default function Discovery() {
   const d = loadLocalDiscovery();
@@ -24,20 +29,28 @@ export default function Discovery() {
       ) : (
         <>
           <p style={{ color: colors.dim, fontSize: 13 }}>
-            From <code>{d.file}</code>, saved {d.savedAt?.slice(0, 16).replace("T", " ")} UTC.{" "}
+            From <code>{d.file}</code>, saved{" "}
+            {d.savedAt?.slice(0, 16).replace("T", " ")} UTC.{" "}
             {d.partial ? (
-              <Badge tone="warn">partial: {d.queriesDone} of {d.queriesExpected} searches</Badge>
+              <Badge tone="warn">
+                partial: {d.queriesDone} of {d.queriesExpected} searches
+              </Badge>
             ) : (
               <Badge tone="good">complete: {d.queriesDone} searches</Badge>
             )}{" "}
             {d.failed ? <Badge tone="warn">{d.failed} failed</Badge> : null}{" "}
-            {d.hardLimited ? <Badge tone="neutral">{d.hardLimited} hit GitHub&apos;s 1,000-result cap</Badge> : null}
+            {d.hardLimited ? (
+              <Badge tone="neutral">
+                {d.hardLimited} hit GitHub&apos;s 1,000-result cap
+              </Badge>
+            ) : null}
           </p>
           <p style={{ color: colors.dim, fontSize: 13 }}>
             {d.triage.total.toLocaleString()} repositories found ·{" "}
-            {d.triage.flaggedNotProduct.toLocaleString()} flagged as reading lists or courses (kept, not scored) ·{" "}
-            {d.triage.considered.toLocaleString()} scored. Popularity is measured; HLG suitability is{" "}
-            <strong>estimated</strong>. Market size, customers, pricing and competitors are{" "}
+            {d.triage.flaggedNotProduct.toLocaleString()} flagged as reading lists or
+            courses (kept, not scored) · {d.triage.considered.toLocaleString()} scored.
+            Popularity is measured; HLG suitability is <strong>estimated</strong>.
+            Market size, customers, pricing and competitors are{" "}
             <strong>not yet researched</strong>.
           </p>
           {Object.entries(d.triage.areas).map(([key, a]) => (
@@ -49,8 +62,12 @@ export default function Discovery() {
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead>
                   <tr style={{ textAlign: "left", color: colors.dim }}>
-                    <th style={cell}>#</th><th style={cell}>Repository</th><th style={cell}>Stars</th>
-                    <th style={cell}>Pop.</th><th style={cell}>Suit.</th><th style={cell}>Licence</th>
+                    <th style={cell}>#</th>
+                    <th style={cell}>Repository</th>
+                    <th style={cell}>Stars</th>
+                    <th style={cell}>Pop.</th>
+                    <th style={cell}>Suit.</th>
+                    <th style={cell}>Licence</th>
                     <th style={cell}>What it is</th>
                   </tr>
                 </thead>
@@ -59,7 +76,12 @@ export default function Discovery() {
                     <tr key={r.url}>
                       <td style={cell}>{i + 1}</td>
                       <td style={cell}>
-                        <a href={r.url} target="_blank" rel="noreferrer" style={{ color: colors.accent }}>
+                        <a
+                          href={r.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ color: colors.accent }}
+                        >
                           {r.fullName}
                         </a>
                       </td>
@@ -67,7 +89,9 @@ export default function Discovery() {
                       <td style={cell}>{r.popularity ?? "–"}</td>
                       <td style={cell}>{r.suitability ?? "–"}</td>
                       <td style={cell}>{r.license ?? "–"}</td>
-                      <td style={{ ...cell, color: colors.dim }}>{(r.description ?? "").slice(0, 140)}</td>
+                      <td style={{ ...cell, color: colors.dim }}>
+                        {(r.description ?? "").slice(0, 140)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -81,24 +105,32 @@ export default function Discovery() {
       {n.state === "none" || !n.triage ? (
         <Card title="No npm results on this computer yet">
           <p style={{ color: colors.dim, fontSize: 13, margin: 0 }}>
-            npm is where JavaScript and TypeScript building blocks are published. Nothing
-            has been fetched here, so nothing is shown.
+            npm is where JavaScript and TypeScript building blocks are published.
+            Nothing has been fetched here, so nothing is shown.
           </p>
         </Card>
       ) : (
         <>
           <p style={{ color: colors.dim, fontSize: 13 }}>
-            From <code>{n.file}</code> · {n.searches} searches{n.failed ? `, ${n.failed} failed` : ""} ·{" "}
-            {n.triage.total.toLocaleString()} packages. Ranked by <strong>weekly installs</strong>{" "}
-            (measured by npm). HLG suitability is <strong>not computed for npm yet</strong>.
+            From <code>{n.file}</code> · {n.searches} searches
+            {n.failed ? `, ${n.failed} failed` : ""} · {n.triage.total.toLocaleString()}{" "}
+            packages. Ranked by <strong>weekly installs</strong> (measured by npm). HLG
+            suitability is <strong>not computed for npm yet</strong>.
           </p>
           {Object.entries(n.triage.areas).map(([key, a]) => (
-            <Card key={key} title={`${a.label} — ${a.count.toLocaleString()} packages`} sub={`Top ${a.top.length} by weekly installs.`}>
+            <Card
+              key={key}
+              title={`${a.label} — ${a.count.toLocaleString()} packages`}
+              sub={`Top ${a.top.length} by weekly installs.`}
+            >
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead>
                   <tr style={{ textAlign: "left", color: colors.dim }}>
-                    <th style={cell}>#</th><th style={cell}>Package</th><th style={cell}>Weekly installs</th>
-                    <th style={cell}>Licence</th><th style={cell}>What it is</th>
+                    <th style={cell}>#</th>
+                    <th style={cell}>Package</th>
+                    <th style={cell}>Weekly installs</th>
+                    <th style={cell}>Licence</th>
+                    <th style={cell}>What it is</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -106,11 +138,20 @@ export default function Discovery() {
                     <tr key={p.name}>
                       <td style={cell}>{i + 1}</td>
                       <td style={cell}>
-                        <a href={p.npmUrl} target="_blank" rel="noreferrer" style={{ color: colors.accent }}>{p.name}</a>
+                        <a
+                          href={p.npmUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ color: colors.accent }}
+                        >
+                          {p.name}
+                        </a>
                       </td>
                       <td style={cell}>{p.weeklyDownloads.toLocaleString()}</td>
                       <td style={cell}>{p.license ?? "–"}</td>
-                      <td style={{ ...cell, color: colors.dim }}>{(p.description ?? "").slice(0, 140)}</td>
+                      <td style={{ ...cell, color: colors.dim }}>
+                        {(p.description ?? "").slice(0, 140)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

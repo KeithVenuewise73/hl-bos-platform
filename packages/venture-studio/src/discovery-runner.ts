@@ -7,7 +7,12 @@
  * ONLY on canonical repository URL; record hard-limited queries, never
  * silently truncate; record failed queries, never hide them.
  */
-import { DEDUPE_KEY, MATRIX_VERSION, PAGINATION, type DiscoveryQuery } from "./discovery-matrix";
+import {
+  DEDUPE_KEY,
+  MATRIX_VERSION,
+  PAGINATION,
+  type DiscoveryQuery,
+} from "./discovery-matrix";
 
 export interface RepoHit {
   repositoryUrl: string;
@@ -29,7 +34,11 @@ export interface SearchPage {
 }
 
 /** One page (1-based) of results for a query string. May throw. */
-export type SearchFn = (query: string, page: number, perPage: number) => Promise<SearchPage>;
+export type SearchFn = (
+  query: string,
+  page: number,
+  perPage: number,
+) => Promise<SearchPage>;
 
 export interface QueryOutcome {
   queryId: string;
@@ -54,15 +63,25 @@ export interface DiscoveryRun {
 }
 
 export function canonicalRepoUrl(url: string): string {
-  return url.trim().replace(/\/+$/, "").replace(/\.git$/i, "").toLowerCase();
+  return url
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\.git$/i, "")
+    .toLowerCase();
 }
 
 export async function runDiscovery(
   queries: readonly DiscoveryQuery[],
   search: SearchFn,
-  opts: { maxPages?: number; onProgress?: (run: DiscoveryRun, done: number, total: number) => void } = {},
+  opts: {
+    maxPages?: number;
+    onProgress?: (run: DiscoveryRun, done: number, total: number) => void;
+  } = {},
 ): Promise<DiscoveryRun> {
-  const maxPages = Math.min(opts.maxPages ?? PAGINATION.maxPagesPerQuery, PAGINATION.maxPagesPerQuery);
+  const maxPages = Math.min(
+    opts.maxPages ?? PAGINATION.maxPagesPerQuery,
+    PAGINATION.maxPagesPerQuery,
+  );
   const found = new Map<string, FoundOpportunity>();
   const outcomes: QueryOutcome[] = [];
 

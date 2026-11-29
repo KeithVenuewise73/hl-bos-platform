@@ -9,7 +9,12 @@
  * for npm yet, and this says so rather than inventing a number.
  */
 import { DISCOVERY_CATEGORIES } from "./discovery-matrix";
-import { ALL_PORTFOLIOS, CORE_PORTFOLIOS, matchPortfolio, QUALIFICATION_THRESHOLD } from "./portfolios";
+import {
+  ALL_PORTFOLIOS,
+  CORE_PORTFOLIOS,
+  matchPortfolio,
+  QUALIFICATION_THRESHOLD,
+} from "./portfolios";
 
 export const NPM_PAGE_SIZE = 250; // the registry's maximum
 export const NPM_MAX_PAGES = 3;
@@ -33,7 +38,11 @@ export interface NpmPage {
   total: number;
   packages: Omit<NpmPackage, "foundBy">[];
 }
-export type NpmSearchFn = (text: string, from: number, size: number) => Promise<NpmPage>;
+export type NpmSearchFn = (
+  text: string,
+  from: number,
+  size: number,
+) => Promise<NpmPage>;
 
 export interface NpmQueryOutcome {
   categoryKey: string;
@@ -66,25 +75,40 @@ export function npmSearchPlan(): { categoryKey: string; keyword: string }[] {
 
 export function normaliseRepoUrl(raw: string | null | undefined): string | null {
   if (!raw) return null;
-  const m = /github\.com[/:]([^/\s]+)\/([^/\s#]+?)(?:\.git)?(?:[#/].*)?$/i.exec(raw.trim());
+  const m = /github\.com[/:]([^/\s]+)\/([^/\s#]+?)(?:\.git)?(?:[#/].*)?$/i.exec(
+    raw.trim(),
+  );
   return m ? `https://github.com/${m[1]}/${m[2]}`.toLowerCase() : null;
 }
 
 export async function runNpmDiscovery(
   plan: readonly { categoryKey: string; keyword: string }[],
   search: NpmSearchFn,
-  opts: { maxPages?: number; onProgress?: (run: NpmRun, done: number, total: number) => void } = {},
+  opts: {
+    maxPages?: number;
+    onProgress?: (run: NpmRun, done: number, total: number) => void;
+  } = {},
 ): Promise<NpmRun> {
   const maxPages = opts.maxPages ?? NPM_MAX_PAGES;
   const found = new Map<string, NpmPackage>();
   const outcomes: NpmQueryOutcome[] = [];
-  const snapshot = (): NpmRun => ({ source: "npm", queries: [...outcomes], packages: [...found.values()] });
+  const snapshot = (): NpmRun => ({
+    source: "npm",
+    queries: [...outcomes],
+    packages: [...found.values()],
+  });
 
   for (const p of plan) {
-    let total = 0, obtained = 0, error: string | undefined;
+    let total = 0,
+      obtained = 0,
+      error: string | undefined;
     try {
       for (let page = 0; page < maxPages; page++) {
-        const res = await search(`keywords:${p.keyword}`, page * NPM_PAGE_SIZE, NPM_PAGE_SIZE);
+        const res = await search(
+          `keywords:${p.keyword}`,
+          page * NPM_PAGE_SIZE,
+          NPM_PAGE_SIZE,
+        );
         total = res.total;
         for (const pkg of res.packages) {
           obtained++;
@@ -98,7 +122,14 @@ export async function runNpmDiscovery(
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     }
-    outcomes.push({ categoryKey: p.categoryKey, keyword: p.keyword, status: error ? "failed" : "ok", total, obtained, ...(error ? { error } : {}) });
+    outcomes.push({
+      categoryKey: p.categoryKey,
+      keyword: p.keyword,
+      status: error ? "failed" : "ok",
+      total,
+      obtained,
+      ...(error ? { error } : {}),
+    });
     opts.onProgress?.(snapshot(), outcomes.length, plan.length);
   }
   return snapshot();
@@ -106,27 +137,44 @@ export async function runNpmDiscovery(
 
 export interface NpmTriage {
   total: number;
-  areas: Record<string, { label: string; count: number; top: (NpmPackage & { area: string })[] }>;
+  areas: Record<
+    string,
+    { label: string; count: number; top: (NpmPackage & { area: string })[] }
+  >;
 }
 
 /** Place every package in an HLG area (same rules as GitHub), rank by weekly downloads. */
 export function triageNpm(packages: readonly NpmPackage[], topN = 25): NpmTriage {
   const placed = packages.map((p) => {
-    let area = "outside-core", best = 0;
+    let area = "outside-core",
+      best = 0;
     for (const def of CORE_PORTFOLIOS) {
       // The search keyword is NOT evidence of an area on npm: keywords are loose
       // ("integration" tags integration TESTS as readily as integration platforms,
       // which put @testing-library in Business Transformation). So no category
       // provenance — a package must say it in its own name, description or keywords.
-      const m = matchPortfolio({ category: null, title: p.name, summary: p.description ?? "", topics: p.keywords }, def);
-      if (m.value > best) { best = m.value; area = def.key; }
+      const m = matchPortfolio(
+        {
+          category: null,
+          title: p.name,
+          summary: p.description ?? "",
+          topics: p.keywords,
+        },
+        def,
+      );
+      if (m.value > best) {
+        best = m.value;
+        area = def.key;
+      }
     }
     if (best < QUALIFICATION_THRESHOLD) area = "outside-core";
     return { ...p, area };
   });
   const areas: NpmTriage["areas"] = {};
   for (const def of ALL_PORTFOLIOS) {
-    const m = placed.filter((p) => p.area === def.key).sort((a, b) => b.weeklyDownloads - a.weeklyDownloads);
+    const m = placed
+      .filter((p) => p.area === def.key)
+      .sort((a, b) => b.weeklyDownloads - a.weeklyDownloads);
     areas[def.key] = { label: def.label, count: m.length, top: m.slice(0, topN) };
   }
   return { total: packages.length, areas };
