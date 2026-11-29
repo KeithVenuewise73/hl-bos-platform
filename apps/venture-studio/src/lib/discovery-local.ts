@@ -9,7 +9,7 @@ import { DISCOVERY_QUERIES, triage, triageNpm, type DiscoveryRun, type NpmRun, t
  * anywhere, and nothing is invented: no file means an honest empty state.
  */
 export function discoveryDir(): string {
-  return process.env["VSTUDIO_DISCOVERY_DIR"] ?? path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../../.hlbos/discovery");
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../../.hlbos/discovery");
 }
 
 export interface LocalDiscovery {

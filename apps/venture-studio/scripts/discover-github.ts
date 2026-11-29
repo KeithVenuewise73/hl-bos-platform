@@ -17,6 +17,24 @@ if (!out) {
   process.exit(2);
 }
 
+interface GhRepo {
+  html_url: string;
+  full_name: string;
+  description: string | null;
+  stargazers_count: number;
+  forks_count: number;
+  open_issues_count: number;
+  archived: boolean;
+  language: string | null;
+  license: { spdx_id: string | null } | null;
+  pushed_at: string | null;
+  topics?: string[];
+}
+interface GhSearch {
+  total_count: number;
+  items: GhRepo[];
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const search: SearchFn = async (query, page, perPage) => {
   await sleep(2100); // GitHub Search ceiling: 30 requests/minute
@@ -25,10 +43,10 @@ const search: SearchFn = async (query, page, perPage) => {
     ["api", "-X", "GET", "search/repositories", "-f", `q=${query}`, "-f", `per_page=${perPage}`, "-f", `page=${page}`, "-f", "sort=stars"],
     { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
   );
-  const j = JSON.parse(raw);
+  const j = JSON.parse(raw) as GhSearch;
   return {
     totalCount: j.total_count,
-    items: j.items.map((r: any) => ({
+    items: j.items.map((r) => ({
       repositoryUrl: r.html_url,
       fullName: r.full_name,
       description: r.description,

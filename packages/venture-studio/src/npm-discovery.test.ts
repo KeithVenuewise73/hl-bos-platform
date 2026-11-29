@@ -19,10 +19,10 @@ describe("npm discovery", () => {
     expect(normaliseRepoUrl(null)).toBeNull();
   });
   it("dedupes by package name, records every finder, and records failures", async () => {
-    const search: NpmSearchFn = async (text) => {
-      if (text === "keywords:bad") throw new Error("HTTP 500");
-      return { total: 1, packages: [pkg("shared")] };
-    };
+    const search: NpmSearchFn = (text) =>
+      text === "keywords:bad"
+        ? Promise.reject(new Error("HTTP 500"))
+        : Promise.resolve({ total: 1, packages: [pkg("shared")] });
     const run = await runNpmDiscovery(
       [{ categoryKey: "a", keyword: "a" }, { categoryKey: "b", keyword: "b" }, { categoryKey: "c", keyword: "bad" }], search);
     expect(run.packages).toHaveLength(1);

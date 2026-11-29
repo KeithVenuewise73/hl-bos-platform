@@ -9,15 +9,32 @@ const li = process.argv.indexOf("--limit");
 const limit = li > 0 ? Number(process.argv[li + 1]) : npmSearchPlan().length;
 if (!out) { console.error("usage: discover-npm.ts <out.json> [--limit N]"); process.exit(2); }
 
+interface NpmObject {
+  package: {
+    name: string;
+    version: string;
+    description?: string;
+    keywords?: string[];
+    license?: unknown;
+    links?: { repository?: string; npm?: string };
+  };
+  downloads?: { weekly?: number; monthly?: number };
+  updated?: string;
+}
+interface NpmSearch {
+  total: number;
+  objects: NpmObject[];
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const search: NpmSearchFn = async (text, from, size) => {
   await sleep(1000);
   const url = `https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(text)}&size=${size}&from=${from}`;
   const raw = execFileSync("curl", ["-sS", "--fail", "-m", "60", url], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  const j = JSON.parse(raw);
+  const j = JSON.parse(raw) as NpmSearch;
   return {
     total: j.total,
-    packages: j.objects.map((o: any) => ({
+    packages: j.objects.map((o) => ({
       name: o.package.name,
       version: o.package.version,
       description: o.package.description ?? null,

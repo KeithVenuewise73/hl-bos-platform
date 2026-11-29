@@ -12,22 +12,24 @@ const q = (id: string): DiscoveryQuery => ({
 
 describe("runDiscovery", () => {
   it("dedupes on canonical URL only and records every finder", async () => {
-    const search: SearchFn = async (query) => ({
-      totalCount: 2,
-      items: query === "q-a::POPULAR"
-        ? [hit("https://github.com/Foo/Bar"), hit("https://github.com/x/y")]
-        : [hit("https://github.com/foo/bar.git/")],
-    });
+    const search: SearchFn = (query) =>
+      Promise.resolve({
+        totalCount: 2,
+        items:
+          query === "q-a::POPULAR"
+            ? [hit("https://github.com/Foo/Bar"), hit("https://github.com/x/y")]
+            : [hit("https://github.com/foo/bar.git/")],
+      });
     const run = await runDiscovery([q("a::POPULAR"), q("b::POPULAR")], search);
     expect(run.opportunities).toHaveLength(2);
     expect(run.opportunities[0]!.foundBy.map((f) => f.queryId)).toEqual(["a::POPULAR", "b::POPULAR"]);
   });
 
   it("records failures and hard limits instead of hiding them", async () => {
-    const search: SearchFn = async (query) => {
-      if (query === "q-bad::POPULAR") throw new Error("HTTP 422");
-      return { totalCount: 5000, items: [hit("https://github.com/a/b")] };
-    };
+    const search: SearchFn = (query) =>
+      query === "q-bad::POPULAR"
+        ? Promise.reject(new Error("HTTP 422"))
+        : Promise.resolve({ totalCount: 5000, items: [hit("https://github.com/a/b")] });
     const run = await runDiscovery([q("big::POPULAR"), q("bad::POPULAR")], search);
     expect(run.queries[0]).toMatchObject({ status: "ok", hardLimited: true, totalCount: 5000 });
     expect(run.queries[1]).toMatchObject({ status: "failed", error: "HTTP 422" });
@@ -35,9 +37,12 @@ describe("runDiscovery", () => {
 
   it("pages until results run out", async () => {
     const pages: number[] = [];
-    const search: SearchFn = async (_q, page, per) => {
+    const search: SearchFn = (_q, page, per) => {
       pages.push(page);
-      return { totalCount: per + 1, items: page === 1 ? Array.from({ length: per }, (_, i) => hit(`https://github.com/a/r${i}`)) : [hit("https://github.com/a/last")] };
+      return Promise.resolve({
+        totalCount: per + 1,
+        items: page === 1 ? Array.from({ length: per }, (_, i) => hit(`https://github.com/a/r${i}`)) : [hit("https://github.com/a/last")],
+      });
     };
     const run = await runDiscovery([q("p::POPULAR")], search);
     expect(pages).toEqual([1, 2]);
@@ -46,7 +51,7 @@ describe("runDiscovery", () => {
 
   it("reports progress after every query", async () => {
     const seen: number[] = [];
-    const search: SearchFn = async () => ({ totalCount: 1, items: [hit("https://github.com/a/b")] });
+    const search: SearchFn = () => Promise.resolve({ totalCount: 1, items: [hit("https://github.com/a/b")] });
     await runDiscovery([q("a::POPULAR"), q("b::POPULAR")], search, { onProgress: (r, done) => seen.push(done + r.queries.length * 10) });
     expect(seen).toEqual([11, 22]);
   });
