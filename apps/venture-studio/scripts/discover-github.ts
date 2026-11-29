@@ -4,6 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { DISCOVERY_QUERIES, runDiscovery, type SearchFn } from "@hl-bos/venture-studio";
+import { argValue, makeReporter } from "./job-status";
 
 const out = process.argv[2];
 const arg = (n: string, d: number): number => {
@@ -76,15 +77,33 @@ const search: SearchFn = async (query, page, perPage) => {
 };
 
 // Save after EVERY query so an interrupted sweep never loses what it found.
+const reporter = makeReporter("github", argValue("--status"));
+// Ask GitHub something tiny. If it answers, the searches can run. (Checking "am I
+// signed in" instead would wrongly block setups where GitHub is reachable another way.)
+try {
+  execFileSync("gh", ["api", "-X", "GET", "rate_limit"], {
+    stdio: "ignore",
+    timeout: 30_000,
+  });
+} catch {
+  reporter.failed(
+    "GitHub could not be reached with the sign-in on this computer, so the GitHub search cannot run yet.",
+  );
+  console.error("GitHub could not be reached with this computer's sign-in.");
+  process.exit(3);
+}
+
 const run = await runDiscovery(DISCOVERY_QUERIES.slice(0, limit), search, {
   maxPages,
   onProgress: (r, done, total) => {
     writeFileSync(out, JSON.stringify(r, null, 1));
+    reporter.progress(done, total);
     console.log(
       `[${done}/${total}] unique repositories so far: ${r.opportunities.length}`,
     );
   },
 });
+reporter.finished();
 const failed = run.queries.filter((q) => q.status === "failed").length;
 console.log(
   `queries ${run.queries.length} (failed ${failed}) · unique repositories ${run.opportunities.length}`,

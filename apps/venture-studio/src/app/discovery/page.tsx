@@ -1,5 +1,8 @@
 import { StudioShell } from "@/components/StudioShell";
 import { Badge, Card, colors } from "@/components/ui";
+import { FetchDiscovery } from "@/components/FetchDiscovery";
+import { canRunDiscovery } from "@/lib/discovery-guard";
+import { getViewer } from "@/lib/session";
 import { loadLocalDiscovery, loadLocalNpm } from "@/lib/discovery-local";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +14,26 @@ const cell = {
   verticalAlign: "top",
 } as const;
 
-export default function Discovery() {
+export default async function Discovery() {
+  const canFetch = canRunDiscovery(await getViewer()).ok;
   const d = loadLocalDiscovery();
   const n = loadLocalNpm();
 
   return (
     <StudioShell view="discovery">
       <h1 style={{ fontSize: 20 }}>Discovery</h1>
+      {canFetch ? (
+        <Card
+          title="Fetch fresh results"
+          sub="Runs on this computer and saves here. The searches use the public GitHub and npm services."
+        >
+          <FetchDiscovery />
+        </Card>
+      ) : (
+        <p style={{ color: colors.dim, fontSize: 13 }}>
+          Fetching fresh results is available only in the local desktop Studio.
+        </p>
+      )}
       {d.state === "none" || !d.triage ? (
         <Card title="No discovery results on this computer yet">
           <p style={{ color: colors.dim, fontSize: 13, margin: 0 }}>

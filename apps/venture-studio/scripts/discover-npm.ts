@@ -1,7 +1,7 @@
 // Runs the npm side of discovery and writes a raw corpus. Read-only; no database.
 //   pnpm --filter @hl-bos/venture-studio-app discover:npm <out.json> [--limit N]
-import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { argValue, makeReporter } from "./job-status";
 import {
   normaliseRepoUrl,
   npmSearchPlan,
@@ -38,11 +38,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const search: NpmSearchFn = async (text, from, size) => {
   await sleep(1000);
   const url = `https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(text)}&size=${size}&from=${from}`;
-  const raw = execFileSync("curl", ["-sS", "--fail", "-m", "60", url], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  const j = JSON.parse(raw) as NpmSearch;
+  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`npm answered HTTP ${res.status}`);
+  const j = (await res.json()) as NpmSearch;
   return {
     total: j.total,
     packages: j.objects.map((o) => ({
@@ -60,12 +58,15 @@ const search: NpmSearchFn = async (text, from, size) => {
   };
 };
 
+const reporter = makeReporter("npm", argValue("--status"));
 const run = await runNpmDiscovery(npmSearchPlan().slice(0, limit), search, {
   onProgress: (r, done, total) => {
     writeFileSync(out, JSON.stringify(r, null, 1));
+    reporter.progress(done, total);
     console.log(`[${done}/${total}] unique packages so far: ${r.packages.length}`);
   },
 });
+reporter.finished();
 console.log(
   `searches ${run.queries.length} (failed ${run.queries.filter((q) => q.status === "failed").length}) · unique packages ${run.packages.length}`,
 );
