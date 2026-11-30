@@ -1,6 +1,6 @@
 import "server-only";
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, existsSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { discoveryDir } from "./discovery-local";
 import { viewOfStatus, type FetchSource, type JobView } from "./discovery-guard";
@@ -67,5 +67,24 @@ export function startJob(
     /* surfaced through the status file going stale; never crashes the Studio */
   });
   child.unref();
+  if (!child.pid)
+    return { ok: false, error: "The fetch could not be started on this computer." };
+
+  // Replace any old status (a previous finished or stopped run) with a fresh
+  // "running" one right now, so the page never shows the last run's result as
+  // if it were this one. The job overwrites it with real progress as it goes.
+  const now = new Date().toISOString();
+  writeFileSync(
+    /*turbopackIgnore: true*/ statusFile(source),
+    JSON.stringify({
+      state: "running",
+      source,
+      done: 0,
+      total: 0,
+      startedAt: now,
+      updatedAt: now,
+      pid: child.pid,
+    }),
+  );
   return { ok: true };
 }

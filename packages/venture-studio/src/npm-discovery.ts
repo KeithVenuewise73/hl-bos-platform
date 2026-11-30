@@ -194,17 +194,28 @@ export interface HttpResponseLike {
  * is final. After the last retry the failure is reported, never hidden.
  * Pure: the fetch and the sleep are injected.
  */
+export interface RetryOptions {
+  /** Waits between retries. Default: NPM_RETRY_DELAYS_MS. */
+  delays?: readonly number[];
+  /** Who is answering, for the plain-English error. Default: "npm". */
+  label?: string;
+  /** Which HTTP statuses are worth waiting and retrying. Default: 429 and any 5xx. */
+  retryOn?: (status: number) => boolean;
+}
+
 export async function fetchJsonWithRetry(
   get: () => Promise<HttpResponseLike>,
   sleep: (ms: number) => Promise<void>,
-  delays: readonly number[] = NPM_RETRY_DELAYS_MS,
+  opts: RetryOptions = {},
 ): Promise<unknown> {
+  const delays = opts.delays ?? NPM_RETRY_DELAYS_MS;
+  const label = opts.label ?? "npm";
+  const retryOn = opts.retryOn ?? ((st: number) => st === 429 || st >= 500);
   for (let attempt = 0; ; attempt++) {
     const res = await get();
     if (res.ok) return res.json();
-    const retryable = res.status === 429 || res.status >= 500;
-    if (!retryable || attempt >= delays.length) {
-      throw new Error(`npm answered HTTP ${res.status}`);
+    if (!retryOn(res.status) || attempt >= delays.length) {
+      throw new Error(`${label} answered HTTP ${res.status}`);
     }
     await sleep(delays[attempt]!);
   }

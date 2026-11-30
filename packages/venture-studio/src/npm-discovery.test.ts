@@ -127,6 +127,25 @@ describe("fetchJsonWithRetry", () => {
     ).rejects.toThrow("npm answered HTTP 429");
   });
 
+  it("can speak for another service and retry other statuses", async () => {
+    const waits: number[] = [];
+    const out = await fetchJsonWithRetry(
+      sequence(bad(403), ok({ b: 2 })),
+      (ms) => {
+        waits.push(ms);
+        return Promise.resolve();
+      },
+      { label: "GitHub", retryOn: (st) => st === 403 || st === 429 },
+    );
+    expect(out).toEqual({ b: 2 });
+    expect(waits).toEqual([5_000]);
+    await expect(
+      fetchJsonWithRetry(sequence(bad(401)), () => Promise.resolve(), {
+        label: "GitHub",
+      }),
+    ).rejects.toThrow("GitHub answered HTTP 401");
+  });
+
   it("does not retry a real error like 404", async () => {
     const waits: number[] = [];
     await expect(

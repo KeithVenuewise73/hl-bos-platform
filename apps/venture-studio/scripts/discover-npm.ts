@@ -61,6 +61,7 @@ const search: NpmSearchFn = async (text, from, size) => {
 };
 
 const reporter = makeReporter("npm", argValue("--status"));
+reporter.progress(0, Math.min(limit, npmSearchPlan().length)); // say how many up front
 const run = await runNpmDiscovery(npmSearchPlan().slice(0, limit), search, {
   onProgress: (r, done, total) => {
     writeFileSync(out, JSON.stringify(r, null, 1));

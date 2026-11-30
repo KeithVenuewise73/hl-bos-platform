@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/session";
 import { jobView } from "@/lib/discovery-job";
+import { publicSignInStatus } from "@/lib/github-token-file";
 
 export const dynamic = "force-dynamic";
 
@@ -12,5 +13,7 @@ export async function GET() {
     ok: true,
     github: jobView("github"),
     npm: jobView("npm"),
+    // Whether a key is saved, and whose. The key itself is never sent to the page.
+    githubSignIn: publicSignInStatus(),
   });
 }
