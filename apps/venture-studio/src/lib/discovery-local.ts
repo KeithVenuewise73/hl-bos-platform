@@ -3,9 +3,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import {
+  buildCandidates,
   DISCOVERY_QUERIES,
   triage,
   triageNpm,
+  type BuildCandidate,
   type DiscoveryRun,
   type NpmRun,
   type NpmTriage,
@@ -101,6 +103,8 @@ export interface LocalDiscovery {
   hardLimited?: number;
   partial?: boolean;
   triage?: Triage;
+  /** The best software to build, per HLG area, scored. */
+  candidates?: Record<string, BuildCandidate[]>;
 }
 
 let cache: { key: string; value: LocalDiscovery } | null = null;
@@ -119,6 +123,8 @@ export function loadLocalDiscovery(): LocalDiscovery {
   const ranOn =
     fileDate(best.found.name) ||
     new Date(best.found.mtimeMs).toISOString().slice(0, 10);
+  // 40 per area, so ranking by build score has room beyond the top 25 by fit.
+  const tri = triage(best.run.opportunities, ranOn, 40);
   const value: LocalDiscovery = {
     state: "ready",
     dir,
@@ -130,7 +136,8 @@ export function loadLocalDiscovery(): LocalDiscovery {
     failed: best.run.queries.filter((q) => q.status === "failed").length,
     hardLimited: best.run.queries.filter((q) => q.hardLimited).length,
     partial: best.run.queries.length < expected,
-    triage: triage(best.run.opportunities, ranOn, 25),
+    triage: tri,
+    candidates: buildCandidates(tri, { perArea: 4 }),
   };
   cache = { key, value };
   return value;

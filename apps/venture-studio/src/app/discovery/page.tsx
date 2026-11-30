@@ -72,7 +72,7 @@ export default async function Discovery() {
             <Card
               key={key}
               title={`${a.label} — ${a.count.toLocaleString()} repositories`}
-              sub={`Ranked by ${a.rankedBy}. Top ${a.top.length}.`}
+              sub={`Ranked by ${a.rankedBy}. Top ${Math.min(25, a.top.length)}.`}
             >
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead>
@@ -87,7 +87,7 @@ export default async function Discovery() {
                   </tr>
                 </thead>
                 <tbody>
-                  {a.top.map((r, i) => (
+                  {a.top.slice(0, 25).map((r, i) => (
                     <tr key={r.url}>
                       <td style={cell}>{i + 1}</td>
                       <td style={cell}>

@@ -80,6 +80,14 @@ export interface TriagedRepo {
   /** Best-matching HLG area, or "outside-core". */
   area: string;
   areaBasis: string;
+  /** 0–1 strength of that area match (0 for outside-core). */
+  areaValue: number;
+  topics: string[];
+  pushedAt: string | null;
+  archived: boolean;
+  forks: number;
+  /** How many separate searches turned this up. */
+  foundByCount: number;
   categories: string[];
   notAProductReasons: string[];
 }
@@ -177,6 +185,12 @@ export function triage(
       suitability: suitabilityScore(base, { value: areaValue, basis: areaBasis }).score,
       area,
       areaBasis,
+      areaValue,
+      topics: r.topics,
+      pushedAt: r.pushedAt,
+      archived: r.archived ?? false,
+      forks: r.forks ?? 0,
+      foundByCount: r.foundBy.length,
       categories: cats,
       notAProductReasons: [],
     };

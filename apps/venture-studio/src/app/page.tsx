@@ -3,7 +3,13 @@ import { Card, Grid, Empty, Badge, colors } from "@/components/ui";
 import { ProvisioningBanner } from "@/components/sections";
 import { listOpportunities } from "@/lib/data";
 import { loadLocalDiscovery, loadLocalNpm } from "@/lib/discovery-local";
-import { OPPORTUNITY_STATUSES } from "@hl-bos/venture-studio";
+import {
+  EVALUATION_DIMENSIONS,
+  NOT_RESEARCHED,
+  SCORED_DIMENSIONS,
+  SHORT_LABEL,
+  OPPORTUNITY_STATUSES,
+} from "@hl-bos/venture-studio";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +36,145 @@ export default async function Overview() {
       </p>
 
       <Card
-        title="What the search found"
-        sub="Open-source projects, sorted into the areas HLG works in"
+        title="Software we could build"
+        sub="The best candidates in each HLG area, scored. Advice only: you decide."
+      >
+        <details style={{ marginBottom: 12, fontSize: 12.5, color: colors.dim }}>
+          <summary style={{ cursor: "pointer", color: colors.text }}>
+            How to read the score (and what it does not tell you)
+          </summary>
+          <p style={{ margin: "8px 0 4px" }}>
+            The <strong>fit score</strong> (0–100) is <strong>provisional</strong>: it
+            uses the {SCORED_DIMENSIONS.length} of {EVALUATION_DIMENSIONS.length}{" "}
+            evaluation factors that can be measured today —{" "}
+            {SCORED_DIMENSIONS.map(
+              (k) => EVALUATION_DIMENSIONS.find((d) => d.key === k)?.label,
+            ).join(", ")}
+            . It tells you how well a project fits HLG and how feasible it looks to
+            build on. Every number is scored so that <strong>higher is better</strong>{" "}
+            (a high legal number means safer; a high ease number means easier). It
+            cannot tell you whether it will make money.
+          </p>
+          <p style={{ margin: "4px 0" }}>
+            <strong>Not yet researched</strong> (so not scored, and never guessed):{" "}
+            {NOT_RESEARCHED.map(
+              (k) => EVALUATION_DIMENSIONS.find((d) => d.key === k)?.label,
+            ).join(", ")}
+            . Good candidates are the ones to research next.
+          </p>
+          <p style={{ margin: "4px 0" }}>
+            <strong>What HL-BOS has</strong>
+            {
+              " is a keyword match against HL-BOS\u2019s list of building blocks. \u201CPlanned\u201D means not built yet. It is not a promise that code can be reused."
+            }
+          </p>
+          <p style={{ margin: "4px 0 0" }}>
+            <strong>Advice</strong> is <em>build</em> (strong fit, permissive licence,
+            an HL-BOS building block, and proof of an audience), <em>partner</em> (a
+            real audience already, or a licence that stops copying), or <em>watch</em>.
+            It is a recommendation, never a decision.
+          </p>
+        </details>
+        {gh.state === "ready" && gh.candidates ? (
+          Object.entries(gh.candidates).map(([key, list]) => (
+            <div key={key} style={{ marginBottom: 18 }}>
+              <h3 style={{ fontSize: 14, margin: "0 0 6px" }}>
+                {gh.triage?.areas[key]?.label ?? key}
+              </h3>
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ textAlign: "left", color: colors.dim }}>
+                      <th style={cell}>Candidate</th>
+                      <th style={cell}>Fit score</th>
+                      <th style={cell}>What HL-BOS has</th>
+                      <th style={cell}>Advice</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {list.map((c) => (
+                      <tr key={c.repo.url}>
+                        <td style={{ ...cell, width: "32%" }}>
+                          <a
+                            href={c.repo.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: colors.accent }}
+                          >
+                            {c.repo.fullName}
+                          </a>
+                          <div style={{ color: colors.dim }}>
+                            {(c.repo.description ?? "").slice(0, 110)}
+                          </div>
+                          <div style={{ color: colors.dim, marginTop: 4 }}>
+                            ★ {c.repo.stars.toLocaleString()} · demand{" "}
+                            {c.repo.popularity ?? "–"}/100 (measured) ·{" "}
+                            {c.repo.license ?? "no licence"}
+                          </div>
+                        </td>
+                        <td style={{ ...cell, width: "20%" }}>
+                          <div style={{ fontSize: 20, fontWeight: 700 }}>
+                            {c.buildScore ?? "–"}
+                          </div>
+                          <div style={{ color: colors.dim }}>
+                            {c.scoredCount} of {c.totalDimensions} factors
+                          </div>
+                          <div style={{ color: colors.dim, marginTop: 4 }}>
+                            {c.dimensions
+                              .map((d) => `${SHORT_LABEL[d.key] ?? d.label} ${d.score}`)
+                              .join(" · ")}
+                          </div>
+                        </td>
+                        <td style={{ ...cell, width: "22%" }}>
+                          {c.related.length === 0 ? (
+                            <span style={{ color: colors.dim }}>
+                              Nothing in HL-BOS&apos;s catalog matches
+                            </span>
+                          ) : (
+                            c.related.map((r) => (
+                              <div key={r.name}>
+                                {r.name}{" "}
+                                <span style={{ color: colors.dim }}>
+                                  ({r.maturity})
+                                </span>
+                              </div>
+                            ))
+                          )}
+                        </td>
+                        <td style={cell}>
+                          <Badge
+                            tone={
+                              c.advice.recommendation === "build"
+                                ? "good"
+                                : c.advice.recommendation === "partner"
+                                  ? "accent"
+                                  : "neutral"
+                            }
+                          >
+                            {c.advice.recommendation}
+                          </Badge>
+                          <div style={{ color: colors.dim, marginTop: 4 }}>
+                            {c.advice.rationale}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))
+        ) : (
+          <Empty>
+            No search results are saved on this computer yet, so there is nothing to
+            score — none are invented. Open Discovery to fetch them.
+          </Empty>
+        )}
+      </Card>
+
+      <Card
+        title="Everything the search found"
+        sub="All open-source projects, sorted into the areas HLG works in"
         right={
           <a href="/discovery" style={{ color: colors.accent, fontSize: 13 }}>
             See the full shortlists →
