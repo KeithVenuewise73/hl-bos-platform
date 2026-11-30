@@ -1,14 +1,16 @@
 /**
- * Discovery source registry — IN-CODE for V2-1 (no connectors yet).
+ * Discovery source registry — IN-CODE.
  *
- * V2-1 has no external ingestion, so there is nothing to persist. This constant
- * powers the read-only "source status" page: every source shows as
- * `not_connected` and produces no data — honestly, never a fabricated count.
- * When V2-2 adds connectors, each source binds to an `integrations.connector`.
+ * Powers the read-only "source status" page. A source is `connected` ONLY when
+ * something in this repository really fetches from it (today: GitHub and npm,
+ * through the Fetch buttons on the Discovery page, saving results on the
+ * computer that ran them). Every other source is `not_connected` and produces no
+ * data — honestly, never a fabricated count. Results are not yet stored in the
+ * database; that needs a migration and the CEO's approval.
  */
 
 export type SourceTier = "public" | "auth" | "sensitive";
-export type SourceStatus = "not_connected";
+export type SourceStatus = "not_connected" | "connected";
 
 export interface DiscoverySource {
   key: string;
@@ -19,14 +21,23 @@ export interface DiscoverySource {
   status: SourceStatus;
 }
 
-/** The 13 sources from the architecture. All `not_connected` in V2-1. */
+/** The sources from the architecture. Only GitHub and npm are connected so far. */
 export const DISCOVERY_SOURCES: DiscoverySource[] = [
   {
     key: "github",
     name: "GitHub",
     tier: "public",
-    posture: "Public API; no auth for public repos.",
-    status: "not_connected",
+    posture:
+      "Public search. Fetched from the Discovery page with a one-time read-only key (or the gh tool).",
+    status: "connected",
+  },
+  {
+    key: "npm",
+    name: "npm (JavaScript/TypeScript packages)",
+    tier: "public",
+    posture:
+      "Public registry search with real weekly install counts. No sign-in needed.",
+    status: "connected",
   },
   {
     key: "hacker_news",
