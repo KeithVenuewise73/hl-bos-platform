@@ -192,3 +192,6 @@ __pycache__/
 # JerseySort AI database and photos: images of young athletes and their
 # names. Stored only on the machine that runs the app; never committable.
 .jersey-sort/
+
+# Discovery corpora are large raw data kept locally, never committed.
+.hlbos/discovery/

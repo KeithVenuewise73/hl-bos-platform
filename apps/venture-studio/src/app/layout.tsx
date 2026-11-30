@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+// Every page renders per request so its scripts can carry that request's CSP nonce.
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Herman Legacy Venture Studio",
   description: "Executive opportunity intelligence — assembled on HL-BOS.",

@@ -32,6 +32,7 @@ export type StudioView =
   | "factory_preview"
   | "notebook"
   | "notebook_detail"
+  | "discovery"
   | "settings";
 
 export interface ViewMeta {
@@ -70,6 +71,13 @@ export const VIEWS: ViewMeta[] = [
     path: "/notebook",
     label: "CEO Notebook",
     description: "Executive intelligence workspace — notes, requests, tasks",
+    operating: false,
+  },
+  {
+    view: "discovery",
+    path: "/discovery",
+    label: "Discovery",
+    description: "Open-source discovery shortlists by HLG area (local corpus)",
     operating: false,
   },
   {

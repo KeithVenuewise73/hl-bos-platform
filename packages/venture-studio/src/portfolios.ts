@@ -178,6 +178,15 @@ export const TRANSFORMATION: PortfolioDefinition = {
     "saas",
     "erp",
     "onboarding",
+    "service business",
+    "business operating system",
+    "client portal",
+    "job management",
+    "dispatch",
+    "contractor",
+    "salon",
+    "barber",
+    "restaurant",
   ],
   supportingTerms: [
     "lead",
@@ -243,6 +252,11 @@ export const SPORTS: PortfolioDefinition = {
     "wrestling",
     "gymnastics",
     "swimming",
+    "team calendar",
+    "sports calendar",
+    "game schedule",
+    "hype video",
+    "highlight reel",
   ],
   supportingTerms: [
     "schedule",
@@ -271,6 +285,142 @@ export const SPORTS: PortfolioDefinition = {
 };
 
 /**
+ * Venues, events and sports-media operations — the businesses behind
+ * Venuewise and 5 Star Sports Media / 5 Star Community Events.
+ *
+ * DERIVED FROM THE CATALOG, NOT GUESSED: the catalog records Venuewise as the
+ * source of scheduling, booking, documents, sports and media-operation
+ * capabilities, and 5 Star Sports Media as team photo galleries, game photos
+ * and JerseySort/DateSort photo handling, alongside 5 Star Community Events.
+ * Terms here are the vocabulary of those operations. If the CEO's description
+ * of either business differs, this list is the one place to correct.
+ */
+export const VENUES_EVENTS_MEDIA: PortfolioDefinition = {
+  key: "venues-events-media",
+  label: "Venues, Events & Sports Media Operations (Venuewise, 5 Star)",
+  rankBy: "suitability",
+  targetSize: 100,
+  categories: ["events-ticketing", "photography"],
+  coreTerms: [
+    "venue",
+    "venues",
+    "venue management",
+    "event management",
+    "event registration",
+    "ticketing",
+    "tickets",
+    "reservations",
+    "booking",
+    "bookings",
+    "photo gallery",
+    "photo galleries",
+    "photographer",
+    "photographers",
+    "sports photography",
+    "event photography",
+    "photo management",
+    "photo sorting",
+    "team photos",
+    "game photos",
+    "live streaming",
+    "broadcast",
+    "waiver",
+    "waivers",
+    "volunteer",
+    "volunteers",
+    "community events",
+    "fundraising",
+    "sponsors",
+    "highlight reel",
+    "highlight reels",
+    "hype video",
+    "video highlights",
+    "automatic highlights",
+    "video clipping",
+    "montage",
+    "social video",
+    "video editing",
+  ],
+  supportingTerms: [
+    "schedule",
+    "calendar",
+    "payments",
+    "gallery",
+    "photos",
+    "video",
+    "documents",
+    "e-sign",
+    "check-in",
+    "attendees",
+    "community",
+  ],
+  hlgContext: [
+    "Venuewise",
+    "5 Star Sports Media",
+    "5 Star Community Events",
+    "JerseySort",
+    "DateSort",
+  ],
+};
+
+/**
+ * Website build agencies — building, selling and servicing client websites.
+ * HLG sells this (Herman Legacy Digital, the Instant Site Builder), so the
+ * vocabulary is agency delivery: site/page builders, CMS, templates, client
+ * hand-off, SEO and white-label. Generic words ("website", "blog", "theme")
+ * are supporting only, so a personal blog engine does not qualify by itself.
+ */
+export const WEBSITE_AGENCIES: PortfolioDefinition = {
+  key: "website-agencies",
+  label: "Website Build Agencies",
+  rankBy: "suitability",
+  targetSize: 100,
+  categories: ["cms", "static-site-generators"],
+  coreTerms: [
+    "website builder",
+    "site builder",
+    "page builder",
+    "landing page builder",
+    "drag and drop",
+    "headless cms",
+    "cms",
+    "web design",
+    "website templates",
+    "client sites",
+    "white label",
+    "white-label",
+    "agency",
+    "agencies",
+    "freelancers",
+    "seo",
+    "multi-tenant",
+    "multi tenant",
+    "client portal",
+    "web agency",
+    "static site",
+    "site generator",
+  ],
+  supportingTerms: [
+    "website",
+    "websites",
+    "templates",
+    "template",
+    "themes",
+    "hosting",
+    "forms",
+    "analytics",
+    "blog",
+    "portfolio",
+  ],
+  hlgContext: [
+    "Herman Legacy Digital",
+    "HLG Instant Site Builder",
+    "HLG Presence Scanner",
+    "HLD Creative Studios",
+  ],
+};
+
+/**
  * Outside-core is defined by EXCLUSION and ranked on POPULARITY.
  *
  * Both choices are deliberate. Ranking it on HLG fit would recreate exactly
@@ -293,11 +443,15 @@ export const CORE_PORTFOLIOS: readonly PortfolioDefinition[] = [
   LOGISTICS,
   TRANSFORMATION,
   SPORTS,
+  VENUES_EVENTS_MEDIA,
+  WEBSITE_AGENCIES,
 ];
 export const ALL_PORTFOLIOS: readonly PortfolioDefinition[] = [
   LOGISTICS,
   TRANSFORMATION,
   SPORTS,
+  VENUES_EVENTS_MEDIA,
+  WEBSITE_AGENCIES,
   OUTSIDE_CORE,
 ];
 
