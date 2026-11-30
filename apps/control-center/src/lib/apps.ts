@@ -10,6 +10,8 @@ import {
   type LocalApp,
   nodeTooOld,
   portTakenMessage,
+  readyBudgetMs,
+  startScript,
   stopListenerCommand,
 } from "./apps-registry";
 
@@ -127,18 +129,20 @@ export async function startApp(key: string): Promise<StartResult> {
   const tooOld = nodeTooOld(app, process.version);
   if (tooOld !== null) return { ok: false, url: appUrl(app), message: tooOld };
 
-  const build = await pnpm(["--filter", app.filter, "build"], {
-    timeoutMs: 600_000,
-  });
-  if (!build.ok) {
-    return {
-      ok: false,
-      url: appUrl(app),
-      message: `${app.name} could not be built, so it was not started. ${build.output.slice(-400)}`,
-    };
+  if (app.skipBuild !== true) {
+    const build = await pnpm(["--filter", app.filter, "build"], {
+      timeoutMs: 600_000,
+    });
+    if (!build.ok) {
+      return {
+        ok: false,
+        url: appUrl(app),
+        message: `${app.name} could not be built, so it was not started. ${build.output.slice(-400)}`,
+      };
+    }
   }
 
-  const spawned = spawnPnpm(["--filter", app.filter, "start"], {
+  const spawned = spawnPnpm(["--filter", app.filter, startScript(app)], {
     cwd: REPO_ROOT,
     ...(app.env !== undefined ? { env: app.env } : {}),
   });
@@ -150,7 +154,7 @@ export async function startApp(key: string): Promise<StartResult> {
     };
   }
 
-  const ready = await waitUntilHealthy(app, 40_000);
+  const ready = await waitUntilHealthy(app, readyBudgetMs(app));
   return ready
     ? { ok: true, url: appUrl(app), message: `${app.name} is running.` }
     : {

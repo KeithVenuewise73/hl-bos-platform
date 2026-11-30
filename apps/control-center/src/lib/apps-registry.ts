@@ -27,6 +27,15 @@ export interface LocalApp {
    * that this is the operator's own machine, not a public deployment.
    */
   readonly env?: Readonly<Record<string, string>>;
+  /**
+   * Which package script runs it. Default "start" (the production build). An app
+   * that must run in its LOCAL mode names "dev" here: the Venture Studio's
+   * passwordless local sign-in is impossible in a production build by design,
+   * so on this computer it has to run in development mode, on 127.0.0.1 only.
+   */
+  readonly script?: "start" | "dev";
+  /** Development mode compiles as it serves, so there is nothing to build first. */
+  readonly skipBuild?: boolean;
 }
 
 export const LOCAL_APPS: readonly LocalApp[] = [
@@ -75,7 +84,35 @@ export const LOCAL_APPS: readonly LocalApp[] = [
     port: 4605,
     healthPath: "/api/health",
   },
+  {
+    key: "venture-studio",
+    name: "HLVS Venture Studio",
+    what: "Find open-source opportunities, see them sorted into the areas HLG works in, and decide which are worth a closer look. Reads and shows results; nothing is published or deployed.",
+    filter: "@hl-bos/venture-studio-app",
+    port: 4500,
+    healthPath: "/api/health",
+    // Runs in its local mode on this computer only (127.0.0.1), signed in as the
+    // platform owner without a password. The Studio refuses that shortcut in any
+    // production build, so this is the only way it can run here, and it cannot
+    // be reached from another computer.
+    script: "dev",
+    skipBuild: true,
+    env: { VSTUDIO_DEV_ROLE: "platform_owner" },
+  },
 ];
+
+/** The package script that runs this app. */
+export function startScript(app: LocalApp): "start" | "dev" {
+  return app.script ?? "start";
+}
+
+/**
+ * How long to wait for a first answer. Development mode compiles its first page
+ * as it serves, which is slower than starting a finished build.
+ */
+export function readyBudgetMs(app: LocalApp): number {
+  return app.skipBuild === true ? 90_000 : 40_000;
+}
 
 /** Is `version` (e.g. "v22.12.0" or "22.12.0") at least `minimum`? */
 export function nodeAtLeast(version: string, minimum: string): boolean {
