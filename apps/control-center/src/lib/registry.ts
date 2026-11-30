@@ -68,6 +68,14 @@ export const PORTFOLIO: readonly Product[] = [
     location: "legacy project (not reachable from this console)",
   },
   {
+    name: "HLVS Venture Studio (V2, this repository)",
+    stage: "development",
+    status:
+      "Built and tested in this repository (apps/venture-studio) and merged. It finds open-source opportunities on GitHub and npm, sorts them into the areas HLG works in (service-business OS, website agencies, sports and calendars, photos, highlight and hype video, venues and events, logistics) and shows shortlists on a Discovery page. Real results are saved: 73,855 GitHub repositories and 48,599 npm packages. Runs on this computer only, started from the Start button in 'Your software'. NOT DEPLOYED anywhere, and its database tables are empty: shortlists are advice, and the market questions (size, customers, pricing, competitors) are not yet researched. Fetching fresh GitHub results needs a one-time read-only GitHub key, which the page walks through.",
+    version: null,
+    location: "this repository (apps/venture-studio, packages/venture-studio)",
+  },
+  {
     name: "HSCS Government Logistics",
     stage: "production",
     status:

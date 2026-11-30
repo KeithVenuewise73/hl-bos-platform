@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   LOCAL_APPS,
@@ -9,6 +11,8 @@ import {
   findApp,
   nodeAtLeast,
   nodeTooOld,
+  readyBudgetMs,
+  startScript,
 } from "./apps-registry";
 
 describe("local apps the console can start", () => {
@@ -101,9 +105,48 @@ describe("ATS Resume Optimizer in the console", () => {
     expect(findApp("ats-resume-optimizer")?.env).toEqual({ HL_BOS_ENV: "local" });
   });
 
-  it("is the only app that needs it", () => {
-    const others = LOCAL_APPS.filter((a) => a.key !== "ats-resume-optimizer");
-    expect(others.every((a) => a.env === undefined)).toBe(true);
+  it("is one of exactly two apps that need a declared environment, each named", () => {
+    const withEnv = LOCAL_APPS.filter((a) => a.env !== undefined)
+      .map((a) => a.key)
+      .sort();
+    expect(withEnv).toEqual(["ats-resume-optimizer", "venture-studio"]);
+  });
+});
+
+describe("HLVS Venture Studio in the console", () => {
+  const studio = findApp("venture-studio");
+
+  it("can be started from the home page, on the port its own launcher uses", () => {
+    expect(studio?.name).toBe("HLVS Venture Studio");
+    expect(studio?.filter).toBe("@hl-bos/venture-studio-app");
+    expect(studio?.port).toBe(4500);
+    expect(studio?.healthPath).toBe("/api/health");
+  });
+
+  it("runs in its local mode: dev script, no build, signed in as the owner on this computer only", () => {
+    expect(studio).toBeDefined();
+    expect(startScript(studio!)).toBe("dev");
+    expect(studio?.skipBuild).toBe(true);
+    expect(studio?.env).toEqual({ VSTUDIO_DEV_ROLE: "platform_owner" });
+  });
+
+  it("waits longer for a first answer in development mode", () => {
+    expect(readyBudgetMs(studio!)).toBeGreaterThan(readyBudgetMs(findApp("game-cut")!));
+  });
+
+  it("leaves every other app on the production start script with a build", () => {
+    for (const app of LOCAL_APPS.filter((a) => a.key !== "venture-studio")) {
+      expect(startScript(app)).toBe("start");
+      expect(app.skipBuild).toBeUndefined();
+    }
+  });
+
+  it("matches the Studio's own package: the dev script on that port, bound to this computer", () => {
+    const pkg = JSON.parse(
+      readFileSync(join(__dirname, "../../../venture-studio/package.json"), "utf8"),
+    ) as { scripts: Record<string, string> };
+    expect(pkg.scripts["dev"]).toContain("--port 4500");
+    expect(pkg.scripts["dev"]).toContain("--hostname 127.0.0.1");
   });
 });
 
