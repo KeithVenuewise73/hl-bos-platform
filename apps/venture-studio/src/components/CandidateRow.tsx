@@ -111,8 +111,8 @@ export function CandidateRow({ c }: { c: BuildCandidate }) {
                   , {d.confidence} confidence)
                 </span>
                 <div style={dim}>{d.basis}</div>
-                {d.sources.slice(0, 4).map((s) => (
-                  <div key={s.url}>
+                {d.sources.slice(0, 4).map((s, i) => (
+                  <div key={`${s.url}#${i}`}>
                     <a
                       href={s.url}
                       target="_blank"
