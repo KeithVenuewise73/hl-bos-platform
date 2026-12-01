@@ -3,10 +3,13 @@ import { Card, Grid, Empty, Badge, colors } from "@/components/ui";
 import { ProvisioningBanner } from "@/components/sections";
 import { listOpportunities } from "@/lib/data";
 import { CandidateRow } from "@/components/CandidateRow";
+import { NicheRow } from "@/components/NicheRow";
 import { loadLocalDiscovery, loadLocalNpm } from "@/lib/discovery-local";
 import {
   NOT_RESEARCHED,
+  NICHES,
   OPPORTUNITY_STATUSES,
+  rankNiches,
   RESEARCH,
   SCORED_DIMENSIONS,
 } from "@hl-bos/venture-studio";
@@ -23,6 +26,7 @@ const cell = {
 export default async function Overview() {
   const list = await listOpportunities();
   const gh = loadLocalDiscovery();
+  const niches = rankNiches(NICHES);
   const npm = loadLocalNpm();
   const counts = new Map<string, number>();
   for (const o of list.items) counts.set(o.status, (counts.get(o.status) ?? 0) + 1);
@@ -34,6 +38,84 @@ export default async function Overview() {
         What the open-source search has found for HLG, and where your own opportunity
         pipeline stands. Nothing here is invented: where there is no data, it says so.
       </p>
+
+      <Card
+        title="Market opportunities"
+        sub="Found from the market side: niches where buyers have real, evidenced pain, scored the same way"
+      >
+        {niches.length === 0 ? (
+          <Empty>
+            No market research has been done yet, so there is nothing to show. None is
+            invented.
+          </Empty>
+        ) : (
+          <>
+            <details style={{ marginBottom: 12, fontSize: 12.5, color: colors.dim }}>
+              <summary style={{ cursor: "pointer", color: colors.text }}>
+                How these were found, and how far to trust them
+              </summary>
+              <p style={{ margin: "8px 0 4px" }}>
+                {
+                  "Each niche is a named buyer segment and a specific problem, found by looking for evidence of pain first (complaints about existing products, price rises, products that shut down, segments the incumbents ignore) and only then naming the niche. Each one cites at least three pieces of evidence from at least two different sites. They are scored on the same factors as the software candidates below, except that acquisition does not apply: there is no existing project to buy. Higher is always better."
+                }
+              </p>
+              <p style={{ margin: "4px 0" }}>
+                <strong>How far to trust it:</strong>
+                {` researched ${NICHES.researchedOn}. No researcher could open a web page, so every finding comes from search results, and confidence is capped at medium. Confirm any price on the vendor's own page. "Speed" (time to revenue) and "Ease" (how hard to build) are judgements, and say so.`}
+              </p>
+              {NICHES.spotChecks.length > 0 ? (
+                <div style={{ margin: "4px 0" }}>
+                  <strong>Independent re-checks:</strong>
+                  {NICHES.spotChecks.map((c) => (
+                    <div key={c.claim}>
+                      {c.outcome === "confirmed" ? "✓" : "✗"} {c.claim} —{" "}
+                      <a
+                        href={c.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: colors.accent }}
+                      >
+                        {c.outcome}
+                      </a>
+                      . {c.note}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {NICHES.limitations.length > 0 ? (
+                <div style={{ margin: "4px 0" }}>
+                  <strong>Limits:</strong>
+                  {NICHES.limitations.slice(0, 6).map((l) => (
+                    <div key={l}>• {l}</div>
+                  ))}
+                </div>
+              ) : null}
+            </details>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ textAlign: "left", color: colors.dim }}>
+                    <th style={cell}>Niche</th>
+                    <th style={cell}>Score</th>
+                    <th style={cell}>The market</th>
+                    <th style={cell}>What already exists</th>
+                    <th style={cell}>Advice</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {niches.map((s) => (
+                    <NicheRow
+                      key={s.niche.key}
+                      s={s}
+                      oss={gh.nicheCoverage?.[s.niche.key]}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </Card>
 
       <Card
         title="Software we could build"

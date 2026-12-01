@@ -4,6 +4,11 @@ import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import {
   buildCandidates,
+  NICHES,
+  notAProduct,
+  ossCoverage,
+  type CorpusRepo,
+  type OssCoverage,
   DISCOVERY_QUERIES,
   triage,
   triageNpm,
@@ -105,6 +110,8 @@ export interface LocalDiscovery {
   triage?: Triage;
   /** The best software to build, per HLG area, scored. */
   candidates?: Record<string, BuildCandidate[]>;
+  /** Open-source projects found for each market-side niche, by niche key. */
+  nicheCoverage?: Record<string, OssCoverage>;
 }
 
 let cache: { key: string; value: LocalDiscovery } | null = null;
@@ -125,6 +132,24 @@ export function loadLocalDiscovery(): LocalDiscovery {
     new Date(best.found.mtimeMs).toISOString().slice(0, 10);
   // 40 per area, so ranking by build score has room beyond the top 25 by fit.
   const tri = triage(best.run.opportunities, ranOn, 40);
+  // Match each niche's keywords against the whole corpus (products only), reading it once.
+  const corpus: CorpusRepo[] = best.run.opportunities
+    .filter((r) => notAProduct(r).length === 0)
+    .map((r) => ({
+      fullName: r.fullName,
+      url: r.repositoryUrl,
+      description: r.description,
+      topics: r.topics,
+      license: r.license,
+      stars: r.stars,
+      hay: [r.fullName, r.description ?? "", ...r.topics]
+        .join(" ")
+        .toLowerCase()
+        .replace(/[_/\\-]+/g, " "),
+    }));
+  const nicheCoverage = Object.fromEntries(
+    NICHES.niches.map((n) => [n.key, ossCoverage(n.ossKeywords, corpus)]),
+  );
   const value: LocalDiscovery = {
     state: "ready",
     dir,
@@ -138,6 +163,7 @@ export function loadLocalDiscovery(): LocalDiscovery {
     partial: best.run.queries.length < expected,
     triage: tri,
     candidates: buildCandidates(tri, { perArea: 4 }),
+    nicheCoverage,
   };
   cache = { key, value };
   return value;

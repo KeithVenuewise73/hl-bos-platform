@@ -15,6 +15,8 @@ export * from "./triage";
 export * from "./candidates";
 export * from "./research";
 export * from "./research-data";
+export * from "./niches";
+export * from "./niche-data";
 export * from "./npm-discovery";
 export * from "./catalog";
 export * from "./scoring";
