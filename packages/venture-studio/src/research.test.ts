@@ -169,7 +169,7 @@ describe("validateResearch — keeps unsourced research out", () => {
   it("covers each researched repository exactly once, in one market", () => {
     const all = RESEARCH.markets.flatMap((m) => m.appliesTo);
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(20);
+    expect(all).toHaveLength(40);
   });
   it("records the independent re-checks, including the claim that did not hold", () => {
     expect(RESEARCH.spotChecks.some((c) => c.outcome === "contradicted")).toBe(true);
@@ -338,12 +338,20 @@ describe("advice uses the research", () => {
         .recommendation,
     ).toBe("build");
   });
-  it("does not penalise a factor that was not found", () => {
+  it("does not penalise revenue or competition that was not found", () => {
     expect(
       adviceFor(r, {
         ...strong,
-        market: { pain: null, revenue: 70, competition: null },
+        market: { pain: 70, revenue: null, competition: null },
       }).recommendation,
     ).toBe("build");
+  });
+  it("will not recommend building or partnering when no evidence of pain was found", () => {
+    const a = adviceFor(r, {
+      ...strong,
+      market: { pain: null, revenue: 70, competition: 70 },
+    });
+    expect(a.recommendation).toBe("watch");
+    expect(a.rationale).toContain("little evidence");
   });
 });

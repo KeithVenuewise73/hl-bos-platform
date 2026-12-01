@@ -459,8 +459,10 @@ export function adviceFor(
       "low",
     );
   const m = d.market;
-  // Researched gates. Only apply where research actually produced a rating.
-  const lowPain = m !== undefined && (m.pain ?? 100) <= 30;
+  // Researched gates. Cheap revenue only blocks where research produced a rating, but
+  // a missing PAIN rating also blocks: "no evidence found that buyers feel this" is
+  // not a reason to recommend partnering or building.
+  const lowPain = m !== undefined && (m.pain ?? 0) <= 30;
   const lowRevenue = m !== undefined && (m.revenue ?? 100) <= 30;
   if (lowPain || lowRevenue)
     return advisory(
