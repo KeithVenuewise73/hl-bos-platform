@@ -13,6 +13,8 @@ export * from "./discovery-matrix";
 export * from "./discovery-runner";
 export * from "./triage";
 export * from "./candidates";
+export * from "./research";
+export * from "./research-data";
 export * from "./npm-discovery";
 export * from "./catalog";
 export * from "./scoring";

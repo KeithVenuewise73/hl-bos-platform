@@ -2,13 +2,13 @@ import { StudioShell } from "@/components/StudioShell";
 import { Card, Grid, Empty, Badge, colors } from "@/components/ui";
 import { ProvisioningBanner } from "@/components/sections";
 import { listOpportunities } from "@/lib/data";
+import { CandidateRow } from "@/components/CandidateRow";
 import { loadLocalDiscovery, loadLocalNpm } from "@/lib/discovery-local";
 import {
-  EVALUATION_DIMENSIONS,
   NOT_RESEARCHED,
-  SCORED_DIMENSIONS,
-  SHORT_LABEL,
   OPPORTUNITY_STATUSES,
+  RESEARCH,
+  SCORED_DIMENSIONS,
 } from "@hl-bos/venture-studio";
 
 export const dynamic = "force-dynamic";
@@ -41,27 +41,48 @@ export default async function Overview() {
       >
         <details style={{ marginBottom: 12, fontSize: 12.5, color: colors.dim }}>
           <summary style={{ cursor: "pointer", color: colors.text }}>
-            How to read the score (and what it does not tell you)
+            How to read the score, and how far to trust it
           </summary>
           <p style={{ margin: "8px 0 4px" }}>
-            The <strong>fit score</strong> (0–100) is <strong>provisional</strong>: it
-            uses the {SCORED_DIMENSIONS.length} of {EVALUATION_DIMENSIONS.length}{" "}
-            evaluation factors that can be measured today —{" "}
-            {SCORED_DIMENSIONS.map(
-              (k) => EVALUATION_DIMENSIONS.find((d) => d.key === k)?.label,
-            ).join(", ")}
-            . It tells you how well a project fits HLG and how feasible it looks to
-            build on. Every number is scored so that <strong>higher is better</strong>{" "}
-            (a high legal number means safer; a high ease number means easier). It
-            cannot tell you whether it will make money.
+            {"Each candidate is scored 0\u2013100 on up to 11 factors, and "}
+            <strong>higher is always better</strong>
+            {
+              " (a high legal number means safer, high ease means easier, high \u201Cnot crowded\u201D means fewer competitors). The score is the weighted average of the factors that have evidence. A factor with no evidence is left out, never counted as zero, and each row says how many of the 11 were scored."
+            }
           </p>
           <p style={{ margin: "4px 0" }}>
-            <strong>Not yet researched</strong> (so not scored, and never guessed):{" "}
-            {NOT_RESEARCHED.map(
-              (k) => EVALUATION_DIMENSIONS.find((d) => d.key === k)?.label,
-            ).join(", ")}
-            . Good candidates are the ones to research next.
+            <strong>From the data</strong> ({SCORED_DIMENSIONS.length} factors): fit,
+            leverage on what HL-BOS has, legal safety, ease and evidence quality.{" "}
+            <strong>From research</strong> ({NOT_RESEARCHED.length} factors): market
+            pain, revenue potential, time to revenue, competitive pressure, AI leverage
+            and acquisition suitability. Open any row to see each factor with its
+            sources.
           </p>
+          <p style={{ margin: "4px 0" }}>
+            <strong>How far to trust the research:</strong>{" "}
+            {RESEARCH.markets.length === 0
+              ? "No research has been done yet."
+              : `researched ${RESEARCH.researchedOn}. No researcher could open a web page, so every finding comes from search results, and confidence is capped at medium. Confirm any price on the vendor's own page before relying on it. "Speed" (time to revenue) is always a judgement, and says so.`}
+          </p>
+          {RESEARCH.spotChecks.length > 0 ? (
+            <div style={{ margin: "4px 0" }}>
+              <strong>Independent re-checks:</strong>
+              {RESEARCH.spotChecks.map((c) => (
+                <div key={c.claim}>
+                  {c.outcome === "confirmed" ? "✓" : "✗"} {c.claim} —{" "}
+                  <a
+                    href={c.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: colors.accent }}
+                  >
+                    {c.outcome}
+                  </a>
+                  . {c.note}
+                </div>
+              ))}
+            </div>
+          ) : null}
           <p style={{ margin: "4px 0" }}>
             <strong>What HL-BOS has</strong>
             {
@@ -69,10 +90,11 @@ export default async function Overview() {
             }
           </p>
           <p style={{ margin: "4px 0 0" }}>
-            <strong>Advice</strong> is <em>build</em> (strong fit, permissive licence,
-            an HL-BOS building block, and proof of an audience), <em>partner</em> (a
-            real audience already, or a licence that stops copying), or <em>watch</em>.
-            It is a recommendation, never a decision.
+            <strong>Advice</strong> is <em>build</em> (strong fit, permissive licence, a
+            building block, an audience, and a market that pays and is not crowded),{" "}
+            <em>partner</em> (a real audience already, a crowded market, or a licence
+            that stops copying) or <em>watch</em>. It is a recommendation, never a
+            decision.
           </p>
         </details>
         {gh.state === "ready" && gh.candidates ? (
@@ -93,71 +115,7 @@ export default async function Overview() {
                   </thead>
                   <tbody>
                     {list.map((c) => (
-                      <tr key={c.repo.url}>
-                        <td style={{ ...cell, width: "32%" }}>
-                          <a
-                            href={c.repo.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: colors.accent }}
-                          >
-                            {c.repo.fullName}
-                          </a>
-                          <div style={{ color: colors.dim }}>
-                            {(c.repo.description ?? "").slice(0, 110)}
-                          </div>
-                          <div style={{ color: colors.dim, marginTop: 4 }}>
-                            ★ {c.repo.stars.toLocaleString()} · demand{" "}
-                            {c.repo.popularity ?? "–"}/100 (measured) ·{" "}
-                            {c.repo.license ?? "no licence"}
-                          </div>
-                        </td>
-                        <td style={{ ...cell, width: "20%" }}>
-                          <div style={{ fontSize: 20, fontWeight: 700 }}>
-                            {c.buildScore ?? "–"}
-                          </div>
-                          <div style={{ color: colors.dim }}>
-                            {c.scoredCount} of {c.totalDimensions} factors
-                          </div>
-                          <div style={{ color: colors.dim, marginTop: 4 }}>
-                            {c.dimensions
-                              .map((d) => `${SHORT_LABEL[d.key] ?? d.label} ${d.score}`)
-                              .join(" · ")}
-                          </div>
-                        </td>
-                        <td style={{ ...cell, width: "22%" }}>
-                          {c.related.length === 0 ? (
-                            <span style={{ color: colors.dim }}>
-                              Nothing in HL-BOS&apos;s catalog matches
-                            </span>
-                          ) : (
-                            c.related.map((r) => (
-                              <div key={r.name}>
-                                {r.name}{" "}
-                                <span style={{ color: colors.dim }}>
-                                  ({r.maturity})
-                                </span>
-                              </div>
-                            ))
-                          )}
-                        </td>
-                        <td style={cell}>
-                          <Badge
-                            tone={
-                              c.advice.recommendation === "build"
-                                ? "good"
-                                : c.advice.recommendation === "partner"
-                                  ? "accent"
-                                  : "neutral"
-                            }
-                          >
-                            {c.advice.recommendation}
-                          </Badge>
-                          <div style={{ color: colors.dim, marginTop: 4 }}>
-                            {c.advice.rationale}
-                          </div>
-                        </td>
-                      </tr>
+                      <CandidateRow key={c.repo.url} c={c} />
                     ))}
                   </tbody>
                 </table>
