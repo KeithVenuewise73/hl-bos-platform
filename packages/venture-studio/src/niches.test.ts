@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   adviceForNiche,
   EMPTY_NICHES,
+  COMPARABLE_MIN_FACTORS,
+  dedupeSources,
+  EVIDENCE_CAP,
   nicheEvidenceQuality,
   NICHE_FACTORS,
   ossCoverage,
@@ -68,7 +71,7 @@ const niche = (o: Partial<Niche> = {}): Niche => ({
       competitors: [{ name: "C", url: "https://example.com/c", note: "big" }],
     }),
     ai_leverage: f({ rating: 3 }),
-    strategic_fit: f({ rating: 5 }),
+    strategic_fit: f({ basis: "judgement", confidence: "low", sources: [], rating: 5 }),
     regulatory_risk: f({ rating: 4 }),
     time_to_revenue: f({
       basis: "judgement",
@@ -155,7 +158,7 @@ describe("validateNiches — keeps unevidenced niches out", () => {
       ).join(" "),
     ).toContain("naming any competitor");
   });
-  it("lets only the two judgement factors be unsourced, and only at low confidence", () => {
+  it("lets only the three judgement factors be unsourced, and only at low confidence", () => {
     expect(
       validateNiches(
         data(
@@ -249,11 +252,46 @@ describe("scoring a niche", () => {
     ).toContain("Scheduling");
     expect(relatedCapabilitiesForText("a dashboard with analytics")).toEqual([]);
   });
+  it("caps evidence below a perfect mark, because most of it is written by competing vendors", () => {
+    const rich = niche({
+      painEvidence: [1, 2, 3, 4, 5].map((i) => ({
+        claim: "A real complaint about the incumbent here.",
+        url: `https://site${i}.example.com/x`,
+        type: i % 2 ? "complaint" : "price_change",
+      })),
+    });
+    expect(nicheEvidenceQuality(rich).score).toBe(EVIDENCE_CAP);
+    expect(nicheEvidenceQuality(rich).basis).toContain("capped");
+  });
   it("measures evidence from what is actually there", () => {
     expect(nicheEvidenceQuality(niche()).score).toBeGreaterThan(
       nicheEvidenceQuality(niche({ painEvidence: niche().painEvidence.slice(0, 1) }))
         .score,
     );
+  });
+});
+
+describe("sources are listed once each", () => {
+  it("merges a link used as both a price source and a competitor", () => {
+    const out = dedupeSources([
+      { title: "A", url: "https://example.com/a", supports: "observed price: $10" },
+      { title: "A", url: "https://example.com/a", supports: "competitor: big" },
+      { title: "B", url: "https://example.com/b", supports: "x" },
+    ]);
+    expect(out.map((x) => x.url)).toEqual([
+      "https://example.com/a",
+      "https://example.com/b",
+    ]);
+    expect(out[0]!.supports).toContain("observed price");
+    expect(out[0]!.supports).toContain("competitor");
+  });
+  it("leaves no duplicate link on any real scored niche", () => {
+    for (const n of NICHES.niches) {
+      for (const d of scoreNiche(n).dimensions) {
+        const urls = d.sources.map((x) => x.url);
+        expect(new Set(urls).size).toBe(urls.length);
+      }
+    }
   });
 });
 
@@ -304,12 +342,12 @@ describe("open-source coverage from the discovery corpus", () => {
       stars: 900,
     },
     {
-      fullName: "b/cal",
-      url: "https://github.com/b/cal",
-      description: "A calendar",
+      fullName: "b/forms",
+      url: "https://github.com/b/forms",
+      description: "A popular library for building forms and invoice screens",
       topics: [],
-      license: "Apache-2.0",
-      stars: 5000,
+      license: "MIT",
+      stars: 90000,
     },
     {
       fullName: "c/unrelated",
@@ -320,21 +358,65 @@ describe("open-source coverage from the discovery corpus", () => {
       stars: 99999,
     },
   ];
-  it("ranks by distinct keywords matched, then stars, and counts everything that matches", () => {
-    const c = ossCoverage(["booking", "appointment", "scheduler"], corpus);
+  it("needs real evidence: one generic word never makes a repository related", () => {
+    // b/forms mentions "invoice" and "forms" but is only one word-match of a phrase list
+    const c = ossCoverage(["invoice", "form builder", "calendar"], corpus);
+    expect(c.total).toBe(0);
+  });
+  it("counts a phrase plus another match, and ranks by points before stars", () => {
+    const c = ossCoverage(["appointment booking", "scheduler", "invoice"], corpus);
     expect(c.total).toBe(1);
     expect(c.top[0]!.fullName).toBe("a/booking-kit");
-    expect(c.top[0]!.hits).toBe(3);
+    expect(c.top[0]!.points).toBe(3);
+    expect(c.top[0]!.hits).toBe(2);
   });
-  it("matches whole words only", () => {
-    expect(ossCoverage(["book"], corpus).total).toBe(0);
+  it("matches whole words and whole phrases only", () => {
+    expect(ossCoverage(["book", "schedul", "appoint"], corpus).total).toBe(0);
+    // "booking appointment" is the wrong order, so only "scheduler" (1 point) matches: not enough.
+    expect(
+      ossCoverage(["booking appointment", "scheduler", "invoice engine"], corpus).total,
+    ).toBe(0);
   });
-  it("returns nothing for no keywords", () => {
+  it("returns nothing for no keywords, and agrees with a precomputed index", () => {
     expect(ossCoverage([], corpus)).toEqual({ total: 0, top: [] });
+    const indexed = corpus.map((r) => {
+      const hay = [r.fullName, r.description ?? "", ...r.topics]
+        .join(" ")
+        .toLowerCase()
+        .replace(/[_/\\-]+/g, " ");
+      return { ...r, hay, tokens: new Set(hay.split(/[^a-z0-9]+/).filter(Boolean)) };
+    });
+    const kws = ["appointment booking", "scheduler", "invoice"];
+    expect(ossCoverage(kws, indexed)).toEqual(ossCoverage(kws, corpus));
   });
 });
 
 describe("ranking", () => {
+  it("ranks a niche with too few scored factors after the rest, whatever its score", () => {
+    const thin = niche({
+      key: "thin",
+      factors: {
+        ...niche().factors,
+        ai_leverage: f({ rating: null, sources: [] }),
+        regulatory_risk: f({ rating: null, sources: [] }),
+        competitive_pressure: f({
+          rating: 5,
+          competitors: [{ name: "C", url: "https://example.com/c", note: "n" }],
+        }),
+        market_pain: f({ rating: 5 }),
+      },
+    });
+    const solid = niche({
+      key: "solid",
+      factors: { ...niche().factors, market_pain: f({ rating: 3 }) },
+    });
+    const r = rankNiches(data(thin, solid));
+    expect(r.find((x) => x.niche.key === "thin")!.scoredCount).toBeLessThan(
+      COMPARABLE_MIN_FACTORS,
+    );
+    expect(r.find((x) => x.niche.key === "thin")!.comparable).toBe(false);
+    expect(r.map((x) => x.niche.key)).toEqual(["solid", "thin"]);
+  });
   it("ranks the stronger niche first and covers every factor key", () => {
     expect(NICHE_FACTORS).toHaveLength(8);
     const weak = niche({

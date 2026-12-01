@@ -142,10 +142,13 @@ export function loadLocalDiscovery(): LocalDiscovery {
       topics: r.topics,
       license: r.license,
       stars: r.stars,
-      hay: [r.fullName, r.description ?? "", ...r.topics]
-        .join(" ")
-        .toLowerCase()
-        .replace(/[_/\\-]+/g, " "),
+      ...(() => {
+        const hay = [r.fullName, r.description ?? "", ...r.topics]
+          .join(" ")
+          .toLowerCase()
+          .replace(/[_/\\-]+/g, " ");
+        return { hay, tokens: new Set(hay.split(/[^a-z0-9]+/).filter(Boolean)) };
+      })(),
     }));
   const nicheCoverage = Object.fromEntries(
     NICHES.niches.map((n) => [n.key, ossCoverage(n.ossKeywords, corpus)]),

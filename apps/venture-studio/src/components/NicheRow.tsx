@@ -38,6 +38,11 @@ export function NicheRow({
         <div style={dim}>
           {s.scoredCount} of {s.totalDimensions} factors
         </div>
+        {s.comparable ? null : (
+          <div style={{ color: colors.warn }}>
+            Ranked lower: too few factors scored to compare fairly
+          </div>
+        )}
         <div style={{ ...dim, marginTop: 4 }}>
           {s.dimensions
             .map((d) => `${SHORT_LABEL[d.key] ?? d.label} ${d.score}`)
@@ -49,7 +54,7 @@ export function NicheRow({
           <div>
             <span style={dim}>Competitors: </span>
             {comps.slice(0, 4).map((c, i) => (
-              <span key={c.url}>
+              <span key={`${c.url}#${i}`}>
                 {i > 0 ? ", " : ""}
                 <a
                   href={c.url}
@@ -159,8 +164,8 @@ export function NicheRow({
                     , {d.confidence} confidence)
                   </span>
                   <div style={dim}>{d.basis}</div>
-                  {d.sources.slice(0, 4).map((x) => (
-                    <div key={x.url}>
+                  {d.sources.slice(0, 4).map((x, i) => (
+                    <div key={`${x.url}#${i}`}>
                       <a
                         href={x.url}
                         target="_blank"

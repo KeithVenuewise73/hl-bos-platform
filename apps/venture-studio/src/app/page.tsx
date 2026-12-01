@@ -85,8 +85,8 @@ export default async function Overview() {
               {NICHES.limitations.length > 0 ? (
                 <div style={{ margin: "4px 0" }}>
                   <strong>Limits:</strong>
-                  {NICHES.limitations.slice(0, 6).map((l) => (
-                    <div key={l}>• {l}</div>
+                  {NICHES.limitations.slice(0, 6).map((l, i) => (
+                    <div key={`${i}-${l.slice(0, 20)}`}>• {l}</div>
                   ))}
                 </div>
               ) : null}

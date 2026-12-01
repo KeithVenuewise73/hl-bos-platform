@@ -11,7 +11,7 @@
  * Honesty rules, enforced by `validateNiches` and its tests:
  *  - a niche needs at least 3 pieces of pain evidence from at least 2 sites;
  *  - a sourced rating needs a source, price or competitor link, else it is null;
- *  - only time to revenue and implementation difficulty may be judgements;
+ *  - only time to revenue, implementation difficulty and strategic fit may be judgements;
  *  - "not found" is null and stays unscored (absent is not zero);
  *  - acquisition suitability is not scored: there is no existing project.
  */
@@ -44,10 +44,15 @@ export const NICHE_FACTORS = [
 ] as const;
 export type NicheFactorKey = (typeof NICHE_FACTORS)[number];
 
-/** Only these may be an openly labelled judgement with no source. */
+/**
+ * Only these may be an openly labelled judgement with no source. Strategic fit is
+ * a judgement against HLG's own stated businesses, which no web page can support
+ * (a researcher once "sourced" it to the brief itself, which is not evidence).
+ */
 export const JUDGEMENT_FACTORS: readonly NicheFactorKey[] = [
   "time_to_revenue",
   "implementation_difficulty",
+  "strategic_fit",
 ];
 
 export const PAIN_TYPES = [
@@ -171,7 +176,7 @@ export function validateNiches(d: NicheData): string[] {
       if (f.basis === "judgement") {
         if (!JUDGEMENT_FACTORS.includes(key))
           problems.push(
-            `${n.key}.${key}: only time_to_revenue and implementation_difficulty may be judgements`,
+            `${n.key}.${key}: only time to revenue, implementation difficulty and strategic fit may be judgements`,
           );
         if (f.confidence !== "low")
           problems.push(`${n.key}.${key}: a judgement must be low confidence`);
@@ -211,7 +216,15 @@ const LABEL = Object.fromEntries(
   EVALUATION_DIMENSIONS.map((d) => [d.key, d.label]),
 ) as Record<DimensionKey, string>;
 
-/** Measured: how much independent evidence backs this niche (0-100). */
+/**
+ * Evidence is capped below the top of the scale. The count of sources says how much
+ * was found, not how good it is: no page could be opened, and the researchers report
+ * that most pain evidence is written by the vendors who compete in the segment. A
+ * niche should not score a perfect "evidence" mark on that footing.
+ */
+export const EVIDENCE_CAP = 70;
+
+/** Measured: how much independent evidence backs this niche (0-100, capped). */
 export function nicheEvidenceQuality(n: Niche): { score: number; basis: string } {
   const parts: string[] = [];
   let score = 0;
@@ -244,9 +257,14 @@ export function nicheEvidenceQuality(n: Niche): { score: number; basis: string }
     score += 10;
     parts.push("named competitors");
   }
+  const capped = Math.min(EVIDENCE_CAP, score);
   return {
-    score: Math.min(100, score),
-    basis: parts.length ? parts.join(", ") : "very little evidence",
+    score: capped,
+    basis:
+      (parts.length ? parts.join(", ") : "very little evidence") +
+      (score > EVIDENCE_CAP
+        ? ` (capped at ${EVIDENCE_CAP}: most evidence is written by competing vendors)`
+        : ""),
   };
 }
 
@@ -276,6 +294,18 @@ export function relatedCapabilitiesForText(text: string): {
         b.matched.length - a.matched.length,
     )
     .slice(0, 3);
+}
+
+/** Each link once: a competitor's page can also be the source of a price. */
+export function dedupeSources(list: readonly Source[]): Source[] {
+  const seen = new Map<string, Source>();
+  for (const x of list) {
+    const have = seen.get(x.url);
+    if (!have) seen.set(x.url, { ...x });
+    else if (x.supports && !have.supports.includes(x.supports))
+      have.supports = `${have.supports}; ${x.supports}`.slice(0, 200);
+  }
+  return [...seen.values()];
 }
 
 export function scoreNicheDimensions(n: Niche): NicheDimension[] {
@@ -321,7 +351,7 @@ export function scoreNicheDimensions(n: Niche): NicheDimension[] {
       {
         researched: true,
         judgement: f.basis === "judgement",
-        sources: [
+        sources: dedupeSources([
           ...f.sources,
           ...(f.observedPrices ?? []).map((p) => ({
             title: `${p.vendor} ${p.plan}`.trim(),
@@ -333,7 +363,7 @@ export function scoreNicheDimensions(n: Niche): NicheDimension[] {
             url: c.url,
             supports: `competitor: ${c.note}`,
           })),
-        ],
+        ]),
       },
     );
   }
@@ -422,6 +452,8 @@ export function adviceForNiche(s: {
 export interface CorpusRepo {
   /** Optional precomputed lower-cased search text, so a large corpus is read once. */
   hay?: string;
+  /** Optional precomputed whole words of `hay`, to skip repositories cheaply. */
+  tokens?: ReadonlySet<string>;
   fullName: string;
   url: string;
   description: string | null;
@@ -435,20 +467,36 @@ export interface OssMatch {
   description: string | null;
   license: string | null;
   stars: number;
+  /** How many of the niche's keywords matched. */
   hits: number;
+  /** Phrase matches count 2, single-word matches 1. */
+  points: number;
 }
 export interface OssCoverage {
-  /** How many repositories in the corpus mention at least one keyword. */
+  /** How many repositories are RELATED (at least MIN_RELATED_POINTS). */
   total: number;
-  /** The closest few, by distinct keywords matched, then stars. */
+  /** The closest few, by points, then stars. */
   top: OssMatch[];
 }
+
+/**
+ * A repository is "related" only with enough evidence. One generic word such as
+ * "invoice" or "calendar" appears in thousands of unrelated projects, so a single
+ * word match is never enough: a phrase (2 points) plus anything else, or three
+ * single words, is.
+ */
+export const MIN_RELATED_POINTS = 3;
+
+const wordsOf = (s: string): string[] => s.split(/[^a-z0-9]+/).filter(Boolean);
 
 export function ossCoverage(
   keywords: readonly string[],
   corpus: readonly CorpusRepo[],
 ): OssCoverage {
-  const kws = keywords.map((k) => k.toLowerCase().trim()).filter(Boolean);
+  const kws = keywords
+    .map((k) => k.toLowerCase().replace(/[-_]+/g, " ").trim())
+    .filter(Boolean)
+    .map((k) => ({ k, words: wordsOf(k), points: wordsOf(k).length >= 2 ? 2 : 1 }));
   if (kws.length === 0) return { total: 0, top: [] };
   const matches: OssMatch[] = [];
   for (const r of corpus) {
@@ -458,9 +506,16 @@ export function ossCoverage(
         .join(" ")
         .toLowerCase()
         .replace(/[_/\\-]+/g, " ");
+    const tokens = r.tokens ?? new Set(wordsOf(hay));
     let hits = 0;
-    for (const k of kws) if (containsTerm(hay, k.replace(/[-_]+/g, " "))) hits++;
-    if (hits > 0)
+    let points = 0;
+    for (const kw of kws) {
+      if (!kw.words.every((w) => tokens.has(w))) continue; // cheap skip
+      if (!containsTerm(hay, kw.k)) continue; // and the words must be together
+      hits++;
+      points += kw.points;
+    }
+    if (points >= MIN_RELATED_POINTS)
       matches.push({
         fullName: r.fullName,
         url: r.url,
@@ -468,17 +523,27 @@ export function ossCoverage(
         license: r.license,
         stars: r.stars,
         hits,
+        points,
       });
   }
-  matches.sort((a, b) => b.hits - a.hits || b.stars - a.stars);
+  matches.sort((a, b) => b.points - a.points || b.stars - a.stars);
   return { total: matches.length, top: matches.slice(0, 3) };
 }
 
 // ---------------------------------------------------------------------------
 // Ranking
 // ---------------------------------------------------------------------------
+/**
+ * Scores built from different numbers of factors are not comparable: a niche with
+ * unknown factors is not penalised for them. Below this many scored factors a niche
+ * is ranked after the rest, and labelled so.
+ */
+export const COMPARABLE_MIN_FACTORS = 9;
+
 export interface ScoredNiche {
   niche: Niche;
+  /** Enough factors were scored for the score to be compared with the others. */
+  comparable: boolean;
   score: number | null;
   scoredCount: number;
   totalDimensions: number;
@@ -505,6 +570,7 @@ export function scoreNiche(n: Niche): ScoredNiche {
   const scored = new Set(dimensions.map((d) => d.key));
   return {
     niche: n,
+    comparable: summary.scoredCount >= COMPARABLE_MIN_FACTORS,
     score: summary.composite,
     scoredCount: summary.scoredCount,
     totalDimensions: summary.totalDimensions,
@@ -530,6 +596,7 @@ export function rankNiches(data: NicheData): ScoredNiche[] {
     .map(scoreNiche)
     .sort(
       (a, b) =>
+        Number(b.comparable) - Number(a.comparable) ||
         (b.score ?? -1) - (a.score ?? -1) ||
         (b.dimensions.find((d) => d.key === "market_pain")?.score ?? 0) -
           (a.dimensions.find((d) => d.key === "market_pain")?.score ?? 0),
