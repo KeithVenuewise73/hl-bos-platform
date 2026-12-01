@@ -1943,6 +1943,2178 @@ export const RESEARCH: ResearchData = {
         },
       },
     },
+    {
+      key: "local_delivery_management",
+      label: "Delivery management and multi-vendor delivery platforms",
+      appliesTo: ["ferasshita/Shita-Multivendor-Food-Delivery"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Vendors pitch delivery software at small local operators and frame delivery cost as the core pain, but all sources are vendor or directory pages. No independent market-size data found; the 30% marketplace-commission claim was not verified.",
+          sources: [
+            {
+              title: "Routific: best last-mile software for growing businesses",
+              url: "https://routific.com/blog/best-last-mile-delivery-software",
+              supports: "Vendor content targeting small local delivery operators",
+            },
+            {
+              title: "Dispatch CEO on small business delivery",
+              url: "https://www.newswire.com/news/dispatch-ceo-highlights-the-role-of-its-updated-last-mile-delivery-22386006",
+              supports: "Vendor claim that delivery is costly for small businesses",
+            },
+          ],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 4,
+          confidence: "medium",
+          summary:
+            "Entry plans span about $39-$99/month for small tools (Shipday, Tookan) to roughly $600/month for Onfleet Launch. Third-party sources disagree on exact figures, so a small-business product could land near $50-$150/month; 4 assumes the upper tier is reachable.",
+          sources: [
+            {
+              title: "Onfleet pricing (Capterra)",
+              url: "https://www.capterra.com/p/142633/Onfleet/pricing/",
+              supports: "Launch around $599-$619/month",
+            },
+            {
+              title: "Track-POD pricing breakdown",
+              url: "https://www.upperinc.com/?p=90119",
+              supports: "$49-$59 per driver/month",
+            },
+            {
+              title: "Shipday Tookan alternatives",
+              url: "https://www.shipday.com/post/7-best-tookan-alternatives-for-delivery-management-in-2026",
+              supports: "Shipday free / $39 per order plan; Tookan $99 startup",
+            },
+            {
+              title: "Shipday Paid",
+              url: "https://slashdot.org/software/last-mile-delivery/f-small-business/",
+              supports: "observed price: $39 per month (per-order, as listed)",
+            },
+            {
+              title: "Enatega Multi Vendor One-time licence",
+              url: "https://www.trustradius.com/products/enatega-multi-vendor/pricing",
+              supports:
+                "observed price: $4,999-$10,000 (third-party listings, no official price) one-time per installation",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Onfleet",
+              plan: "Launch",
+              price: "$599-$619 (G2 lists $500)",
+              unit: "per month, ~2,500 tasks",
+              url: "https://www.capterra.com/p/142633/Onfleet/pricing/",
+            },
+            {
+              vendor: "Track-POD",
+              plan: "Standard/Advanced",
+              price: "$49 annual / $59 monthly (Capterra lists $29-$79)",
+              unit: "per driver/month, 3-driver minimum",
+              url: "https://www.upperinc.com/?p=90119",
+            },
+            {
+              vendor: "Tookan",
+              plan: "Startup",
+              price: "$99 (other sources: $49 or $129)",
+              unit: "per month, 700 tasks (G2)",
+              url: "https://www.shipday.com/post/7-best-tookan-alternatives-for-delivery-management-in-2026",
+            },
+            {
+              vendor: "Shipday",
+              plan: "Paid",
+              price: "$39",
+              unit: "per month (per-order, as listed)",
+              url: "https://slashdot.org/software/last-mile-delivery/f-small-business/",
+            },
+            {
+              vendor: "Enatega Multi Vendor",
+              plan: "One-time licence",
+              price: "$4,999-$10,000 (third-party listings, no official price)",
+              unit: "one-time per installation",
+              url: "https://www.trustradius.com/products/enatega-multi-vendor/pricing",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "An open-source multi-vendor base exists, but Shita's own maturity is unverified and payments, rider tracking and app-store publishing add work. Judgement only.",
+          sources: [
+            {
+              title: "Product Hunt listing for Shita",
+              url: "https://www.producthunt.com/products/shita-multi-vendor-delivery-platform",
+              supports: "Describes it as open source and self-hostable",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 1,
+          confidence: "medium",
+          summary:
+            "Many established delivery tools: Onfleet, Bringg, Locus, Tookan, Track-POD, Routific, Shipday, plus white-label multi-vendor kits like Enatega.",
+          sources: [
+            {
+              title: "Last-mile software comparison",
+              url: "https://locus.sh/blogs/onfleet-vs-bringg-vs-locus/",
+              supports: "Competitor set",
+            },
+            {
+              title: "Spoke Tookan alternatives",
+              url: "https://spoke.com/dispatch/blog/tookan-alternative",
+              supports: "Competitor set",
+            },
+            {
+              title: "Onfleet",
+              url: "https://onfleet.com/",
+              supports:
+                "competitor: Task-based pricing from ~$600/month; scale unknown",
+            },
+            {
+              title: "Bringg",
+              url: "https://spoke.com/dispatch/blog/bringg-reviews",
+              supports: "competitor: Enterprise, contact-sales pricing; scale unknown",
+            },
+            {
+              title: "Locus",
+              url: "https://locus.sh/blogs/onfleet-alternatives/",
+              supports: "competitor: Enterprise, contact-sales; scale unknown",
+            },
+            {
+              title: "Tookan",
+              url: "https://www.shipday.com/post/7-best-tookan-alternatives-for-delivery-management-in-2026",
+              supports:
+                "competitor: Small-business tier from ~$99/month; scale unknown",
+            },
+            {
+              title: "Track-POD",
+              url: "https://www.upperinc.com/?p=90119",
+              supports: "competitor: Per-driver pricing; scale unknown",
+            },
+            {
+              title: "Routific",
+              url: "https://routific.com/blog/best-last-mile-delivery-software",
+              supports:
+                "competitor: Targets small/mid-size local delivery; free tier, paid from ~$150/month per one listing",
+            },
+            {
+              title: "Enatega",
+              url: "https://enatega.github.io/food-delivery-multivendor",
+              supports:
+                "competitor: White-label multi-vendor kit; frontend open source, backend proprietary",
+            },
+          ],
+          competitors: [
+            {
+              name: "Onfleet",
+              url: "https://onfleet.com/",
+              note: "Task-based pricing from ~$600/month; scale unknown",
+            },
+            {
+              name: "Bringg",
+              url: "https://spoke.com/dispatch/blog/bringg-reviews",
+              note: "Enterprise, contact-sales pricing; scale unknown",
+            },
+            {
+              name: "Locus",
+              url: "https://locus.sh/blogs/onfleet-alternatives/",
+              note: "Enterprise, contact-sales; scale unknown",
+            },
+            {
+              name: "Tookan",
+              url: "https://www.shipday.com/post/7-best-tookan-alternatives-for-delivery-management-in-2026",
+              note: "Small-business tier from ~$99/month; scale unknown",
+            },
+            {
+              name: "Track-POD",
+              url: "https://www.upperinc.com/?p=90119",
+              note: "Per-driver pricing; scale unknown",
+            },
+            {
+              name: "Routific",
+              url: "https://routific.com/blog/best-last-mile-delivery-software",
+              note: "Targets small/mid-size local delivery; free tier, paid from ~$150/month per one listing",
+            },
+            {
+              name: "Enatega",
+              url: "https://enatega.github.io/food-delivery-multivendor",
+              note: "White-label multi-vendor kit; frontend open source, backend proprietary",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "medium",
+          summary:
+            "Competitors already ship AI route optimisation and predictive ETAs (vendor claims). AI could improve dispatch, batching and ETAs, but incumbents already occupy this.",
+          sources: [
+            {
+              title: "Onfleet AI route optimization",
+              url: "https://onfleet.com/blog/ai-route-optimization-software/",
+              supports: "Onfleet markets AI routing",
+            },
+            {
+              title: "Last-mile AI/ETA comparison",
+              url: "https://locus.sh/blogs/onfleet-vs-bringg-vs-locus/",
+              supports: "FarEye predictive ETA, AI routing",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "warehouse_robotics_digital_twin",
+      label: "Warehouse and factory robot orchestration / digital twin software",
+      appliesTo: ["Toyota/FREEDOM", "Xxcool/smart-warehouse"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "Not rated: searches found cost guides but no direct evidence of buyer pain among small businesses; this is an enterprise/industrial market.",
+          sources: [
+            {
+              title: "Warehouse robot cost guide",
+              url: "https://robotomated.com/learn/cost/warehouse-robot-cost-guide",
+              supports: "Cost data only, not pain evidence",
+            },
+          ],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 5,
+          confidence: "low",
+          summary:
+            "Fleet-management and digital-twin software is priced per year in the thousands to tens of thousands, e.g. KINEXON OS about EUR 29,300/year. Estimates vary widely and vendors rarely publish prices.",
+          sources: [
+            {
+              title: "SAP listing for KINEXON OS",
+              url: "https://www.sap.com/germany/products/scm/partners/kinexon-industries-gmbh-kinexon-os.html",
+              supports: "EUR 29,300/year plus EUR 12,000 setup",
+            },
+            {
+              title: "Robotomated cost guide",
+              url: "https://robotomated.com/learn/cost/warehouse-robot-cost-guide",
+              supports: "$1,000-$10,000 per robot/year",
+            },
+            {
+              title: "Brightpick Autopicker RaaS",
+              url: "https://brightpick.ai/pricing/",
+              supports: "observed price: from $2,190 per robot/month",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "KINEXON OS (via SAP)",
+              plan: "Annual subscription",
+              price: "EUR 29,300 + EUR 12,000 setup",
+              unit: "per year, min 1-year contract",
+              url: "https://www.sap.com/germany/products/scm/partners/kinexon-industries-gmbh-kinexon-os.html",
+            },
+            {
+              vendor: "Robotomated (estimate, not a vendor)",
+              plan: "Fleet software",
+              price: "$1,000-$10,000",
+              unit: "per robot/year",
+              url: "https://robotomated.com/learn/cost/warehouse-robot-cost-guide",
+            },
+            {
+              vendor: "Brightpick",
+              plan: "Autopicker RaaS",
+              price: "from $2,190",
+              unit: "per robot/month",
+              url: "https://brightpick.ai/pricing/",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 1,
+          confidence: "low",
+          summary:
+            "Industrial buyers, long sales cycles, hardware integration and WMS connectors (integration estimated $15k-$100k). Not a small-business self-serve market. Judgement.",
+          sources: [
+            {
+              title: "Warehouse robot cost guide",
+              url: "https://robotomated.com/learn/cost/warehouse-robot-cost-guide",
+              supports: "Integration cost and effort",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 1,
+          confidence: "medium",
+          summary:
+            "Large incumbents include Siemens, Toyota's own T-ONE/T-Hive, Freedom Robotics and others.",
+          sources: [
+            {
+              title: "Siemens warehouse digital twin",
+              url: "https://www.siemens.com/en-us/products/softserve-warehouse-digital-twin/",
+              supports: "Siemens offering",
+            },
+            {
+              title: "Toyota T-ONE",
+              url: "https://toyota-forklifts.eu/automated-solutions/software-t-one/",
+              supports: "Toyota's own orchestration software",
+            },
+            {
+              title: "KINEXON OS",
+              url: "https://www.sap.com/germany/products/scm/partners/kinexon-industries-gmbh-kinexon-os.html",
+              supports:
+                "competitor: Vendor-agnostic fleet and digital twin; size unknown",
+            },
+            {
+              title: "Freedom Robotics",
+              url: "https://medium.com/toyota-ventures/freeing-roboticists-from-developing-cloud-infrastructure-80331c876e5e",
+              supports:
+                "competitor: Toyota Ventures portfolio company; robot fleet management",
+            },
+          ],
+          competitors: [
+            {
+              name: "Siemens (Warehouse Digital Twin / Plant Simulation)",
+              url: "https://www.siemens.com/en-us/products/softserve-warehouse-digital-twin/",
+              note: "Large incumbent; no price found",
+            },
+            {
+              name: "Toyota T-ONE",
+              url: "https://toyota-forklifts.eu/automated-solutions/software-t-one/",
+              note: "Toyota's own AGV orchestration software",
+            },
+            {
+              name: "KINEXON OS",
+              url: "https://www.sap.com/germany/products/scm/partners/kinexon-industries-gmbh-kinexon-os.html",
+              note: "Vendor-agnostic fleet and digital twin; size unknown",
+            },
+            {
+              name: "Freedom Robotics",
+              url: "https://medium.com/toyota-ventures/freeing-roboticists-from-developing-cloud-infrastructure-80331c876e5e",
+              note: "Toyota Ventures portfolio company; robot fleet management",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Analogues exist: Cognition Factory and Logivations offer AI-based warehouse simulation. AI could help layout and routing optimisation, but depends on robot hardware HLG does not have.",
+          sources: [
+            {
+              title: "StartUs digital twin startups",
+              url: "https://www.startus-insights.com/innovators-guide/4-top-digital-twin-startups-impacting-logistics-supply-chain/",
+              supports: "AI-based warehouse twin startups",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "home_pantry_inventory",
+      label: "Household pantry and food inventory apps",
+      appliesTo: ["dadaloop82/EverShelf"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "Not rated: no evidence on household food-waste spending was found in the searches run.",
+          sources: [],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 1,
+          confidence: "medium",
+          summary:
+            "Comparable consumer apps charge about $1-$13/month, many with free tiers; self-hosted alternatives like Grocy are free.",
+          sources: [
+            {
+              title: "Pantry Check on AlternativeTo",
+              url: "https://alternativeto.net/software/pantry-check--grocery-list/about",
+              supports: "$5-$10/month",
+            },
+            {
+              title: "iPantry App Store",
+              url: "https://apps.apple.com/us/app/ipantry-food-inventory/id1291843113",
+              supports: "$2.99/month",
+            },
+            {
+              title: "Pantry Check Subscription",
+              url: "https://alternativeto.net/software/pantry-check--grocery-list/about/",
+              supports: "observed price: $5-$10 per month",
+            },
+            {
+              title: "WalletFood Subscription",
+              url: "https://alternativeto.net/software/walletfood/about/",
+              supports: "observed price: $1-$3 per month",
+            },
+            {
+              title: "Grocy via ElfHosted Managed hosting",
+              url: "https://store.elfhosted.com/product/grocy/",
+              supports: "observed price: from $1.29 per app/month",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Pantry Check",
+              plan: "Subscription",
+              price: "$5-$10",
+              unit: "per month",
+              url: "https://alternativeto.net/software/pantry-check--grocery-list/about/",
+            },
+            {
+              vendor: "iPantry",
+              plan: "1 month",
+              price: "$2.99",
+              unit: "per month",
+              url: "https://apps.apple.com/us/app/ipantry-food-inventory/id1291843113",
+            },
+            {
+              vendor: "WalletFood",
+              plan: "Subscription",
+              price: "$1-$3",
+              unit: "per month",
+              url: "https://alternativeto.net/software/walletfood/about/",
+            },
+            {
+              vendor: "Grocy via ElfHosted",
+              plan: "Managed hosting",
+              price: "from $1.29",
+              unit: "per app/month",
+              url: "https://store.elfhosted.com/product/grocy/",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Consumer product outside HLG's small-business customers; revenue would need consumer acquisition or hosted resale. Judgement.",
+          sources: [],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Many free and cheap apps plus free self-hosted Grocy; none looked dominant in the results.",
+          sources: [
+            {
+              title: "Pantry app listings",
+              url: "https://apps.apple.com/us/app/ipantry-food-inventory/id1291843113",
+              supports: "Multiple App Store pantry apps",
+            },
+            {
+              title: "Grocy",
+              url: "https://store.elfhosted.com/product/grocy/",
+              supports: "competitor: Open source pantry management; scale unknown",
+            },
+            {
+              title: "NoWaste",
+              url: "https://apps.apple.com/us/app/id926211004",
+              supports: "competitor: Free with Pro tier; scale unknown",
+            },
+            {
+              title: "Pantry Check",
+              url: "https://alternativeto.net/software/pantry-check--grocery-list/about",
+              supports: "competitor: Subscription app; scale unknown",
+            },
+          ],
+          competitors: [
+            {
+              name: "Grocy",
+              url: "https://store.elfhosted.com/product/grocy/",
+              note: "Open source pantry management; scale unknown",
+            },
+            {
+              name: "NoWaste",
+              url: "https://apps.apple.com/us/app/id926211004",
+              note: "Free with Pro tier; scale unknown",
+            },
+            {
+              name: "iPantry",
+              url: "https://apps.apple.com/us/app/ipantry-food-inventory/id1291843113",
+              note: "Subscription app; scale unknown",
+            },
+            {
+              name: "Pantry Check",
+              url: "https://alternativeto.net/software/pantry-check--grocery-list/about",
+              note: "Subscription app; scale unknown",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Analogues already ship AI: EverShelf offers optional AI product recognition and recipes, and 'Pantry: AI Fridge & Recipe' exists on the App Store. AI helps with item recognition and expiry-driven recipes, but is already common.",
+          sources: [
+            {
+              title: "EverShelf Home Assistant post",
+              url: "https://community.home-assistant.io/t/evershelf-open-source-pantry-inventory-manager-with-native-hacs-integration-docker-iot-scales-kiosk-mode/1009714",
+              supports: "EverShelf AI features",
+            },
+            {
+              title: "Pantry: AI Fridge & Recipe",
+              url: "https://apps.apple.com/app/id6764119821",
+              supports: "AI pantry app analogue",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "sports_data_apis",
+      label: "Sports data feeds, scores and player-ID APIs for developers",
+      appliesTo: ["henrygd/ncaa-api", "withqwerty/reep"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Developers and apps clearly pay for licensed sports data, and scrapers like worldfootballR break repeatedly. But the paying buyers are betting and media firms; small-business pain for a free NCAA feed or ID crosswalk is not directly evidenced.",
+          sources: [
+            {
+              title: "Sportradar FY2025 results (Sportcal)",
+              url: "https://www.sportcal.com/financial/sportradar-hits-record-revenue-in-2025-financial-results/",
+              supports:
+                "Revenue about EUR1.29bn in 2025, up 17%; IMG Arena deal added 70+ rightsholders",
+            },
+            {
+              title: "worldfootballR NEWS (Transfermarkt scraping breakages)",
+              url: "https://www.github.com/JaseZiv/worldfootballR/blob/main/NEWS.md",
+              supports:
+                "Repeated scraper breakages (e.g. tm_player_market_values returning NAs) show data-plumbing pain",
+            },
+            {
+              title:
+                "Sportcal: NCAA to sell data to sportsbooks in expanded Genius Sports deal",
+              url: "https://www.sportcal.com/news/ncaa-to-sell-data-to-sportsbooks-in-expanded-genius-sports-deal/",
+              supports:
+                "NCAA official data rights with Genius Sports (postseason through 2032 per report; date not seen)",
+            },
+          ],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "medium",
+          summary:
+            "Self-serve football data APIs sell at roughly EUR29-249/month (Sportmonks), about $19+ (API-Football) and ~$50 (TheStatsAPI). Enterprise feeds (Sportradar, SportsDataIO) are quote-only and far higher but sales-led and out of reach for HLG.",
+          sources: [
+            {
+              title:
+                "Sportmonks plans & pricing (search result; page not fetchable in session)",
+              url: "https://www.sportmonks.com/football-api/plans-pricing",
+              supports:
+                "Starter EUR29/mo (EUR24 yearly), Growth EUR99 (EUR79), Pro EUR249 (EUR199), Enterprise custom; figures as relayed by search summary, with some league-count conflicts",
+            },
+            {
+              title: "Sportmonks: Introducing our new pricing setup",
+              url: "https://www.sportmonks.com/blogs/introducing-our-new-pricing-setup/",
+              supports: "Vendor blog on plan tiers",
+            },
+            {
+              title: "Slashdot API-Football listing",
+              url: "https://slashdot.org/software/p/API-Football/",
+              supports: "API-Football from $19/mo with free tier; may be outdated",
+            },
+            {
+              title: "Sportradar API pricing search (competitor/third-party estimates)",
+              url: "https://www.sportmonks.com/football-api/alternatives/sportradar/",
+              supports:
+                "Sportradar publishes no prices; third-party estimates conflict (EUR1,300-4,990+/mo vs $10,000+/mo); competitor marketing",
+            },
+            {
+              title: "SportsGameOdds vs SportsDataIO (competitor page)",
+              url: "https://sportsgameodds.com/compare/sportsdataio",
+              supports:
+                "Competitor estimates SportsDataIO at roughly $100 to $1,000+; an estimate only",
+            },
+            {
+              title: "TheStatsAPI Starter",
+              url: "https://www.thestatsapi.com/compare/sportmonks-alternative",
+              supports: "observed price: $50 per month (via search summary)",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Sportmonks",
+              plan: "Starter / Growth / Pro",
+              price: "EUR29 / EUR99 / EUR249 monthly (EUR24 / EUR79 / EUR199 yearly)",
+              unit: "per account per month",
+              url: "https://www.sportmonks.com/football-api/plans-pricing",
+            },
+            {
+              vendor: "API-Football",
+              plan: "entry paid plan",
+              price: "about $19",
+              unit: "per month (third-party listing)",
+              url: "https://slashdot.org/software/p/API-Football/",
+            },
+            {
+              vendor: "TheStatsAPI",
+              plan: "Starter",
+              price: "$50",
+              unit: "per month (via search summary)",
+              url: "https://www.thestatsapi.com/compare/sportmonks-alternative",
+            },
+            {
+              vendor: "Sportradar",
+              plan: "enterprise",
+              price:
+                "not published; third-party estimates EUR1,300-4,990+/mo vs $10,000+/mo (conflicting, unverified)",
+              unit: "per month, annual contract",
+              url: "https://www.sportmonks.com/football-api/alternatives/sportradar/",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Judgement. ncaa-api scrapes ncaa.com, and the NCAA's official data rights sit with Genius Sports, so reselling it carries legal risk and may need licensing. reep's v1 engine is closed and sold by its owner. Self-serve developer buyers exist but trust and data rights take months.",
+          sources: [
+            {
+              title:
+                "Sportcal: NCAA to sell data to sportsbooks in expanded Genius Sports deal",
+              url: "https://www.sportcal.com/news/ncaa-to-sell-data-to-sportsbooks-in-expanded-genius-sports-deal/",
+              supports:
+                "NCAA official data rights with Genius Sports (postseason through 2032 per report; date not seen)",
+            },
+            {
+              title:
+                "Sport Resolutions: Sportradar allegedly relayed NCAA live data without permission",
+              url: "https://www.sportresolutions.com/news/data-company-sportradar-allegedly-relays-live-ncaa-betting-information-without-permission",
+              supports:
+                "NCAA says it has not authorised entities to provide stats data to sportsbooks; data-rights sensitivity",
+            },
+            {
+              title: "reep README",
+              url: "https://github.com/withqwerty/reep",
+              supports:
+                "Crosswalk register; v1 engine not open source; commercial hosted API; sponsorship ask",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "medium",
+          summary:
+            "Established, well-funded incumbents (Sportradar, Genius, SportsDataIO) plus cheap self-serve rivals (Sportmonks, API-Football). The narrow niche of free college-sports and identity-mapping data is thinly served, but the NCAA data-rights position favours incumbents.",
+          sources: [
+            {
+              title: "Sportradar FY2025 results (Sportcal)",
+              url: "https://www.sportcal.com/financial/sportradar-hits-record-revenue-in-2025-financial-results/",
+              supports:
+                "Revenue about EUR1.29bn in 2025, up 17%; IMG Arena deal added 70+ rightsholders",
+            },
+            {
+              title:
+                "Sportcal: NCAA to sell data to sportsbooks in expanded Genius Sports deal",
+              url: "https://www.sportcal.com/news/ncaa-to-sell-data-to-sportsbooks-in-expanded-genius-sports-deal/",
+              supports:
+                "NCAA official data rights with Genius Sports (postseason through 2032 per report; date not seen)",
+            },
+            {
+              title: "Sportradar NCAA football API docs",
+              url: "https://developer.sportradar.com/football/reference/ncaafb-overview",
+              supports: "Sportradar sells licensed NCAA data B2B",
+            },
+            {
+              title: "SportsDataIO college football API",
+              url: "https://sportsdata.io/ncaa-college-football-api",
+              supports: "SportsDataIO sells college football data feeds",
+            },
+            {
+              title: "SportsDataIO developers",
+              url: "https://sportsdata.io/developers",
+              supports:
+                "SportsDataIO prices not published; some self-serve, some via sales",
+            },
+            {
+              title: "Sportradar",
+              url: "https://sportradar.com/content-hub/blog/sportradar-closes-2025-with-significant-growth-and-expanded-share-repurchase-plan/",
+              supports:
+                "competitor: Nasdaq-listed; about EUR1.29bn 2025 revenue per Sportcal",
+            },
+            {
+              title: "Sportmonks",
+              url: "https://www.sportmonks.com/football-api/plans-pricing",
+              supports:
+                "competitor: Self-serve football API, 2,200+ leagues claimed; size unknown",
+            },
+            {
+              title: "API-Football",
+              url: "https://www.api-football.com/pricing",
+              supports: "competitor: Self-serve football API; size unknown",
+            },
+          ],
+          competitors: [
+            {
+              name: "Sportradar",
+              url: "https://sportradar.com/content-hub/blog/sportradar-closes-2025-with-significant-growth-and-expanded-share-repurchase-plan/",
+              note: "Nasdaq-listed; about EUR1.29bn 2025 revenue per Sportcal",
+            },
+            {
+              name: "Genius Sports",
+              url: "https://www.sportcal.com/news/ncaa-to-sell-data-to-sportsbooks-in-expanded-genius-sports-deal/",
+              note: "Reported official NCAA data rights holder; scale not checked",
+            },
+            {
+              name: "SportsDataIO",
+              url: "https://sportsdata.io/ncaa-college-football-api",
+              note: "Sells college football and basketball feeds; customer counts unknown",
+            },
+            {
+              name: "Sportmonks",
+              url: "https://www.sportmonks.com/football-api/plans-pricing",
+              note: "Self-serve football API, 2,200+ leagues claimed; size unknown",
+            },
+            {
+              name: "API-Football",
+              url: "https://www.api-football.com/pricing",
+              note: "Self-serve football API; size unknown",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Data feeds and ID matching are mostly engineering; AI could help fuzzy entity matching and natural-language querying, but no competitor AI feature was found for this segment. Not rated higher without evidence.",
+          sources: [
+            {
+              title: "reep README",
+              url: "https://github.com/withqwerty/reep",
+              supports:
+                "Crosswalk register; v1 engine not open source; commercial hosted API; sponsorship ask",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "football_analytics_tools",
+      label: "Football analytics, passing-network visualisation and match-model tools",
+      appliesTo: ["rodmoioliveira/football-graphs", "martineastwood/penaltyblog"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Clubs pay for video and analysis platforms (Hudl, Veo, Wyscout) and consumers pay for prediction tools, but pain for open-source analytics libraries aimed at HLG's youth and grassroots buyers is not directly evidenced.",
+          sources: [
+            {
+              title:
+                "Hudl club soccer pricing (search summary; page not fetchable in session)",
+              url: "https://www.hudl.com/pricing/club/soccer",
+              supports:
+                "Bronze $400, Silver $1,000, Gold $1,600 per team per year (ECNL-era page, may be dated)",
+            },
+            {
+              title: "RenderFoot football video analysis software 2026 (listicle)",
+              url: "https://www.renderfoot.com/blog/football-video-analysis-software",
+              supports:
+                "Veo camera EUR999 plus subscription; Veo AI match reports and event detection; Veo says 128,000+ teams; listicle",
+            },
+            {
+              title: "ScoreGenius.ai (via search)",
+              url: "https://similarlabs.com/p/football-betting-prediction-tool",
+              supports:
+                "$32/mo or $149/yr consumer predictions; vendor accuracy claim unverified",
+            },
+          ],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Comparable consumer analytics and prediction tools cost about $13-40/month. Club video platforms cost more (Hudl $400-1,600 per team per year, roughly $33-133/month) but that is video, not analytics libraries. Veo price per month not verified.",
+          sources: [
+            {
+              title: "Statz Pro pricing",
+              url: "https://statz.ai/premium?sport=fpl",
+              supports: "From $19.99/mo football/FPL toolkit",
+            },
+            {
+              title: "Scoutingstats premium",
+              url: "https://scoutingstats.ai/premium",
+              supports: "Analyst plan GBP12.99/mo",
+            },
+            {
+              title: "ScoreGenius.ai (via search)",
+              url: "https://similarlabs.com/p/football-betting-prediction-tool",
+              supports:
+                "$32/mo or $149/yr consumer predictions; vendor accuracy claim unverified",
+            },
+            {
+              title:
+                "Hudl club soccer pricing (search summary; page not fetchable in session)",
+              url: "https://www.hudl.com/pricing/club/soccer",
+              supports:
+                "Bronze $400, Silver $1,000, Gold $1,600 per team per year (ECNL-era page, may be dated)",
+            },
+            {
+              title: "Veo UK shop",
+              url: "https://uk.shop.veo.co/",
+              supports:
+                "Search summary cites GBP39-142/mo depending on team size; not verified on page",
+            },
+            {
+              title: "RenderFoot football video analysis software 2026 (listicle)",
+              url: "https://www.renderfoot.com/blog/football-video-analysis-software",
+              supports:
+                "Veo camera EUR999 plus subscription; Veo AI match reports and event detection; Veo says 128,000+ teams; listicle",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Statz Pro",
+              plan: "Pro",
+              price: "from $19.99",
+              unit: "per month",
+              url: "https://statz.ai/premium?sport=fpl",
+            },
+            {
+              vendor: "ScoreGenius.ai",
+              plan: "monthly",
+              price: "$32 (or $149/yr)",
+              unit: "per month",
+              url: "https://similarlabs.com/p/football-betting-prediction-tool",
+            },
+            {
+              vendor: "Scoutingstats",
+              plan: "Analyst",
+              price: "GBP12.99",
+              unit: "per month",
+              url: "https://scoutingstats.ai/premium",
+            },
+            {
+              vendor: "Hudl",
+              plan: "Club soccer Bronze / Silver / Gold",
+              price: "$400 / $1,000 / $1,600",
+              unit: "per team per year (ECNL-era page, may be dated)",
+              url: "https://www.hudl.com/pricing/club/soccer",
+            },
+            {
+              vendor: "Veo",
+              plan: "camera subscription",
+              price:
+                "GBP39-142 per month (search summary, unverified); camera EUR999 (listicle)",
+              unit: "per camera per month",
+              url: "https://uk.shop.veo.co/",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Judgement. Libraries are permissively licensed (MIT, BSD-3) and could be wrapped into a hosted dashboard, but tracking and event data needs licensed feeds, and betting-oriented use adds regulatory and reputational care. A first paying customer likely takes several months.",
+          sources: [
+            {
+              title: "penaltyblog README",
+              url: "https://github.com/martineastwood/penaltyblog",
+              supports:
+                "Maintained by Martin Eastwood; MIT; no commercial offering described",
+            },
+            {
+              title: "football-graphs README",
+              url: "https://github.com/rodmoioliveira/football-graphs",
+              supports:
+                "Author Rodolfo Moi; BSD-3-Clause; demo site; no commercial offering",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Club analysis is dominated by Hudl (including Wyscout) and Veo, with many cheap prediction apps. Open niches may exist for grassroots visual reports, but several established players are present.",
+          sources: [
+            {
+              title:
+                "Hudl club soccer pricing (search summary; page not fetchable in session)",
+              url: "https://www.hudl.com/pricing/club/soccer",
+              supports:
+                "Bronze $400, Silver $1,000, Gold $1,600 per team per year (ECNL-era page, may be dated)",
+            },
+            {
+              title: "Hudl Wyscout pricing",
+              url: "https://hudl.com/products/wyscout/pricing",
+              supports: "Quote only, one login per subscription",
+            },
+            {
+              title: "RenderFoot football video analysis software 2026 (listicle)",
+              url: "https://www.renderfoot.com/blog/football-video-analysis-software",
+              supports:
+                "Veo camera EUR999 plus subscription; Veo AI match reports and event detection; Veo says 128,000+ teams; listicle",
+            },
+            {
+              title: "Once Sport",
+              url: "https://once.sport/pricing/",
+              supports: "competitor: Tagging tool; free trial; scale unknown",
+            },
+            {
+              title: "Sportlogiq",
+              url: "https://www.sourceforge.net/software/product/Sportlogiq/alternatives",
+              supports: "competitor: Elite-team focus; scale unknown",
+            },
+            {
+              title: "Statz / ScoreGenius / Scoutingstats",
+              url: "https://statz.ai/premium?sport=fpl",
+              supports:
+                "competitor: Small consumer prediction and stats tools; scale unknown",
+            },
+          ],
+          competitors: [
+            {
+              name: "Hudl (Wyscout, Sportscode)",
+              url: "https://hudl.com/products/wyscout/pricing",
+              note: "Large established vendor; customer counts not checked",
+            },
+            {
+              name: "Veo",
+              url: "https://www.renderfoot.com/blog/football-video-analysis-software",
+              note: "Says 128,000+ teams (per listicle summary of Veo's page)",
+            },
+            {
+              name: "Once Sport",
+              url: "https://once.sport/pricing/",
+              note: "Tagging tool; free trial; scale unknown",
+            },
+            {
+              name: "Sportlogiq",
+              url: "https://www.sourceforge.net/software/product/Sportlogiq/alternatives",
+              note: "Elite-team focus; scale unknown",
+            },
+            {
+              name: "Statz / ScoreGenius / Scoutingstats",
+              url: "https://statz.ai/premium?sport=fpl",
+              note: "Small consumer prediction and stats tools; scale unknown",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Veo already ships AI match reports and automatic event detection for grassroots football, and prediction tools market AI. AI could turn network graphs and match models into plain-language coach reports. Evidence is a listicle and vendor claims.",
+          sources: [
+            {
+              title: "RenderFoot football video analysis software 2026 (listicle)",
+              url: "https://www.renderfoot.com/blog/football-video-analysis-software",
+              supports:
+                "Veo camera EUR999 plus subscription; Veo AI match reports and event detection; Veo says 128,000+ teams; listicle",
+            },
+            {
+              title: "ScoreGenius.ai (via search)",
+              url: "https://similarlabs.com/p/football-betting-prediction-tool",
+              supports:
+                "$32/mo or $149/yr consumer predictions; vendor accuracy claim unverified",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "low_code_business_app_frameworks",
+      label:
+        "Low-code / AI-ready frameworks for building business apps (CRM, ERP, internal tools)",
+      appliesTo: ["tegojs/tego", "open-mercato/open-mercato"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "Not researched: no pain evidence (forum threads, surveys) was gathered; rating left null rather than guessed.",
+          sources: [],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Comparable paid tools: Retool $10-$50 per builder plus $5-$15 per internal user monthly; Appsmith $15/user/month; NocoBase sells one-off licences ($800 Standard, $8,000 Professional). Retool/Appsmith prices come from third-party summaries, which disagree with older figures. Mid-range per account.",
+          sources: [
+            {
+              title: "Retool pricing (third party)",
+              url: "https://www.zite.com/blog/retool-pricing",
+              supports:
+                "Retool per-seat prices; sources disagree with older $75 figure",
+            },
+            {
+              title: "NocoBase pricing",
+              url: "https://www.nocobase.com/pricing",
+              supports: "vendor one-off edition prices",
+            },
+            {
+              title: "Appsmith Business",
+              url: "https://www.superblocks.com/blog/appsmith-pricing",
+              supports:
+                "observed price: $15 (up to 99 users) per user/month (third-party summary)",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Retool",
+              plan: "Team / Business",
+              price: "$10 / $50 per builder; $5 / $15 per internal user",
+              unit: "per user/month (third-party summary)",
+              url: "https://www.zite.com/blog/retool-pricing",
+            },
+            {
+              vendor: "Appsmith",
+              plan: "Business",
+              price: "$15 (up to 99 users)",
+              unit: "per user/month (third-party summary)",
+              url: "https://www.superblocks.com/blog/appsmith-pricing",
+            },
+            {
+              vendor: "NocoBase",
+              plan: "Standard / Professional",
+              price: "$800 / $8,000, 1-year upgrade period",
+              unit: "one-off licence",
+              url: "https://www.nocobase.com/pricing",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Judgement only. Both are developer frameworks, not finished products; Tego README warns main branch is mid-refactor and open-mercato is v0.6.x with WMS/POS/accounting still in development per its author. Expect months of build before a sellable small-business product.",
+          sources: [
+            {
+              title: "Tego mirror/listing",
+              url: "https://awesome.ecosyste.ms/projects/github.com%2Ftegojs%2Ftego",
+              supports: "README refactor warning (secondary)",
+            },
+            {
+              title: "Open Mercato listing",
+              url: "https://openapps.pro/packages/open-mercato",
+              supports: "version v0.6.7 (secondary)",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Several established low-code/internal-tool vendors (Retool, Appsmith, Budibase, NocoBase) plus open-source CRM/ERP. Funding and customer counts not verified.",
+          sources: [
+            {
+              title: "Retool/Budibase/Appsmith comparison",
+              url: "https://dev.to/chasebot/retool-vs-n8n-vs-budibase-pricing-comparison-2026-3ce2",
+              supports: "lists competing tools (secondary)",
+            },
+            {
+              title: "Retool",
+              url: "https://www.zite.com/blog/retool-pricing",
+              supports: "competitor: scale unknown (not verified)",
+            },
+            {
+              title: "Appsmith",
+              url: "https://www.superblocks.com/blog/appsmith-pricing",
+              supports:
+                "competitor: free Apache 2.0 self-hosted community edition; scale unknown",
+            },
+            {
+              title: "Budibase",
+              url: "https://www.zite.com/blog/budibase-pricing",
+              supports: "competitor: self-hosted GPLv3; scale unknown",
+            },
+            {
+              title: "NocoBase",
+              url: "https://www.nocobase.com/pricing",
+              supports:
+                "competitor: AGPL community edition plus paid editions; scale unknown",
+            },
+          ],
+          competitors: [
+            {
+              name: "Retool",
+              url: "https://www.zite.com/blog/retool-pricing",
+              note: "scale unknown (not verified)",
+            },
+            {
+              name: "Appsmith",
+              url: "https://www.superblocks.com/blog/appsmith-pricing",
+              note: "free Apache 2.0 self-hosted community edition; scale unknown",
+            },
+            {
+              name: "Budibase",
+              url: "https://www.zite.com/blog/budibase-pricing",
+              note: "self-hosted GPLv3; scale unknown",
+            },
+            {
+              name: "NocoBase",
+              url: "https://www.nocobase.com/pricing",
+              note: "AGPL community edition plus paid editions; scale unknown",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Open Mercato positions itself as AI-engineering-ready (agents, AI coding conventions) and a partner post claims an Agent Orchestrator in enterprise modules (third-party claim). AI could speed app generation and data entry; headroom unverified.",
+          sources: [
+            {
+              title: "Open Mercato GitHub org",
+              url: "https://github.com/open-mercato",
+              supports: "AI CRM/ERP framework self-description",
+            },
+            {
+              title: "Partner LinkedIn post",
+              url: "https://pt.linkedin.com/in/witkowskimichau",
+              supports: "Agent Orchestrator claim (third party)",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "billing_subscription_sdk",
+      label: "Subscription billing frameworks and SDKs (Stripe-based)",
+      appliesTo: ["getpaykit/paykit"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "Not researched: no pain evidence (forum threads, surveys) was gathered; rating left null rather than guessed.",
+          sources: [],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "Comparable billing products charge a percentage of billing volume (Stripe Billing 0.7%; Chargebee Flow reportedly $0+0.80% or $99+0.65%), not per account, so no per-account figure can be derived. Left null.",
+          sources: [
+            {
+              title: "Stripe Billing pricing",
+              url: "https://stripe.com/en-us/billing/pricing",
+              supports: "vendor page; search summary only",
+            },
+            {
+              title: "Chargebee Flow (reported)",
+              url: "https://chargebee.com/pricing/",
+              supports:
+                "observed price: $0 + 0.80% or $99 + 0.65% per month + % of volume (third-party tracker, unverified)",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Stripe Billing",
+              plan: "Pay as you go",
+              price: "0.7% of billing volume",
+              unit: "% of volume (third-party summary)",
+              url: "https://stripe.com/en-us/billing/pricing",
+            },
+            {
+              vendor: "Chargebee",
+              plan: "Flow (reported)",
+              price: "$0 + 0.80% or $99 + 0.65%",
+              unit: "per month + % of volume (third-party tracker, unverified)",
+              url: "https://chargebee.com/pricing/",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Judgement only. PayKit docs label it v0.1 beta; payments adds compliance and trust burden; buyers are developers who can self-serve but expect maturity.",
+          sources: [
+            {
+              title: "PayKit docs (mirror)",
+              url: "https://kelaenderkoe.pages.dev/keep-https-paykit.sh/docs",
+              supports: "v0.1 beta label",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Stripe Billing itself, Chargebee, and open-source Lago compete directly; other developer billing libraries exist. Scale not verified.",
+          sources: [
+            {
+              title: "Lago vs Chargebee",
+              url: "https://getlago.com/resources/compare/lago-vs-chargebee",
+              supports: "vendor-authored comparison",
+            },
+            {
+              title: "Stripe Billing",
+              url: "https://stripe.com/en-us/billing/pricing",
+              supports:
+                "competitor: incumbent payments platform; scale not verified here",
+            },
+            {
+              title: "Chargebee",
+              url: "https://chargebee.com/pricing/",
+              supports:
+                "competitor: established subscription billing vendor; scale unknown",
+            },
+            {
+              title: "Lago",
+              url: "https://github.com/getlago/lago",
+              supports:
+                "competitor: open-source (AGPLv3) billing, paid cloud plans custom-priced",
+            },
+          ],
+          competitors: [
+            {
+              name: "Stripe Billing",
+              url: "https://stripe.com/en-us/billing/pricing",
+              note: "incumbent payments platform; scale not verified here",
+            },
+            {
+              name: "Chargebee",
+              url: "https://chargebee.com/pricing/",
+              note: "established subscription billing vendor; scale unknown",
+            },
+            {
+              name: "Lago",
+              url: "https://github.com/getlago/lago",
+              note: "open-source (AGPLv3) billing, paid cloud plans custom-priced",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "No evidence gathered of AI features in billing frameworks; Chargebee has an AI-subscriptions page but that is billing FOR AI products, not AI in billing. Null.",
+          sources: [],
+        },
+      },
+    },
+    {
+      key: "workflow_process_automation",
+      label: "Workflow and process automation for small teams",
+      appliesTo: ["pneumaticapp/pneumaticworkflow"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "Not researched: no pain evidence (forum threads, surveys) was gathered; rating left null rather than guessed.",
+          sources: [],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "medium",
+          summary:
+            "Pneumatic's own hosted entry plan is reported at about $99/month billed annually (sources disagree: older $80). Zapier from about $19.99 and Make from about $9 per month. Mid-range, ~$30-100 per account.",
+          sources: [
+            {
+              title: "Capterra Pneumatic pricing",
+              url: "https://www.capterra.com/p/205883/Pneumatic/pricing/",
+              supports: "no free plan, trial",
+            },
+            {
+              title: "Pneumatic pricing listing",
+              url: "https://www.xpay.sh/saas-pricing/pneumatic-app/",
+              supports: "$99/month annual",
+            },
+            {
+              title: "Zapier entry paid",
+              url: "https://zapier.com/blog/zapier-pricing/",
+              supports:
+                "observed price: $19.99 per month, billed annually (third-party)",
+            },
+            {
+              title: "Make entry paid",
+              url: "https://thedigitalprojectmanager.com/tools/zapier-vs-make/",
+              supports: "observed price: $9 per month, billed annually (third-party)",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Pneumatic",
+              plan: "Self-serve",
+              price: "$99 (older listing $80)",
+              unit: "per month, billed annually (third-party listings)",
+              url: "https://www.xpay.sh/saas-pricing/pneumatic-app/",
+            },
+            {
+              vendor: "Zapier",
+              plan: "entry paid",
+              price: "$19.99",
+              unit: "per month, billed annually (third-party)",
+              url: "https://zapier.com/blog/zapier-pricing/",
+            },
+            {
+              vendor: "Make",
+              plan: "entry paid",
+              price: "$9",
+              unit: "per month, billed annually (third-party)",
+              url: "https://thedigitalprojectmanager.com/tools/zapier-vs-make/",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 4,
+          confidence: "low",
+          summary:
+            "Judgement. Apache 2.0, Docker self-hosting (8GB RAM, 50GB disk) and one-click Railway templates exist, so it can be deployed quickly; revenue would come from hosting/customising for small businesses.",
+          sources: [
+            {
+              title: "Pneumatic GitHub",
+              url: "https://github.com/pneumaticapp/pneumaticworkflow",
+              supports: "Apache 2.0, Docker setup",
+            },
+            {
+              title: "Railway template",
+              url: "https://railway.com/deploy/pneumatic",
+              supports: "one-click deploy",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Crowded: Zapier, Make, Process Street and open-source workflow tools. Scale not verified here.",
+          sources: [
+            {
+              title: "Zapier vs Make",
+              url: "https://thedigitalprojectmanager.com/tools/zapier-vs-make/",
+              supports: "comparison",
+            },
+            {
+              title: "Zapier",
+              url: "https://zapier.com/blog/zapier-pricing/",
+              supports: "competitor: scale unknown here",
+            },
+            {
+              title: "Make",
+              url: "https://www.make.com/en/compare/make-vs-zapier",
+              supports: "competitor: scale unknown here",
+            },
+            {
+              title: "Process Street",
+              url: "https://www.capterra.com/compare/130182-135004/Zapier-vs-Process-Street",
+              supports: "competitor: contact-vendor pricing; scale unknown",
+            },
+          ],
+          competitors: [
+            {
+              name: "Zapier",
+              url: "https://zapier.com/blog/zapier-pricing/",
+              note: "scale unknown here",
+            },
+            {
+              name: "Make",
+              url: "https://www.make.com/en/compare/make-vs-zapier",
+              note: "scale unknown here",
+            },
+            {
+              name: "Process Street",
+              url: "https://www.capterra.com/compare/130182-135004/Zapier-vs-Process-Street",
+              note: "contact-vendor pricing; scale unknown",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Zapier ships Copilot that drafts workflows from a description. AI could help generate checklists/templates and route tasks; no evidence found of Pneumatic's own AI features.",
+          sources: [
+            {
+              title: "Zapier Copilot help",
+              url: "https://help.zapier.com/hc/en-us/articles/38215656607757",
+              supports: "AI workflow drafting",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "ai_photo_culling_and_library",
+      label: "AI photo culling and photo library tools for photographers",
+      appliesTo: ["ChrisChen667788/pixcull", "YIWANG3/AfterFrame"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: 4,
+          confidence: "low",
+          summary:
+            "Culling thousands of shots per wedding is widely described as hours of work (estimates 2-8 hours per wedding) and many photographers already use AI tools. But nearly all figures come from vendors selling AI tools, so severity is plausible rather than independently proven.",
+          sources: [
+            {
+              title: "Narrative: Photo culling FAQ",
+              url: "https://narrative.so/blog/photo-culling-complete-faq",
+              supports: "vendor blog on culling time; vendor-sourced",
+            },
+            {
+              title: "Digital Camera World: 83% of photographers use AI",
+              url: "https://www.digitalcameraworld.com/tech/artificial-intelligence/study-shows-83-percent-of-photographers-use-ai-has-the-technology-already-become-an-integral-part-of-photography",
+              supports: "trade press reporting a 2026 VSCO survey (vendor survey)",
+            },
+            {
+              title: "Digital Camera World: 89 million hours saved",
+              url: "https://www.digitalcameraworld.com/tech/artificial-intelligence/photographers-saved-89-million-hours-12-work-weeks-each-using-ai-in-2025-study-suggests",
+              supports: "Aftershoot-user survey; self-selected sample",
+            },
+          ],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Culling-only tools list around $10-15/month; full suites reach $45/month (Aftershoot Complete) and a third-party tracker lists Imagen Limitless at $129/month. Sources conflict and vendor pricing pages could not be opened, so prices are from search summaries and third parties.",
+          sources: [
+            {
+              title: "Search results: Aftershoot pricing",
+              url: "https://pricingsaas.com/companies/aftershoot",
+              supports: "third-party price tracker; conflicts with other sources",
+            },
+            {
+              title: "Narrative pricing",
+              url: "https://narrative.so/pricing",
+              supports:
+                "vendor page appeared in search; price figures via search summary",
+            },
+            {
+              title: "Imagen pricing",
+              url: "https://imagen-ai.com/pricing",
+              supports: "vendor page appeared in search; figures via search summary",
+            },
+            {
+              title: "FilterPixel entry paid plan",
+              url: "https://filterpixel.com/blog/filterpixel-pricing",
+              supports: "observed price: $14.99 (other sources $8.99 annual) per month",
+            },
+            {
+              title: "Imagen Limitless (editing + culling)",
+              url: "https://filterpixel.com/imagen-ai-pricing",
+              supports:
+                "observed price: $129 billed annually (third-party tracker) per month",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Aftershoot",
+              plan: "AI culling (Select)",
+              price:
+                "$10 (SlrLounge) / $15 (PricingSaaS) / $9.99 (Trustpilot-linked page); sources conflict",
+              unit: "per month",
+              url: "https://pricingsaas.com/companies/aftershoot",
+            },
+            {
+              vendor: "Aftershoot",
+              plan: "Complete bundle",
+              price: "$45",
+              unit: "per month",
+              url: "https://pricingsaas.com/companies/aftershoot",
+            },
+            {
+              vendor: "Narrative",
+              plan: "Lite / Standard / Premium",
+              price:
+                "about $10 / $20 / $40 billed annually; $15 and $59 monthly for Lite and Premium",
+              unit: "per month",
+              url: "https://narrative.so/pricing",
+            },
+            {
+              vendor: "FilterPixel",
+              plan: "entry paid plan",
+              price: "$14.99 (other sources $8.99 annual)",
+              unit: "per month",
+              url: "https://filterpixel.com/blog/filterpixel-pricing",
+            },
+            {
+              vendor: "Imagen",
+              plan: "AI editing pay-as-you-go",
+              price: "$0.05 per photo, minimum disputed ($7 vs $25)",
+              unit: "per photo",
+              url: "https://imagen-ai.com/pricing",
+            },
+            {
+              vendor: "Imagen",
+              plan: "Limitless (editing + culling)",
+              price: "$129 billed annually (third-party tracker)",
+              unit: "per month",
+              url: "https://filterpixel.com/imagen-ai-pricing",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Judgement only. Buyers are individual photographers who can self-serve, and an MIT Python base exists (PixCull, with a Lightroom/Capture One XMP export). But it is a local desktop tool, so packaging, signing and support are real work, and photographers must be persuaded to switch from established tools.",
+          sources: [
+            {
+              title: "PixCull on PyPI",
+              url: "https://pypi.org/project/pixcull/2.45.1/",
+              supports:
+                "local, no-cloud tool needing Python 3.11-3.12 and model downloads",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "medium",
+          summary:
+            "Several established dedicated tools (Aftershoot, Imagen, Narrative, FilterPixel) all sell AI culling, plus free or cheap local-first entrants. Aftershoot has 51-200 staff per Wellfound but small listed funding; Imagen announced a $30M raise in 2022.",
+          sources: [
+            {
+              title: "TechCrunch on Imagen",
+              url: "https://techcrunch.com/2022/12/19/imagenai-which-uses-ai-to-personalize-photo-editing-styles-lands-30m",
+              supports: "funding headline",
+            },
+            {
+              title: "Wellfound: Aftershoot",
+              url: "https://wellfound.com/company/aftershootco/funding",
+              supports: "headcount and funding",
+            },
+            {
+              title: "Narrative",
+              url: "https://narrative.so/pricing",
+              supports: "competitor: culling plus editing; scale unknown",
+            },
+            {
+              title: "FilterPixel",
+              url: "https://filterpixel.com/blog/filterpixel-pricing",
+              supports: "competitor: scale unknown",
+            },
+          ],
+          competitors: [
+            {
+              name: "Aftershoot",
+              url: "https://wellfound.com/company/aftershootco/funding",
+              note: "founded 2020; 51-200 staff (Wellfound); aggregators show about $120K listed funding, likely incomplete; claims 188,000 photographers in own survey",
+            },
+            {
+              name: "Imagen AI",
+              url: "https://techcrunch.com/2022/12/19/imagenai-which-uses-ai-to-personalize-photo-editing-styles-lands-30m",
+              note: "TechCrunch headline: lands $30M (Dec 2022)",
+            },
+            {
+              name: "Narrative",
+              url: "https://narrative.so/pricing",
+              note: "culling plus editing; scale unknown",
+            },
+            {
+              name: "FilterPixel",
+              url: "https://filterpixel.com/blog/filterpixel-pricing",
+              note: "scale unknown",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 4,
+          confidence: "medium",
+          summary:
+            "AI is already the core of every competitor (automated and assisted culling, duplicate grouping, face detection, style learning). Headroom: per-photographer style cloning, explanations of picks, and linking selects to client galleries and highlight videos for HLG sports/event users.",
+          sources: [
+            {
+              title: "Aftershoot pricing tiers (features)",
+              url: "https://aftershoot.com/blog/aftershoot-pricing-tiers/",
+              supports: "AI culling modes, duplicate grouping, face detection",
+            },
+            {
+              title: "SLR Lounge: FilterPixel DeepCull",
+              url: "https://www.slrlounge.com/filterpixel-ai-photo-culling-deep-cull/",
+              supports: "competitor shipping AI wedding culling",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "photographer_portfolio_websites",
+      label: "Photographer portfolio and gallery websites",
+      appliesTo: ["ECarry/photography-website"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Photographers clearly need portfolios and client galleries and many tools exist, which shows demand, but I found no source measuring unmet pain or willingness to switch. Rated from the breadth of paid alternatives only.",
+          sources: [
+            {
+              title: "Pixpa: best website builders for photographers (competitor blog)",
+              url: "https://www.pixpa.com/blog/best-website-builders-for-photographers",
+              supports: "shows an established category; vendor marketing",
+            },
+          ],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "medium",
+          summary:
+            "Portfolio and gallery plans run roughly $5-37/month. Pixpa lists $5.40-15 annual; SmugMug $20-37 annual (per a competitor blog); Pixieset sources disagree (about $8 entry; suite $35-65 per Capterra). Mostly under $50/month.",
+          sources: [
+            {
+              title: "Capterra: Pixieset pricing",
+              url: "https://www.capterra.com/p/207189/Pixieset/pricing/",
+              supports: "listing prices, possibly outdated",
+            },
+            {
+              title: "Pixpa Basic to Advanced, annual",
+              url: "https://www.pixpa.com/blog/best-website-builder-for-photography-portfolio",
+              supports:
+                "observed price: $5.40 / $9 / $12 / $15 (monthly billing $9 / $15 / $20 / $25) per month",
+            },
+            {
+              title: "SmugMug Direct / Portfolio / Pro, annual",
+              url: "https://www.pixpa.com/blog/best-smugmug-alternatives",
+              supports:
+                "observed price: $20 / $23.50 / $37 (per competitor blog) per month",
+            },
+            {
+              title: "Pixieset entry paid",
+              url: "https://www.softwareadvice.com/website-builder/pixieset-profile/",
+              supports: "observed price: about $8, free tier exists per month",
+            },
+            {
+              title: "Format older range",
+              url: "https://www.slrlounge.com/the-best-portfolio-builders-for-photographers-according-to-photographers/",
+              supports: "observed price: $6-25 (old SLR Lounge article) per month",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Pixpa",
+              plan: "Basic to Advanced, annual",
+              price: "$5.40 / $9 / $12 / $15 (monthly billing $9 / $15 / $20 / $25)",
+              unit: "per month",
+              url: "https://www.pixpa.com/blog/best-website-builder-for-photography-portfolio",
+            },
+            {
+              vendor: "SmugMug",
+              plan: "Direct / Portfolio / Pro, annual",
+              price: "$20 / $23.50 / $37 (per competitor blog)",
+              unit: "per month",
+              url: "https://www.pixpa.com/blog/best-smugmug-alternatives",
+            },
+            {
+              vendor: "Pixieset",
+              plan: "Suite Starter / Pro / Ultimate (Capterra, may be outdated)",
+              price: "$35 / $50 / $65 monthly ($28 / $38 / $55 annual)",
+              unit: "per month",
+              url: "https://www.capterra.com/p/207189/Pixieset/pricing/",
+            },
+            {
+              vendor: "Pixieset",
+              plan: "entry paid",
+              price: "about $8, free tier exists",
+              unit: "per month",
+              url: "https://www.softwareadvice.com/website-builder/pixieset-profile/",
+            },
+            {
+              vendor: "Format",
+              plan: "older range",
+              price: "$6-25 (old SLR Lounge article)",
+              unit: "per month",
+              url: "https://www.slrlounge.com/the-best-portfolio-builders-for-photographers-according-to-photographers/",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Judgement only. An MIT Next.js portfolio template exists that can be self-hosted on Vercel or Docker and fits HLG's web-agency skills, so agency-built sites for local photographers could earn quickly. A self-serve SaaS needs hosting, billing and storage work and faces strong incumbents.",
+          sources: [],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 1,
+          confidence: "medium",
+          summary:
+            "Crowded: Pixieset (Susquehanna growth investment 2021), SmugMug, Squarespace, Pixpa, Format, plus generic builders, all target photographers with galleries and stores.",
+          sources: [
+            {
+              title: "BusinessWire: Pixieset investment",
+              url: "https://businesswire.com/news/home/20210913005506/en/Pixieset-Announces-Growth-Investment-From-Susquehanna-Growth-Equity",
+              supports: "funding and users",
+            },
+            {
+              title: "Pixpa",
+              url: "https://www.pixpa.com/",
+              supports:
+                "competitor: claims 4.7/5 on Capterra, top rated 12+ years; scale unknown",
+            },
+            {
+              title: "SmugMug",
+              url: "https://www.pixpa.com/blog/best-smugmug-alternatives",
+              supports: "competitor: scale unknown from my sources",
+            },
+            {
+              title: "Squarespace",
+              url: "https://www.pixpa.com/blog/best-website-builder-for-photography-portfolio",
+              supports: "competitor: general builder; scale not sourced",
+            },
+            {
+              title: "Format",
+              url: "https://www.slrlounge.com/the-best-portfolio-builders-for-photographers-according-to-photographers/",
+              supports: "competitor: scale unknown",
+            },
+          ],
+          competitors: [
+            {
+              name: "Pixieset",
+              url: "https://businesswire.com/news/home/20210913005506/en/Pixieset-Announces-Growth-Investment-From-Susquehanna-Growth-Equity",
+              note: "2021 growth investment; press release says 600,000+ users; headcount estimates 100-170",
+            },
+            {
+              name: "Pixpa",
+              url: "https://www.pixpa.com/",
+              note: "claims 4.7/5 on Capterra, top rated 12+ years; scale unknown",
+            },
+            {
+              name: "SmugMug",
+              url: "https://www.pixpa.com/blog/best-smugmug-alternatives",
+              note: "scale unknown from my sources",
+            },
+            {
+              name: "Squarespace",
+              url: "https://www.pixpa.com/blog/best-website-builder-for-photography-portfolio",
+              note: "general builder; scale not sourced",
+            },
+            {
+              name: "Format",
+              url: "https://www.slrlounge.com/the-best-portfolio-builders-for-photographers-according-to-photographers/",
+              note: "scale unknown",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "No competitor AI feature for portfolio sites found in my searches, so no evidence to rate. Plausible uses (auto-captions, alt text, layout) are untested.",
+          sources: [],
+        },
+      },
+    },
+    {
+      key: "distributed_ml_training_library",
+      label:
+        "Decentralised deep-learning training infrastructure (off-strategy for HLG)",
+      appliesTo: ["learning-at-home/hivemind"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "No evidence that HLG's buyers (small businesses, youth sports, photographers, venues) have this problem. Library is for ML researchers training models over volunteer machines.",
+          sources: [],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "No observed comparable pricing for a distributed-training library aimed at HLG's customers; not researched in depth.",
+          sources: [],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: null,
+          confidence: "low",
+          summary: "Not applicable to HLG's buyer types; not rated.",
+          sources: [],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "Market is not one HLG would sell into; competitor landscape not assessed beyond noting Prime Intellect raised venture funding.",
+          sources: [],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "It is AI infrastructure rather than an application; leverage for HLG's products not evidenced.",
+          sources: [],
+        },
+      },
+    },
+    {
+      key: "small_business_website_and_static_site_tooling",
+      label:
+        "Websites for local businesses (static site generators, themes and site builders)",
+      appliesTo: [
+        "assemble/assemble",
+        "themefisher/airspace-hugo",
+        "librarianphp/librarian",
+      ],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Small businesses clearly pay for website builders and agencies, but I found no direct evidence of pain specific to static-site-generator tooling. Rating reflects the general website market, judged from existence of many paid tools.",
+          sources: [
+            {
+              title: "TechRadar: Wix AI vs Squarespace Blueprint",
+              url: "https://www.techradar.com/pro/website-building/wix-ai-vs-squarespace-blueprint",
+              supports:
+                "Both Wix and Squarespace ship AI site building (press/review source)",
+            },
+            {
+              title: "Webflow help: Updated pricing May 2026",
+              url: "https://help.webflow.com/hc/en-us/articles/51059955082387-Updated-pricing-and-simplified-plans-for-May-2026",
+              supports:
+                "Webflow site plan prices and AI credits in workspace plans (vendor page)",
+            },
+          ],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Hosted builders charge about $15-$60 per site per month; agency CMS layers like CloudCannon about $45-$250. Sources disagree on exact figures and several are third-party. HLG would sell as a hosted site or agency service, not the generator itself.",
+          sources: [
+            {
+              title: "Webflow help: Updated pricing May 2026",
+              url: "https://help.webflow.com/hc/en-us/articles/51059955082387-Updated-pricing-and-simplified-plans-for-May-2026",
+              supports:
+                "Webflow site plan prices and AI credits in workspace plans (vendor page)",
+            },
+            {
+              title: "Capterra/startups.co.uk Squarespace pricing (third party)",
+              url: "https://startups.co.uk/websites/builders/squarespace-pricing/",
+              supports:
+                "Squarespace roughly $16-$99/month depending on source (secondary)",
+            },
+            {
+              title: "Sacra/Hostadvice/etc. website builder pricing",
+              url: "https://hostadvice.com/blog/website-builders/wix/wix-vs-squarespace-pricing/",
+              supports:
+                "Wix entry ~$16-17/month, top plan up to $159/month (secondary)",
+            },
+            {
+              title: "CloudCannon pricing search results (G2/Findstack/Toolradar)",
+              url: "https://toolradar.com/tools/cloudcannon/pricing",
+              supports:
+                "Standard ~$45-55/month, Team ~$250/month; sources disagree; vendor page could not be opened",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Webflow",
+              plan: "Basic site plan (from May 2026)",
+              price: "$15/month billed yearly ($25 monthly)",
+              unit: "per site",
+              url: "https://help.webflow.com/hc/en-us/articles/51059955082387-Updated-pricing-and-simplified-plans-for-May-2026",
+            },
+            {
+              vendor: "Webflow",
+              plan: "Premium (merged CMS/Business) site plan",
+              price: "$25/month billed yearly ($39 monthly)",
+              unit: "per site",
+              url: "https://help.webflow.com/hc/en-us/articles/51059955082387-Updated-pricing-and-simplified-plans-for-May-2026",
+            },
+            {
+              vendor: "Squarespace",
+              plan: "Personal to Advanced",
+              price: "$16-$19 to $72-$99/month (sources disagree)",
+              unit: "per site",
+              url: "https://startups.co.uk/websites/builders/squarespace-pricing/",
+            },
+            {
+              vendor: "Wix",
+              plan: "Entry to top plan",
+              price: "about $16-17 up to $159/month",
+              unit: "per site",
+              url: "https://hostadvice.com/blog/website-builders/wix/wix-vs-squarespace-pricing/",
+            },
+            {
+              vendor: "CloudCannon",
+              plan: "Standard / Team",
+              price: "$45-$55 / $250 per month (sources disagree)",
+              unit: "per month, per organisation/plan",
+              url: "https://toolradar.com/tools/cloudcannon/pricing",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 4,
+          confidence: "low",
+          summary:
+            "Judgement: MIT-licensed generators and a Hugo theme can be used today to build and sell client sites through HLG's existing web agency, so a first paying site is plausibly under a few months. No compliance burden found. Not directly sourced.",
+          sources: [],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 1,
+          confidence: "medium",
+          summary:
+            "Wix, Squarespace and Webflow are large, established, AI-equipped incumbents; Hugo themes are also sold commercially by Gethugothemes. Crowded.",
+          sources: [
+            {
+              title: "TechRadar: Wix AI vs Squarespace Blueprint",
+              url: "https://www.techradar.com/pro/website-building/wix-ai-vs-squarespace-blueprint",
+              supports:
+                "Both Wix and Squarespace ship AI site building (press/review source)",
+            },
+            {
+              title: "Webflow help: Updated pricing May 2026",
+              url: "https://help.webflow.com/hc/en-us/articles/51059955082387-Updated-pricing-and-simplified-plans-for-May-2026",
+              supports:
+                "Webflow site plan prices and AI credits in workspace plans (vendor page)",
+            },
+            {
+              title: "Gethugothemes Airspace page (search result)",
+              url: "https://gethugothemes.com/products/airspace",
+              supports: "Paid premium version with lifetime licence and 14-day refund",
+            },
+            {
+              title: "Wix",
+              url: "https://www.nasdaq.com/press-release/wix-launches-wix-harmony-ai-website-builder-merges-human-and-artificial-intelligence",
+              supports:
+                "competitor: Public company; launched Harmony AI builder Jan 2026; customer counts not checked",
+            },
+            {
+              title: "CloudCannon",
+              url: "https://toolradar.com/tools/cloudcannon/pricing",
+              supports:
+                "competitor: Git-based CMS with agency partner program; scale unknown",
+            },
+          ],
+          competitors: [
+            {
+              name: "Wix",
+              url: "https://www.nasdaq.com/press-release/wix-launches-wix-harmony-ai-website-builder-merges-human-and-artificial-intelligence",
+              note: "Public company; launched Harmony AI builder Jan 2026; customer counts not checked",
+            },
+            {
+              name: "Squarespace",
+              url: "https://www.techradar.com/pro/website-building/wix-ai-vs-squarespace-blueprint",
+              note: "Established builder with Blueprint AI; scale unknown from sources seen",
+            },
+            {
+              name: "Webflow",
+              url: "https://help.webflow.com/hc/en-us/articles/51059955082387-Updated-pricing-and-simplified-plans-for-May-2026",
+              note: "Freelancer/agency workspaces and plans; scale unknown from sources seen",
+            },
+            {
+              name: "CloudCannon",
+              url: "https://toolradar.com/tools/cloudcannon/pricing",
+              note: "Git-based CMS with agency partner program; scale unknown",
+            },
+            {
+              name: "Gethugothemes (premium Hugo themes)",
+              url: "https://gethugothemes.com/products/airspace",
+              note: "Sells premium Hugo themes incl. a paid Airspace; bundle snippet showed 12-month bundle $99 (was $200); scale unknown",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: 4,
+          confidence: "medium",
+          summary:
+            "Wix (Harmony) and Squarespace (Blueprint) already generate sites from prompts and Webflow adds AI credits to plans, so AI is proven in this market. Headroom for HLG: generating local-business sites and content from a client intake for agency use.",
+          sources: [
+            {
+              title: "TechRadar: Wix AI vs Squarespace Blueprint",
+              url: "https://www.techradar.com/pro/website-building/wix-ai-vs-squarespace-blueprint",
+              supports:
+                "Both Wix and Squarespace ship AI site building (press/review source)",
+            },
+            {
+              title: "Nasdaq press release: Wix Harmony",
+              url: "https://www.nasdaq.com/press-release/wix-launches-wix-harmony-ai-website-builder-merges-human-and-artificial-intelligence",
+              supports:
+                "Wix launched Harmony AI builder (vendor press release, Jan 2026)",
+            },
+            {
+              title: "Webflow help: Updated pricing May 2026",
+              url: "https://help.webflow.com/hc/en-us/articles/51059955082387-Updated-pricing-and-simplified-plans-for-May-2026",
+              supports:
+                "Webflow site plan prices and AI credits in workspace plans (vendor page)",
+            },
+          ],
+        },
+      },
+    },
+    {
+      key: "backend_as_a_service",
+      label: "Backend-as-a-service (self-hosted Firebase/Supabase alternatives)",
+      appliesTo: ["ConduitPlatform/Conduit"],
+      factors: {
+        market_pain: {
+          basis: "sourced",
+          rating: 3,
+          confidence: "low",
+          summary:
+            "Developers use BaaS to avoid building auth, storage and APIs, and commentary cites Firebase bill spikes and a wish for predictable pricing. These are secondary blog sources; the buyer is developers, not HLG's small-business customers.",
+          sources: [
+            {
+              title: "Activepieces: Supabase vs Firebase pricing 2026",
+              url: "https://www.activepieces.com/blog/supabase-vs-firebase-pricing-and-overages-in-2026",
+              supports:
+                "Firebase usage billing can spike; Supabase/Appwrite flat plans (vendor-adjacent blog)",
+            },
+          ],
+        },
+        revenue_potential: {
+          basis: "sourced",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Leading BaaS entry paid plans are about $25 per month per project per secondary sources; vendor pricing pages could not be opened. Revenue would come from hosting or support, not licence.",
+          sources: [
+            {
+              title: "Activepieces pricing comparison",
+              url: "https://www.activepieces.com/blog/supabase-vs-firebase-pricing-and-overages-in-2026",
+              supports: "$25 Pro price (secondary)",
+            },
+          ],
+          observedPrices: [
+            {
+              vendor: "Supabase",
+              plan: "Pro",
+              price: "$25/month",
+              unit: "per project/org",
+              url: "https://www.activepieces.com/blog/supabase-vs-firebase-pricing-and-overages-in-2026",
+            },
+            {
+              vendor: "Appwrite",
+              plan: "Pro",
+              price: "about $25/month",
+              unit: "per organisation",
+              url: "https://www.activepieces.com/blog/supabase-vs-firebase-pricing-and-overages-in-2026",
+            },
+          ],
+        },
+        time_to_revenue: {
+          basis: "judgement",
+          rating: 2,
+          confidence: "low",
+          summary:
+            "Judgement: the project is pre-1.0 (v0.16.x per one listing) with possible breaking changes, and its payments module is reportedly closed source; selling a hosted backend to developers against funded rivals likely takes many months. Not directly sourced.",
+          sources: [
+            {
+              title: "DEV.co listing for Conduit",
+              url: "https://dev.co/cms/open-source/conduit",
+              supports:
+                "v0.16.x, not v1.0, breaking changes possible (agency marketing page)",
+            },
+            {
+              title: "EELLAK Conduit presentation",
+              url: "https://eellak.ellak.gr/wp-content/uploads/sites/23/2024/03/Conduit_Presentation_Kopanidis.pptx.pdf",
+              supports: "Payments module closed source",
+            },
+          ],
+        },
+        competitive_pressure: {
+          basis: "sourced",
+          rating: 1,
+          confidence: "medium",
+          summary:
+            "Firebase (Google), Supabase and Appwrite are well established; Appwrite reportedly raised $10M in seed rounds (undated article). Crowded.",
+          sources: [
+            {
+              title: "VentureBeat Appwrite raises $10M",
+              url: "https://venturebeat.com/ai/open-source-backend-as-a-service-provider-appwrite-raises-10m",
+              supports: "Appwrite funding",
+            },
+            {
+              title: "Appwrite open source BaaS alternatives (vendor blog)",
+              url: "https://appwrite.io/blog/post/open-source-baas-alternatives",
+              supports: "List of rivals",
+            },
+            {
+              title: "Firebase",
+              url: "https://www.activepieces.com/blog/supabase-vs-firebase-pricing-and-overages-in-2026",
+              supports: "competitor: Google product; proprietary",
+            },
+          ],
+          competitors: [
+            {
+              name: "Firebase",
+              url: "https://www.activepieces.com/blog/supabase-vs-firebase-pricing-and-overages-in-2026",
+              note: "Google product; proprietary",
+            },
+            {
+              name: "Supabase",
+              url: "https://www.activepieces.com/blog/supabase-vs-firebase-pricing-and-overages-in-2026",
+              note: "Managed and self-hosted; funding not found in my searches",
+            },
+            {
+              name: "Appwrite",
+              url: "https://venturebeat.com/ai/open-source-backend-as-a-service-provider-appwrite-raises-10m",
+              note: "Reported $10M across two seed rounds (undated article)",
+            },
+            {
+              name: "PocketBase",
+              url: "https://appwrite.io/blog/post/open-source-baas-alternatives",
+              note: "Single-binary open source backend; pre-1.0 per a secondary source",
+            },
+          ],
+        },
+        ai_leverage: {
+          basis: "sourced",
+          rating: null,
+          confidence: "low",
+          summary:
+            "Not researched to a rateable standard: I did not find evidence of AI features at BaaS competitors in my searches, so no rating given.",
+          sources: [],
+        },
+      },
+    },
   ],
   candidates: [
     {
@@ -2501,6 +4673,519 @@ export const RESEARCH: ResearchData = {
         },
       ],
     },
+    {
+      repo: "dadaloop82/EverShelf",
+      maintainerStructure:
+        "Individual: dadaloop82 (Stimpfl Daniel) per search summaries of third-party pages; team size not stated.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering:
+        "none found (free self-hosted; Product Hunt, Unraid template and demo site exist)",
+      commercialEntity: false,
+      funding: "not found",
+      licenceNote:
+        "MIT per repo metadata supplied and search results; no CLA or dual licence found.",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "EverShelf Home Assistant community post",
+          url: "https://community.home-assistant.io/t/evershelf-open-source-pantry-inventory-manager-with-native-hacs-integration-docker-iot-scales-kiosk-mode/1009714",
+          supports: "Open source, MIT, author",
+        },
+        {
+          title: "EverShelf on Product Hunt",
+          url: "https://www.producthunt.com/products/evershelf-2",
+          supports: "Listing",
+        },
+      ],
+    },
+    {
+      repo: "Toyota/FREEDOM",
+      maintainerStructure:
+        "Under the Toyota GitHub organisation per the repo path; no web page found describing the project or team.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering: "none found; Toyota sells separate T-ONE automation software",
+      commercialEntity: false,
+      funding: "not found",
+      licenceNote: "Apache-2.0 per repo metadata supplied; not verified on the web.",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "Toyota T-ONE",
+          url: "https://toyota-forklifts.eu/automated-solutions/software-t-one/",
+          supports: "Related but different Toyota product",
+        },
+        {
+          title: "The project's own repository page",
+          url: "https://github.com/Toyota/FREEDOM",
+          supports:
+            "The only page for this project. The researcher found no other web page about it, so maintainer facts are 'not found'.",
+        },
+      ],
+    },
+    {
+      repo: "Xxcool/smart-warehouse",
+      maintainerStructure: "not found",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering: "none found",
+      commercialEntity: false,
+      funding: "not found",
+      licenceNote: "MIT per repo metadata supplied; not verified on the web.",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "The project's own repository page",
+          url: "https://github.com/Xxcool/smart-warehouse",
+          supports:
+            "The only page for this project. The researcher found no other web page about it, so maintainer facts are 'not found'.",
+        },
+      ],
+    },
+    {
+      repo: "ferasshita/Shita-Multivendor-Food-Delivery",
+      maintainerStructure:
+        "Individual: presented by Feras Shita on Product Hunt (per search summary); team size not stated.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering: "none found",
+      commercialEntity: false,
+      funding: "not found",
+      licenceNote:
+        "MIT per repo metadata supplied; Product Hunt describes it as open source and self-hostable.",
+      openness:
+        "Positioned as an open alternative for small local delivery businesses; no explicit acquire/partner/contact signal found.",
+      cautions: [],
+      sources: [
+        {
+          title: "Shita on Product Hunt",
+          url: "https://www.producthunt.com/products/shita-multi-vendor-delivery-platform",
+          supports: "Description",
+        },
+      ],
+    },
+    {
+      repo: "henrygd/ncaa-api",
+      maintainerStructure: "Individual (henrygd); no team size stated",
+      contributorEvidence: "not found (contributors section empty; 105 commits seen)",
+      contributorsStated: null,
+      commercialOffering:
+        "none found; free demo API limited to 3 req/s per IP, self-host via Docker",
+      commercialEntity: false,
+      funding: "GitHub Sponsor button present, no sponsors listed",
+      licenceNote:
+        "MIT; no CLA or commercial licence mentioned. Data is sourced from ncaa.com, which is not presented as a partner",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "ncaa-api README",
+          url: "https://github.com/henrygd/ncaa-api",
+          supports:
+            "Free hosted demo limited to 3 req/s per IP; self-host via Docker; data from ncaa.com",
+        },
+      ],
+    },
+    {
+      repo: "martineastwood/penaltyblog",
+      maintainerStructure: "Individual (Martin Eastwood, data scientist)",
+      contributorEvidence: "not found (849 commits seen)",
+      contributorsStated: null,
+      commercialOffering:
+        "none found in README; project linked to pena.lt/y site, offerings there not checked",
+      commercialEntity: false,
+      funding: "none found",
+      licenceNote:
+        "MIT; no CLA or dual licence mentioned. Uses third-party data sources (StatsBomb, Opta, Understat etc.) which carry their own terms",
+      openness:
+        "Feedback via GitHub issues and a contact page on pena.lt/y; no acquire or partner signal",
+      cautions: [],
+      sources: [
+        {
+          title: "penaltyblog README",
+          url: "https://github.com/martineastwood/penaltyblog",
+          supports:
+            "Maintained by Martin Eastwood; MIT; no commercial offering described",
+        },
+      ],
+    },
+    {
+      repo: "rodmoioliveira/football-graphs",
+      maintainerStructure: "Individual (Rodolfo Moi)",
+      contributorEvidence: "not found (708 commits seen)",
+      contributorsStated: null,
+      commercialOffering: "none found; free demo site",
+      commercialEntity: false,
+      funding: "none found",
+      licenceNote: "BSD-3-Clause; no CLA or commercial licence mentioned",
+      openness: "Author LinkedIn and Twitter links only; no partner or acquire signal",
+      cautions: [],
+      sources: [
+        {
+          title: "football-graphs README",
+          url: "https://github.com/rodmoioliveira/football-graphs",
+          supports:
+            "Author Rodolfo Moi; BSD-3-Clause; demo site; no commercial offering",
+        },
+      ],
+    },
+    {
+      repo: "withqwerty/reep",
+      maintainerStructure: "Organisation (withqwerty); no team size stated",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering:
+        "yes: v1 hosted API at reep.football/api with API keys; v0 on RapidAPI (frozen). v1 engine is not open source and described as commercial work. Prices not seen",
+      commercialEntity: false,
+      funding:
+        "No sponsors yet; asks about GBP500/month for impact and GBP1,500-2,500/month for founding sponsor",
+      licenceNote: "Data CC0-1.0 (derived from Wikidata); v1 engine closed",
+      openness:
+        "Contact getintouch@withqwerty.com; sponsorship by agreement and invoice",
+      cautions: [],
+      sources: [
+        {
+          title: "reep README",
+          url: "https://github.com/withqwerty/reep",
+          supports:
+            "Crosswalk register; v1 engine not open source; commercial hosted API; sponsorship ask",
+        },
+      ],
+    },
+    {
+      repo: "tegojs/tego",
+      maintainerStructure:
+        "GitHub org tegojs; formerly named tachybase (per ecosyste.ms). Team size not found.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering: "none found",
+      commercialEntity: false,
+      funding: "none found",
+      licenceNote: "Apache-2.0",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "ecosyste.ms Tego",
+          url: "https://awesome.ecosyste.ms/projects/github.com%2Ftegojs%2Ftego",
+          supports: "licence, former name",
+        },
+        {
+          title: "Tego GitHub",
+          url: "https://github.com/tegojs/tego",
+          supports: "licence, refactor warning",
+        },
+      ],
+    },
+    {
+      repo: "open-mercato/open-mercato",
+      maintainerStructure:
+        "GitHub org based in Poland, one visible member listed; co-founded by Piotr Karwatka per press (Catch the Tornado investment firm).",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering:
+        "No pricing page found; a third-party partner post mentions enterprise modules and certified partners.",
+      commercialEntity: false,
+      funding: "not found for the project; founders run Catch the Tornado (investor)",
+      licenceNote: "MIT",
+      openness:
+        "Contact info@openmercato.com listed; partner programme implied by a third-party post only.",
+      cautions: [],
+      sources: [
+        {
+          title: "Open Mercato GitHub org",
+          url: "https://github.com/open-mercato",
+          supports: "location, contact, MIT",
+        },
+        {
+          title: "xyz.pl article",
+          url: "https://xyz.pl/?p=203495",
+          supports: "founders",
+        },
+      ],
+    },
+    {
+      repo: "getpaykit/paykit",
+      maintainerStructure:
+        "Individual maintainer (Max Katz per Open Collective payout record); team size not stated.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering: "none found",
+      commercialEntity: false,
+      funding:
+        "Open Collective with GitHub Sponsors and individual contributions; no investors found",
+      licenceNote: "MIT",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "PayKit Open Collective",
+          url: "https://opencollective.com/paykit",
+          supports: "funding, maintainer",
+        },
+        {
+          title: "PayKit ecosyste.ms",
+          url: "https://awesome.ecosyste.ms/projects/github.com%2Fgetpaykit%2Fpaykit",
+          supports: "licence",
+        },
+      ],
+    },
+    {
+      repo: "pneumaticapp/pneumaticworkflow",
+      maintainerStructure:
+        "Company: Pneumatic Software, Inc. (copyright notice); small founding team per Show HN.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering:
+        "Hosted self-serve plan reported ~$99/month annual (third-party listings).",
+      commercialEntity: false,
+      funding: "not found",
+      licenceNote: "Apache 2.0; no CLA or dual licence found",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "Pneumatic GitHub",
+          url: "https://github.com/pneumaticapp/pneumaticworkflow",
+          supports: "licence, company",
+        },
+        {
+          title: "Show HN",
+          url: "https://hn-7j38jfjq4-svelte.vercel.app/item/41940778",
+          supports: "co-founder post",
+        },
+        {
+          title: "Capterra pricing",
+          url: "https://www.capterra.com/p/205883/Pneumatic/pricing/",
+          supports: "paid plan",
+        },
+      ],
+    },
+    {
+      repo: "ChrisChen667788/pixcull",
+      maintainerStructure:
+        "Individual; README calls it a single-developer project (ChrisChen667788); 722 commits on main; one outside PR credited.",
+      contributorEvidence: "Contributors section empty; no count stated.",
+      contributorsStated: null,
+      commercialOffering:
+        "README mentions a paid licence that checks in with a token at most once a day, but no pricing or purchase route stated; also a signed macOS app and source-only iOS companion.",
+      commercialEntity: false,
+      funding: "None listed.",
+      licenceNote:
+        "MIT; README says use commercially and fork freely. No CLA mentioned. PyPI lists MIT (c) Chris Chen.",
+      openness:
+        "No email or acquire/partner/white-label statement; README invites pull requests and commercial use under MIT.",
+      cautions: [],
+      sources: [
+        {
+          title: "PixCull repo page",
+          url: "https://github.com/ChrisChen667788/pixcull",
+          supports: "maintainer, licence, paid licence mention",
+        },
+        {
+          title: "PixCull on PyPI",
+          url: "https://pypi.org/project/pixcull/2.45.1/",
+          supports: "licence and local-only claim",
+        },
+      ],
+    },
+    {
+      repo: "YIWANG3/AfterFrame",
+      maintainerStructure:
+        "Individual GitHub account YIWANG3; no other maintainers named.",
+      contributorEvidence: "Contributors section empty; no count stated.",
+      contributorsStated: null,
+      commercialOffering:
+        "None found; AI features are bring-your-own API key; distributed via GitHub Releases.",
+      commercialEntity: false,
+      funding: "None listed.",
+      licenceNote: "MIT; no CLA or dual licence mentioned.",
+      openness: "None found beyond CONTRIBUTING.md and Issues; no contact email.",
+      cautions: [],
+      sources: [
+        {
+          title: "AfterFrame repo page",
+          url: "https://github.com/YIWANG3/AfterFrame",
+          supports: "maintainer, licence, BYO key",
+        },
+        {
+          title: "AfterFrame project site",
+          url: "https://yiwang3.github.io/AfterFrame/",
+          supports: "linked project website (not opened)",
+        },
+      ],
+    },
+    {
+      repo: "learning-at-home/hivemind",
+      maintainerStructure:
+        "Research team (Learning@home); citation lists 10 authors led by Max Ryabinin; README does not name current maintainers; 599 commits.",
+      contributorEvidence: "Contributors section empty on page; no count stated.",
+      contributorsStated: null,
+      commercialOffering: "None found.",
+      commercialEntity: false,
+      funding:
+        "Prime Intellect sponsors CI compute over Modal, per README; no other funding stated.",
+      licenceNote: "MIT; no CLA mentioned in what I saw.",
+      openness:
+        "Discord and GitHub Issues for contact; no acquire/partner/white-label signal.",
+      cautions: [
+        {
+          text: "The market researcher found this is a library for training AI models across volunteer computers, with no evidence that HLG's buyers (small businesses, youth sports, photographers, venues) have this problem. Its high fit score comes from keyword matching, not from a real link to HLG's customers.",
+          blocksBuild: true,
+        },
+      ],
+      sources: [
+        {
+          title: "hivemind repo page",
+          url: "https://github.com/learning-at-home/hivemind",
+          supports: "authors, sponsor, licence",
+        },
+        {
+          title: "hivemind paper",
+          url: "https://arxiv.org/pdf/2002.04013.pdf",
+          supports: "origin of project",
+        },
+      ],
+    },
+    {
+      repo: "ECarry/photography-website",
+      maintainerStructure:
+        "Individual GitHub account ECarry; 904 commits; no maintainers named.",
+      contributorEvidence: "Contributors heading shown but no count stated.",
+      contributorsStated: null,
+      commercialOffering:
+        "None found; README describes self-hosting on Vercel or Docker; a demo is at p.isera.dev.",
+      commercialEntity: false,
+      funding: "None; README asks for a star only.",
+      licenceNote: "MIT; no CLA mentioned.",
+      openness: "None found beyond opening an issue.",
+      cautions: [],
+      sources: [
+        {
+          title: "photography-website repo page",
+          url: "https://github.com/ECarry/photography-website",
+          supports: "maintainer, licence, self-hosting",
+        },
+      ],
+    },
+    {
+      repo: "assemble/assemble",
+      maintainerStructure:
+        "Not confirmed. Jon Schlinkert and Brian Woodward names appear on repository copies but their current role is not stated.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering: "none found",
+      commercialEntity: false,
+      funding: "none found",
+      licenceNote: "MIT per area file; no CLA or commercial licence mention found",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "npm: assemble",
+          url: "https://npmjs.com/package/assemble",
+          supports: "Package listing, version 0.24.3",
+        },
+        {
+          title: "Jamstack generators: assemble",
+          url: "https://jamstack.org/generators/assemble/",
+          supports:
+            "Listed as a generator; old mirror said site was only about gulp-assemble",
+        },
+      ],
+    },
+    {
+      repo: "themefisher/airspace-hugo",
+      maintainerStructure:
+        "Company: Themefisher (design) and Gethugothemes (development) per the repo credit line; team size not stated.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering:
+        "Yes: paid premium Airspace theme at Gethugothemes (lifetime licence, free updates, 14-day refund); bundle shown at $99 for 12 months (was $200). Single-theme price not seen.",
+      commercialEntity: false,
+      funding: "none found",
+      licenceNote: "Free theme MIT; premium is a separate paid licence",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "Gethugothemes Airspace",
+          url: "https://gethugothemes.com/products/airspace",
+          supports: "Premium product terms",
+        },
+        {
+          title: "Gethugothemes bundle",
+          url: "https://gethugothemes.com/bundle",
+          supports: "Bundle pricing snippet",
+        },
+        {
+          title: "Themefisher Hugo themes",
+          url: "https://themefisher.com/hugo-themes",
+          supports: "Company's theme catalogue",
+        },
+      ],
+    },
+    {
+      repo: "librarianphp/librarian",
+      maintainerStructure:
+        "Individual: Erika Heidi (project author); team size not stated.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering: "none found",
+      commercialEntity: false,
+      funding: "none found",
+      licenceNote: "MIT per author's DEV post and area file",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "Packagist: librarianphp/librarian",
+          url: "https://packagist.org/packages/librarianphp/librarian",
+          supports: "Package listing, PHP >=8.2",
+        },
+        {
+          title: "DEV post: Librarian 4",
+          url: "https://dev.to/erikaheidi/librarian-4-a-static-site-generator-inspired-by-hugo-influenced-by-dev-built-in-php-4gp7",
+          supports: "Author and licence",
+        },
+      ],
+    },
+    {
+      repo: "ConduitPlatform/Conduit",
+      maintainerStructure:
+        "Organisation 'ConduitPlatform'; a Greek free-software group presented it. Company, team size and location not stated in sources seen.",
+      contributorEvidence: "not found",
+      contributorsStated: null,
+      commercialOffering:
+        "none found. Payments module reported as closed source in a 2024 presentation.",
+      commercialEntity: false,
+      funding: "none found",
+      licenceNote:
+        "MIT per area file and DEV.co listing; payments module closed source per presentation",
+      openness: "none found",
+      cautions: [],
+      sources: [
+        {
+          title: "EELLAK presentation",
+          url: "https://eellak.ellak.gr/wp-content/uploads/sites/23/2024/03/Conduit_Presentation_Kopanidis.pptx.pdf",
+          supports: "About ten modules; payments closed source",
+        },
+        {
+          title: "DEV.co listing",
+          url: "https://dev.co/cms/open-source/conduit",
+          supports: "MIT, v0.16.x",
+        },
+        {
+          title: "StackShare: Conduit Platform",
+          url: "https://stackshare.io/companies/conduit-platform/blog",
+          supports: "Self-hosted NodeJS/gRPC backend",
+        },
+      ],
+    },
   ],
   repoFacts: [
     {
@@ -2705,6 +5390,207 @@ export const RESEARCH: ResearchData = {
       forks: 296,
       stars: 162,
     },
+    {
+      fullName: "dadaloop82/EverShelf",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-11-30T10:41:46Z",
+      license: "MIT",
+      homepage: "https://evershelf.site",
+      forks: 17,
+      stars: 158,
+    },
+    {
+      fullName: "Toyota/FREEDOM",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-11-27T02:22:29Z",
+      license: "Apache-2.0",
+      homepage: null,
+      forks: 5,
+      stars: 22,
+    },
+    {
+      fullName: "Xxcool/smart-warehouse",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-11-19T09:54:14Z",
+      license: "MIT",
+      homepage: "https://smart-warehouse-wine.vercel.app",
+      forks: 21,
+      stars: 49,
+    },
+    {
+      fullName: "ferasshita/Shita-Multivendor-Food-Delivery",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-09-08T14:05:40Z",
+      license: "MIT",
+      homepage: null,
+      forks: 11,
+      stars: 27,
+    },
+    {
+      fullName: "tegojs/tego",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-12-01T05:00:15Z",
+      license: "Apache-2.0",
+      homepage: "https://tachybase.org",
+      forks: 115,
+      stars: 1106,
+    },
+    {
+      fullName: "open-mercato/open-mercato",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-12-01T05:17:56Z",
+      license: "MIT",
+      homepage: "https://www.openmercato.com/",
+      forks: 507,
+      stars: 1979,
+    },
+    {
+      fullName: "getpaykit/paykit",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-09-27T17:33:37Z",
+      license: "MIT",
+      homepage: "https://paykit.sh",
+      forks: 44,
+      stars: 1076,
+    },
+    {
+      fullName: "pneumaticapp/pneumaticworkflow",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-12-01T02:58:50Z",
+      license: "Apache-2.0",
+      homepage: "https://www.pneumatic.app",
+      forks: 24,
+      stars: 323,
+    },
+    {
+      fullName: "rodmoioliveira/football-graphs",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-10-08T22:50:16Z",
+      license: "BSD-3-Clause",
+      homepage: "https://grafos-da-bola.netlify.app/",
+      forks: 17,
+      stars: 140,
+    },
+    {
+      fullName: "henrygd/ncaa-api",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-10-06T17:03:39Z",
+      license: "MIT",
+      homepage: "https://ncaa-api.henrygd.me",
+      forks: 61,
+      stars: 277,
+    },
+    {
+      fullName: "martineastwood/penaltyblog",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-11-28T12:27:31Z",
+      license: "MIT",
+      homepage: "http://pena.lt/y",
+      forks: 41,
+      stars: 249,
+    },
+    {
+      fullName: "withqwerty/reep",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-08-20T10:16:51Z",
+      license: "CC0-1.0",
+      homepage: null,
+      forks: 12,
+      stars: 246,
+    },
+    {
+      fullName: "ChrisChen667788/pixcull",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-11-25T06:59:57Z",
+      license: "MIT",
+      homepage: "https://github.com/ChrisChen667788/pixcull",
+      forks: 11,
+      stars: 143,
+    },
+    {
+      fullName: "YIWANG3/AfterFrame",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-12-01T05:29:20Z",
+      license: "MIT",
+      homepage: "https://yiwang3.github.io/AfterFrame/",
+      forks: 33,
+      stars: 319,
+    },
+    {
+      fullName: "learning-at-home/hivemind",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-01-11T21:13:45Z",
+      license: "MIT",
+      homepage: null,
+      forks: 235,
+      stars: 2557,
+    },
+    {
+      fullName: "ECarry/photography-website",
+      ownerType: "User",
+      archived: false,
+      pushedAt: "2026-11-14T16:59:38Z",
+      license: "MIT",
+      homepage: "https://p.isera.dev",
+      forks: 68,
+      stars: 376,
+    },
+    {
+      fullName: "assemble/assemble",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2022-02-20T09:16:14Z",
+      license: "MIT",
+      homepage: "http://assemble.io/",
+      forks: 273,
+      stars: 4251,
+    },
+    {
+      fullName: "themefisher/airspace-hugo",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-07-11T07:17:47Z",
+      license: "MIT",
+      homepage:
+        "https://gethugothemes.com/products/airspace/?utm_source=airspace_github&utm_medium=referral&utm_campaign=github_theme_about",
+      forks: 502,
+      stars: 376,
+    },
+    {
+      fullName: "librarianphp/librarian",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2025-11-19T02:29:49Z",
+      license: "MIT",
+      homepage: "https://librarianphp.dev/",
+      forks: 12,
+      stars: 145,
+    },
+    {
+      fullName: "ConduitPlatform/Conduit",
+      ownerType: "Organization",
+      archived: false,
+      pushedAt: "2026-11-30T15:31:40Z",
+      license: "MIT",
+      homepage: "https://getconduit.dev",
+      forks: 70,
+      stars: 926,
+    },
   ],
   limitations: [
     "No researcher could open a web page in this session, so every finding comes from search-result summaries. Confidence is capped at medium and every price should be confirmed on the vendor's own page before it is relied on.",
@@ -2738,6 +5624,35 @@ export const RESEARCH: ResearchData = {
     "[website-agencies] Most prices come from search-result summaries, not vendor pages I opened; many sources conflict (Wix, Squarespace, Webflow 2026 changes, Payload Cloud possibly closed to new projects).",
     "[website-agencies] Contributor counts, funding and GitHub-side facts were not looked up (GitHub not permitted).",
     "[website-agencies] ai_leverage for SaaS starter kits left null for lack of evidence; time_to_revenue ratings are judgement.",
+    "[logistics, second batch] WebFetch could not reach any site (network allowlist), so everything comes from search-result summaries, not opened pages.",
+    "[logistics, second batch] No web evidence found for Toyota/FREEDOM or Xxcool/smart-warehouse; their candidate facts are mostly 'not found' and licences come only from the supplied repo metadata.",
+    "[logistics, second batch] Prices from aggregators disagree (Onfleet, Track-POD, Tookan); vendor pricing pages were not opened.",
+    "[logistics, second batch] market_pain is null for warehouse and pantry markets for lack of evidence.",
+    "[logistics, second batch] Enatega price is from third-party listings only; Shita's maturity is unverified.",
+    "[sports, second batch] Repo facts came from the repositories' public GitHub README pages via web fetch (no API, gh or git); contributor counts are not shown on those pages.",
+    "[sports, second batch] www.sportmonks.com, www.api-football.com and www.hudl.com could not be fetched in this session (network allow-list), so their prices come from search-result summaries and are unverified against the live pages; Sportmonks league counts conflict between sources.",
+    "[sports, second batch] Sportradar, SportsDataIO, Wyscout and Instat do not publish prices; Sportradar estimates are third-party and conflict.",
+    "[sports, second batch] Veo per-month prices were not seen on a vendor page; the Hudl club page appears to be a dated ECNL-era page.",
+    "[sports, second batch] NCAA data-rights claims (Genius Sports) come from a Sportcal headline whose date was not seen; legal risk of reselling ncaa.com data needs counsel review.",
+    "[sports, second batch] time_to_revenue ratings are judgement only. penaltyblog and football-graphs are libraries; most observed prices are for different product types (video, consumer predictions), so revenue ratings are weak.",
+    "[sports, second batch] Roughly 12 searches were used; Opta/StatsBomb and funding data were not researched.",
+    "[transformation, second batch] Most pages (vendor sites, dev.to, paykit.sh, pneumatic.app) could not be opened; facts come from search summaries, so many are secondary.",
+    "[transformation, second batch] market_pain left null for all markets: no pain evidence gathered.",
+    "[transformation, second batch] Competitor scale (funding, customers) not verified; competitive_pressure ratings are judgement from named incumbents.",
+    "[transformation, second batch] Tego-NocoBase lineage not confirmed; not stated in the file.",
+    "[transformation, second batch] Contributor counts not found for any repo.",
+    "[venues-events-media, second batch] Vendor pricing pages (aftershoot.com, imagen-ai.com, pixieset.com) could not be fetched in this environment; prices come from search summaries and third-party pages, and sources conflict.",
+    "[venues-events-media, second batch] Most culling-pain and adoption statistics are from vendors or their user surveys.",
+    "[venues-events-media, second batch] time_to_revenue ratings are judgement; low confidence.",
+    "[venues-events-media, second batch] Contributor counts were not shown on repo pages; do not read 'not stated' as 'one contributor'.",
+    "[venues-events-media, second batch] hivemind is off-strategy for HLG's buyers, so all five factors are null; AfterFrame website was not opened.",
+    "[venues-events-media, second batch] Search summaries were produced by the search tool; figures may be imprecise.",
+    "[website-agencies, second batch] Vendor pricing pages for CloudCannon, Supabase, Gethugothemes and Conduit's own site could not be opened (network blocked); prices come from search snippets and third-party sources and sources sometimes disagree.",
+    "[website-agencies, second batch] No GitHub data was used, so contributor counts and maintainer details are 'not found'.",
+    "[website-agencies, second batch] time_to_revenue ratings are judgement, not sourced.",
+    "[website-agencies, second batch] Market definitions are approximate: the three static-site repos are tools/themes, so revenue would come from selling sites or agency services, not the code.",
+    "[website-agencies, second batch] Conduit AI leverage left null for lack of evidence.",
+    "[website-agencies, second batch] Roughly 12 searches were done, fewer than the 25-40 guideline.",
   ],
   spotChecks: [
     {
@@ -2777,6 +5692,30 @@ export const RESEARCH: ResearchData = {
       outcome: "contradicted",
       note: "Not supported. The only GPL-3.0 listing found was for a differently named PyPI package (test-stockpyl); GitHub's own record says MIT. The rating that depended on it was removed.",
       url: "https://repos.ecosyste.ms/hosts/GitHub/repositories/LarrySnyder%2Fstockpyl",
+    },
+    {
+      claim: "Pneumatic's self-serve plan is about $99 per month",
+      outcome: "confirmed",
+      note: "Several listings agree on about $99/month, but they disagree on whether that needs annual billing (one says $79 annual / $99 monthly) and on whether a free tier exists. None is Pneumatic's own page.",
+      url: "https://www.capterra.com/p/205883/Pneumatic/pricing/",
+    },
+    {
+      claim: "Onfleet's entry plan starts at about $600 per month",
+      outcome: "confirmed",
+      note: "Third-party listings range from $500 (G2) to $599 (Software Advice) to $619 (a 2026 guide). Onfleet's own pricing page was not readable, so confirm there.",
+      url: "https://onfleet.com/pricing",
+    },
+    {
+      claim: "The NCAA's official data rights sit with Genius Sports",
+      outcome: "confirmed",
+      note: "Narrower than the researcher implied: Genius is the exclusive distributor of official NCAA data to sportsbooks for postseason championships (deal extended to 2032). Regular-season data is not covered by that announcement, so the legal risk for reselling ncaa.com data is real but not fully defined.",
+      url: "https://www.businesswire.com/news/home/20250425480652/en/NCAA-and-Genius-Sports-Expand-Partnership-Through-2032",
+    },
+    {
+      claim: "Webflow site plans cost about $15 to $25 per site per month",
+      outcome: "confirmed",
+      note: "Two 2026 secondary sources agree (Basic $15, Premium $25, billed yearly); older sources show different plans. Webflow's own pricing page could not be confirmed.",
+      url: "https://www.memberstack.com/blog/new-webflow-pricing-in-2026-what-every-plan-costs-and-how-to-choose",
     },
   ],
 };

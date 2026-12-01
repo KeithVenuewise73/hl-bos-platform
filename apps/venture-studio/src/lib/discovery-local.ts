@@ -165,7 +165,7 @@ export function loadLocalDiscovery(): LocalDiscovery {
     hardLimited: best.run.queries.filter((q) => q.hardLimited).length,
     partial: best.run.queries.length < expected,
     triage: tri,
-    candidates: buildCandidates(tri, { perArea: 4 }),
+    candidates: buildCandidates(tri, { perArea: 8 }),
     nicheCoverage,
   };
   cache = { key, value };
