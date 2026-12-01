@@ -21,6 +21,17 @@ import {
   type DimensionScore,
 } from "./evaluation";
 import { containsTerm } from "./portfolios";
+import {
+  acquisitionSuitability,
+  FACTOR_RUBRIC,
+  MARKET_FACTORS,
+  RATING_TO_SCORE,
+  researchFor,
+  type CandidateResearch,
+  type ResearchData,
+  type Source,
+} from "./research";
+import { RESEARCH } from "./research-data";
 import { advisory, type AdvisoryRecommendation } from "./recommendation";
 import {
   buildabilityValue,
@@ -204,6 +215,12 @@ export const SHORT_LABEL: Partial<Record<DimensionKey, string>> = {
   regulatory_risk: "Legal safety",
   implementation_difficulty: "Ease",
   evidence_quality: "Evidence",
+  market_pain: "Pain",
+  revenue_potential: "Revenue",
+  time_to_revenue: "Speed",
+  competitive_pressure: "Not crowded",
+  ai_leverage: "AI",
+  acquisition_suitability: "Acquirable",
 };
 
 export const NOT_RESEARCHED: readonly DimensionKey[] = EVALUATION_DIMENSIONS.map(
@@ -268,9 +285,18 @@ export interface ScoredDimension {
   confidence: DimensionScore["confidence"];
   methodology: string;
   basis: string;
+  /** True when the score comes from cited research, not from discovery data alone. */
+  researched: boolean;
+  /** True where the rating is an openly labelled judgement, not a sourced finding. */
+  judgement: boolean;
+  sources: Source[];
 }
 
-export function scoreDimensions(r: TriagedRepo, asOf: string): ScoredDimension[] {
+export function scoreDimensions(
+  r: TriagedRepo,
+  asOf: string,
+  data: ResearchData = RESEARCH,
+): ScoredDimension[] {
   const out: ScoredDimension[] = [];
   const add = (
     key: DimensionKey,
@@ -279,6 +305,7 @@ export function scoreDimensions(r: TriagedRepo, asOf: string): ScoredDimension[]
     confidence: DimensionScore["confidence"],
     methodology: string,
     basis: string,
+    extra: { researched?: boolean; sources?: Source[]; judgement?: boolean } = {},
   ) =>
     out.push({
       key,
@@ -288,6 +315,9 @@ export function scoreDimensions(r: TriagedRepo, asOf: string): ScoredDimension[]
       confidence,
       methodology,
       basis,
+      researched: extra.researched ?? false,
+      judgement: extra.judgement ?? false,
+      sources: extra.sources ?? [],
     });
 
   add(
@@ -343,6 +373,38 @@ export function scoreDimensions(r: TriagedRepo, asOf: string): ScoredDimension[]
     "How much real evidence we hold: description, licence, recent updates, traction, and how many searches found it.",
     ev.basis,
   );
+
+  // The six factors discovery data cannot score. They come from cited research
+  // (or, for acquisition, a written rule over measured facts) and only exist for
+  // a candidate that has been researched. A null rating stays UNSCORED.
+  const found = researchFor(r.fullName, data);
+  if (found) {
+    for (const key of MARKET_FACTORS) {
+      const f = found.market.factors[key];
+      if (f.rating === null) continue;
+      add(
+        key,
+        RATING_TO_SCORE[f.rating]!,
+        "estimated",
+        f.confidence,
+        `${FACTOR_RUBRIC[key]} Researched ${found.researchedOn} for the market "${found.market.label}".`,
+        f.summary,
+        { researched: true, sources: f.sources, judgement: f.basis === "judgement" },
+      );
+    }
+    if (found.facts) {
+      const ac = acquisitionSuitability(found.facts, found.candidate, asOf);
+      add(
+        "acquisition_suitability",
+        ac.score,
+        "estimated",
+        "medium",
+        `${FACTOR_RUBRIC.acquisition_suitability} Measured ${found.researchedOn}.`,
+        ac.basis,
+        { researched: true, sources: found.candidate?.sources ?? [] },
+      );
+    }
+  }
   return out;
 }
 
@@ -361,7 +423,17 @@ export function scoreDimensions(r: TriagedRepo, asOf: string): ScoredDimension[]
  */
 export function adviceFor(
   r: Pick<TriagedRepo, "archived" | "license" | "popularity">,
-  d: { fit: number; ease: number; leverage: number | null },
+  d: {
+    fit: number;
+    ease: number;
+    leverage: number | null;
+    /** Researched 0–100 scores, or null where nothing was found / not researched. */
+    market?: {
+      pain: number | null;
+      revenue: number | null;
+      competition: number | null;
+    };
+  },
 ): AdvisoryRecommendation {
   const lic = licenceValue(r.license);
   const strongCopyleft =
@@ -386,13 +458,33 @@ export function adviceFor(
       `A good fit, but its ${r.license} licence limits commercial reuse. Partner with it or study it rather than copy it.`,
       "low",
     );
-  if (
+  const m = d.market;
+  // Researched gates. Only apply where research actually produced a rating.
+  const lowPain = m !== undefined && (m.pain ?? 100) <= 30;
+  const lowRevenue = m !== undefined && (m.revenue ?? 100) <= 30;
+  if (lowPain || lowRevenue)
+    return advisory(
+      "watch",
+      lowPain && lowRevenue
+        ? "Research found little evidence that buyers feel this problem, and comparable paid products sell cheaply. Do not build yet."
+        : lowRevenue
+          ? "Research found that comparable paid products sell cheaply, so the revenue looks small. Do not build yet."
+          : "Research found little evidence that buyers feel or pay for this problem. Do not build yet.",
+      "low",
+    );
+  const buildCase =
     d.fit >= 70 &&
     d.ease >= 55 &&
     lic.value >= 1 &&
     (d.leverage ?? 0) >= 60 &&
-    demand >= 55
-  )
+    demand >= 55;
+  if (buildCase && m && (m.competition ?? 100) <= 30)
+    return advisory(
+      "partner",
+      "A strong fit, but research found a crowded market with well-funded incumbents. Partner or white-label rather than compete head-on.",
+      "low",
+    );
+  if (buildCase)
     return advisory(
       "build",
       "A strong fit, the licence lets HLG build on it, HL-BOS already has a building block for it, and people are using it. Worth a closer look.",
@@ -430,14 +522,21 @@ export interface BuildCandidate {
   notResearched: { key: DimensionKey; label: string }[];
   related: RelatedCapability[];
   advice: AdvisoryRecommendation;
+  /** What research backs this candidate, or null when it has not been researched. */
+  research: {
+    marketLabel: string;
+    researchedOn: string;
+    candidate: CandidateResearch | undefined;
+  } | null;
 }
 
 export function scoreCandidate(
   r: TriagedRepo,
   areaLabel: string,
   asOf: string,
+  data: ResearchData = RESEARCH,
 ): BuildCandidate {
-  const dimensions = scoreDimensions(r, asOf);
+  const dimensions = scoreDimensions(r, asOf, data);
   const summary = summarizeEvaluation(
     dimensions.map((d) => ({
       dimension: d.key,
@@ -448,7 +547,31 @@ export function scoreCandidate(
       evidenceBasis: d.basis,
     })),
   );
-  const by = (k: DimensionKey) => dimensions.find((d) => d.key === k)?.score ?? 0;
+  const get = (k: DimensionKey): number | null =>
+    dimensions.find((d) => d.key === k)?.score ?? null;
+  const scored = new Set(dimensions.map((d) => d.key));
+  const found = researchFor(r.fullName, data);
+  const researched = found !== null;
+  const base = adviceFor(r, {
+    fit: get("strategic_fit") ?? 0,
+    ease: get("implementation_difficulty") ?? 0,
+    leverage: get("cross_product_leverage"),
+    ...(researched
+      ? {
+          market: {
+            pain: get("market_pain"),
+            revenue: get("revenue_potential"),
+            competition: get("competitive_pressure"),
+          },
+        }
+      : {}),
+  });
+  // A caution that makes building unsafe overrides a favourable score: no score
+  // should hide a reason a person would want to see first.
+  const blocker = found?.candidate?.cautions.find((c) => c.blocksBuild);
+  const advice = blocker
+    ? advisory("watch", `Caution first: ${blocker.text}`, "low")
+    : base;
   return {
     repo: r,
     areaKey: r.area,
@@ -457,14 +580,20 @@ export function scoreCandidate(
     scoredCount: summary.scoredCount,
     totalDimensions: summary.totalDimensions,
     dimensions,
-    notResearched: NOT_RESEARCHED.map((key) => ({ key, label: LABEL[key] })),
+    // Per candidate: whatever has no score yet, whether or not it was researched.
+    notResearched: EVALUATION_DIMENSIONS.filter((d) => !scored.has(d.key)).map((d) => ({
+      key: d.key,
+      label: d.label,
+    })),
     related: relatedCapabilities(r),
-    advice: adviceFor(r, {
-      fit: by("strategic_fit"),
-      ease: by("implementation_difficulty"),
-      leverage:
-        dimensions.find((x) => x.key === "cross_product_leverage")?.score ?? null,
-    }),
+    advice,
+    research: found
+      ? {
+          marketLabel: found.market.label,
+          researchedOn: found.researchedOn,
+          candidate: found.candidate,
+        }
+      : null,
   };
 }
 
@@ -474,16 +603,20 @@ export function scoreCandidate(
  */
 export function buildCandidates(
   t: Triage,
-  opts: { perArea?: number } = {},
+  opts: { perArea?: number; research?: ResearchData } = {},
 ): Record<string, BuildCandidate[]> {
   const perArea = opts.perArea ?? 5;
   const out: Record<string, BuildCandidate[]> = {};
   for (const [key, area] of Object.entries(t.areas)) {
     if (key === "outside-core") continue;
     out[key] = area.top
-      .map((r) => scoreCandidate(r, area.label, t.asOf))
+      .map((r) => scoreCandidate(r, area.label, t.asOf, opts.research ?? RESEARCH))
       .sort(
         (a, b) =>
+          // Scores built from different numbers of factors are not comparable, so a
+          // researched candidate always ranks ahead of an unresearched one. Otherwise
+          // the unresearched, with fewer ways to score badly, would leapfrog it.
+          Number(b.research !== null) - Number(a.research !== null) ||
           (b.buildScore ?? -1) - (a.buildScore ?? -1) ||
           (b.repo.suitability ?? -1) - (a.repo.suitability ?? -1) ||
           b.repo.stars - a.repo.stars,
