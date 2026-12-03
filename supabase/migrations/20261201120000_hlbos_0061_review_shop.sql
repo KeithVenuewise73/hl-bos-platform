@@ -137,16 +137,47 @@ drop trigger if exists photos_leave_public on review.photos;
 create trigger photos_leave_public before update on review.photos
   for each row execute function review.photo_leaves_public();
 
-create or replace function review.set_product(p_key text, p_price_cents integer, p_active boolean)
+create or replace function review.set_product(p_key text, p_price_cents integer, p_active boolean, p_partner_sku text default null)
 returns void language plpgsql set search_path = '' as $$
 begin
   if p_price_cents is not null and p_price_cents not between 100 and 100000 then
     raise exception 'a price is between $1 and $1,000' using errcode = '22023';
   end if;
+  if p_partner_sku is not null and (length(btrim(p_partner_sku)) = 0 or length(p_partner_sku) > 40) then
+    raise exception 'a print code is 1 to 40 characters' using errcode = '22023';
+  end if;
+  -- A printed product can only be switched on once it has its print code.
+  if p_active is true and exists (select 1 from review.products pr
+        where pr.key = p_key and pr.kind = 'printed' and coalesce(btrim(p_partner_sku), pr.partner_sku) !~ '^[0-9]+$') then
+    raise exception 'set this product''s print code (a number from the print service) before switching it on'
+      using errcode = '22023';
+  end if;
   update review.products set price_cents = coalesce(p_price_cents, price_cents),
-         active = coalesce(p_active, active) where key = p_key;
+         active = coalesce(p_active, active),
+         partner_sku = case when kind = 'printed' then coalesce(btrim(p_partner_sku), partner_sku) else partner_sku end
+   where key = p_key;
   if not found then raise exception 'no such product' using errcode = '22023'; end if;
 end $$;
+
+-- Every product, for the owner's screen.
+create or replace function review.shop_products()
+returns table (key text, title text, kind text, price_cents integer, partner_sku text, active boolean)
+language sql stable set search_path = '' as $$
+  select pr.key, pr.title, pr.kind, pr.price_cents, pr.partner_sku, pr.active from review.products pr order by pr.sort
+$$;
+
+-- The file a buyer may download for a PAID order (its digital line). Null path otherwise.
+create or replace function review.order_download(p_session text)
+returns table (path text, filename text)
+language sql stable set search_path = '' as $$
+  select p.large_path, p.filename
+    from review.orders o
+    join review.order_lines l on l.order_id = o.id
+    join review.products pr on pr.id = l.product_id and pr.kind = 'digital'
+    join review.photos p on p.id = l.photo_id
+   where o.payment_session = p_session and o.status in ('paid', 'fulfilling', 'shipped') and p.large_path is not null
+   limit 1
+$$;
 
 -- --- What a visitor can buy -------------------------------------------------
 
@@ -268,7 +299,7 @@ begin
   foreach f in array array[
     'photo_leaves_public()', 'order_lines_frozen()',
     'shop_settings()', 'set_shop_enabled(boolean)', 'set_for_sale(uuid[], boolean)',
-    'set_product(text, integer, boolean)', 'shop_offer(uuid)', 'start_order(uuid, text, integer)',
+    'set_product(text, integer, boolean, text)', 'shop_products()', 'order_download(text)', 'shop_offer(uuid)', 'start_order(uuid, text, integer)',
     'order_session(uuid, text)', 'order_paid(text, integer, text, jsonb)', 'orders_to_print()',
     'line_printed(uuid, text)'] loop
     execute format('revoke all on function review.%s from public, anon, authenticated', f);

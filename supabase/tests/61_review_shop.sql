@@ -11,15 +11,15 @@
 --   7. Printed lines go to the print service once each.
 -- ===========================================================================
 begin;
-select plan(30);
+select plan(35);
 
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'review'::regnamespace
-            and p.proname in ('shop_settings','set_shop_enabled','set_for_sale','set_product','shop_offer',
+            and p.proname in ('shop_settings','set_shop_enabled','set_for_sale','set_product','shop_offer','shop_products','order_download',
                               'start_order','order_session','order_paid','orders_to_print','line_printed')
             and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))),
   0, 't_anon_and_authenticated_run_none_of_the_shop_functions');
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'review'::regnamespace
-            and p.proname in ('shop_settings','set_shop_enabled','set_for_sale','set_product','shop_offer',
+            and p.proname in ('shop_settings','set_shop_enabled','set_for_sale','set_product','shop_offer','shop_products','order_download',
                               'start_order','order_session','order_paid','orders_to_print','line_printed')
             and not has_function_privilege('service_role', p.oid, 'execute')), 0, 't_service_role_runs_them_all');
 select is((select count(*)::int from information_schema.role_table_grants
@@ -61,7 +61,10 @@ select is((select count(*)::int from review.shop_offer((select id from pid where
 select review.set_shop_enabled(true);
 select is((select count(*)::int from review.shop_offer((select id from pid where f = 'IMG_1.JPG'))), 0, 't_nothing_is_offered_while_every_product_is_inactive');
 select review.set_product('download_large', 700, true);
-select review.set_product('mug_11oz', null, true);
+select throws_ok($$select review.set_product('mug_11oz', null, true)$$, '22023', null, 't_a_printed_product_cannot_go_on_before_it_has_a_print_code');
+select throws_ok($$select review.set_product('mug_11oz', null, true, 'MUG-ABC')$$, '22023', null, 't_a_print_code_must_be_a_number');
+select review.set_product('mug_11oz', null, true, '4012');
+select is((select partner_sku from review.shop_products() where key = 'mug_11oz'), '4012', 't_the_print_code_is_saved');
 select is((select array_agg(key order by key) from review.shop_offer((select id from pid where f = 'IMG_1.JPG'))),
   array['download_large','mug_11oz'], 't_active_products_are_offered_for_a_photo_on_sale');
 select is((select price_cents from review.shop_offer((select id from pid where f = 'IMG_1.JPG')) where key = 'download_large'),
@@ -96,6 +99,10 @@ select throws_ok($$update review.order_lines set qty = 9 where order_id = (selec
 select is((select count(*)::int from review.orders_to_print()), 1, 't_the_paid_printed_line_waits_to_be_printed');
 select review.line_printed((select line_id from review.orders_to_print() limit 1), 'PF-1001');
 select is((select status from review.orders where id = (select order_id from ord2)), 'fulfilling', 't_the_order_moves_on_once_every_line_is_with_the_printer');
+
+-- 8. The paid download
+select is((select count(*)::int from review.order_download('cs_test_9')), 0, 't_a_paid_printed_order_has_no_download');
+select is((select count(*)::int from review.order_download('cs_nothing')), 0, 't_an_unknown_session_has_no_download');
 
 select * from finish();
 rollback;
