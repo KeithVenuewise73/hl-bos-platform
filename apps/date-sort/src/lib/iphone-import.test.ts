@@ -7,6 +7,7 @@ import {
   checkSentence,
   coverOf,
   daysNotOnSite,
+  daysWithClipsForPhotos,
   defaultBaseFolder,
   doneLines,
   importSteps,
@@ -197,7 +198,10 @@ describe("what 5 Star already holds for a phone's day", () => {
   it("calls a day covered only when 5 Star has at least as many photos and clips", () => {
     expect(coverOf(day("d", 5, 3), { photos: 5, clips: 3 }).cover).toBe("covered");
     expect(coverOf(day("d", 5, 3), { photos: 9, clips: 3 }).cover).toBe("covered");
-    expect(coverOf(day("d", 5, 3), { photos: 5, clips: 2 }).cover).toBe("partial");
+    expect(coverOf(day("d", 5, 3), { photos: 5, clips: 2 }).cover).toBe(
+      "clips-for-photos",
+    );
+    expect(coverOf(day("d", 5, 3), { photos: 4, clips: 3 }).cover).toBe("partial");
     expect(coverOf(day("d", 5, 0), { photos: 0, clips: 4 }).cover).toBe("partial");
   });
   it("says the match is by count, so it never claims the files are identical", () => {
@@ -216,5 +220,24 @@ describe("what 5 Star already holds for a phone's day", () => {
     const site = { "2026-11-12": { photos: 2, clips: 0 } };
     expect(daysNotOnSite(rows, site)).toEqual(["2026-11-07"]);
     expect(daysNotOnSite(rows, null)).toEqual([]);
+  });
+  it("finds the days where the camera's photos are on 5 Star and the phone has clips that are not", () => {
+    const rows = [
+      day("2026-11-07", 0, 3),
+      day("2026-11-12", 0, 2),
+      day("2026-11-13", 4, 0),
+      day("2026-11-14", 0, 2),
+    ];
+    const site = {
+      "2026-11-07": { photos: 40, clips: 0 },
+      "2026-11-12": { photos: 40, clips: 2 },
+      "2026-11-13": { photos: 40, clips: 0 },
+    };
+    expect(coverOf(rows[0]!, site["2026-11-07"]).cover).toBe("clips-for-photos");
+    expect(coverOf(rows[0]!, site["2026-11-07"]).text).toContain(
+      "40 photos are already on 5 Star",
+    );
+    expect(daysWithClipsForPhotos(rows, site)).toEqual(["2026-11-07"]);
+    expect(daysWithClipsForPhotos(rows, null)).toEqual([]);
   });
 });
