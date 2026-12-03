@@ -1,5 +1,6 @@
 "use client";
 
+import { useReviewDays } from "@/lib/review-days.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
@@ -7,6 +8,9 @@ import {
   checkSentence,
   defaultBaseFolder,
   dayContents,
+  coverOf,
+  daysNotOnSite,
+  daysWithClipsForPhotos,
   dayLabel,
   doneLines,
   FIRST_TIME_DAYS,
@@ -114,6 +118,7 @@ export function IphoneImport({
   // How far back a shared phone is asked about (days); a day left unticked is never lost.
   const [sharedDays, setSharedDays] = useState(FIRST_TIME_DAYS);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const onSite = useReviewDays(); // what 5 Star already holds per date; null when not known
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [choices, setChoices] = useState<ImportChoices>(ALL_CHOICES);
@@ -639,6 +644,14 @@ export function IphoneImport({
                 <span>
                   <span className="font-medium">{dayLabel(r.d)}</span>
                   <span className="text-muted"> · {dayContents(r)}</span>
+                  {onSite !== null ? (
+                    <span
+                      className={`block text-xs ${coverOf(r, onSite[r.d]).cover === "covered" ? "text-muted" : ""}`}
+                      data-testid={`day-site-${r.d}`}
+                    >
+                      5 Star: {coverOf(r, onSite[r.d]).text}
+                    </span>
+                  ) : null}
                 </span>
               </label>
             ),
@@ -647,6 +660,37 @@ export function IphoneImport({
             <p className="text-xs text-muted">
               Older months on the phone are not shown. Only the last {sharedDays} days
               are.
+            </p>
+          ) : null}
+          {onSite !== null && dayRows.length > 0 ? (
+            <p className="text-xs">
+              <button
+                type="button"
+                className="underline"
+                disabled={busy}
+                data-testid="tick-new-days"
+                onClick={() => setTicked(new Set(daysNotOnSite(dayRows, onSite)))}
+              >
+                Tick the days not on 5 Star yet
+              </button>{" "}
+              <span className="text-muted">
+                (compares counts per date; look over the list before bringing them in)
+              </span>
+            </p>
+          ) : null}
+          {onSite !== null && daysWithClipsForPhotos(dayRows, onSite).length > 0 ? (
+            <p className="text-xs">
+              <button
+                type="button"
+                className="underline"
+                disabled={busy}
+                data-testid="tick-clip-days"
+                onClick={() =>
+                  setTicked(new Set(daysWithClipsForPhotos(dayRows, onSite)))
+                }
+              >
+                Tick the days with clips that match photos already on 5 Star
+              </button>
             </p>
           ) : null}
           <p className="text-xs text-muted" data-testid="phone-picked">

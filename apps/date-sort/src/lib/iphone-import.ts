@@ -260,6 +260,84 @@ export function dayContents(r: DayRow): string {
   return `${bits.join(", ")}${r.b > 0 ? ` (${sizeText(r.b)})` : ""}`;
 }
 
+/** What the website holds for one date (photos and short clips, in any review state). */
+export interface SiteCount {
+  readonly photos: number;
+  readonly clips: number;
+}
+
+export type Cover = "none" | "partial" | "covered" | "games-only" | "clips-for-photos";
+
+/**
+ * Compares what the phone has for a day with what 5 Star already holds for that date, by count.
+ * Game recordings never go to 5 Star's review, so a day with only those is "games-only".
+ * "clips-for-photos" is the case that matters most: the camera's photos for that date are already
+ * on 5 Star, and this phone has short clips for the same date that 5 Star does not have yet.
+ * A day is "covered" when 5 Star has at least as many photos and as many short clips as the phone;
+ * a count cannot prove they are the same files, which the sentence says.
+ */
+export function coverOf(
+  r: DayRow,
+  site: SiteCount | undefined,
+): { readonly cover: Cover; readonly text: string } {
+  if (r.p + r.c === 0)
+    return {
+      cover: "games-only",
+      text: "game recordings are not kept on 5 Star's review pages",
+    };
+  const sp = site?.photos ?? 0;
+  const sc = site?.clips ?? 0;
+  if (sp > 0 && r.c > sc) {
+    const more = r.c - sc;
+    return {
+      cover: "clips-for-photos",
+      text: `${n(sp)} ${sp === 1 ? "photo is" : "photos are"} already on 5 Star for this date, and this phone has ${n(r.c)} short ${r.c === 1 ? "clip" : "clips"}${sc > 0 ? ` (5 Star has ${n(sc)}, so up to ${n(more)} ${more === 1 ? "is" : "are"} new)` : " not on 5 Star yet"}`,
+    };
+  }
+  if (sp + sc === 0) return { cover: "none", text: "nothing on 5 Star yet" };
+  const have = [
+    sp > 0 ? `${n(sp)} ${sp === 1 ? "photo" : "photos"}` : "",
+    sc > 0 ? `${n(sc)} ${sc === 1 ? "clip" : "clips"}` : "",
+  ].filter((x) => x !== "");
+  return sp >= r.p && sc >= r.c
+    ? {
+        cover: "covered",
+        text: `already on 5 Star (${have.join(", ")}; matched by count)`,
+      }
+    : {
+        cover: "partial",
+        text: `5 Star has ${have.join(", ")} so far; this phone has more`,
+      };
+}
+
+/** The days where the camera's photos are on 5 Star and this phone has short clips not there yet. */
+export function daysWithClipsForPhotos(
+  rows: readonly DayRow[],
+  site: Readonly<Record<string, SiteCount>> | null,
+): string[] {
+  if (site === null) return [];
+  return rows
+    .filter(
+      (r) => r.d !== NO_DATE && coverOf(r, site[r.d]).cover === "clips-for-photos",
+    )
+    .map((r) => r.d);
+}
+
+/** The days worth ticking: something is on the phone that 5 Star does not fully have yet. */
+export function daysNotOnSite(
+  rows: readonly DayRow[],
+  site: Readonly<Record<string, SiteCount>> | null,
+): string[] {
+  if (site === null) return [];
+  return rows
+    .filter((r) => r.d !== NO_DATE)
+    .filter((r) => {
+      const c = coverOf(r, site[r.d]).cover;
+      return c === "none" || c === "partial" || c === "clips-for-photos";
+    })
+    .map((r) => r.d);
+}
+
 /** Newest day first; the "no date" row last, and never offered to tick. */
 export function sortDays(rows: readonly DayRow[]): DayRow[] {
   return [...rows].sort((a, b) =>
