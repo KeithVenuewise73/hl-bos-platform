@@ -22,6 +22,14 @@
 import { Buffer } from "node:buffer";
 import { createHash, timingSafeEqual } from "node:crypto";
 
+import {
+  shopDownload,
+  shopForPhoto,
+  shopOwner,
+  shopPublicPost,
+  type ShopDeps,
+} from "./shop.ts";
+
 export const PHOTO_URL_SECONDS = 60 * 60;
 export const MAX_FILES_PER_CALL = 200;
 export const MAX_HASHES_PER_BATCH = 20_000;
@@ -380,6 +388,8 @@ export interface ReviewDeps {
   voterSalt?: string;
   /** Posts to Instagram / Facebook; absent until the accounts are connected (routes answer 503). */
   social?: SocialPublisher;
+  /** Migration 0061: paid downloads and printed items. Absent until the shop is set up (routes answer 503). */
+  shop?: ShopDeps;
   now?: () => number;
 }
 
@@ -592,9 +602,30 @@ export async function handle(req: Request, deps: ReviewDeps): Promise<Response> 
       headers: { location: link, "cache-control": "no-store", ...cors(req) },
     });
   }
+  if (req.method === "GET" && route === "/site/shop")
+    return await shopForPhoto(
+      deps.shop,
+      url.searchParams.get("photo") ?? "",
+      (st, b, c) => json(req, st, b, c),
+    );
+  if (req.method === "GET" && route === "/site/shop-download")
+    return await shopDownload(
+      deps.shop,
+      url.searchParams.get("session") ?? "",
+      (p, n, sec) => deps.files.signedDownload(p, n, sec),
+      (st, b, c) => json(req, st, b, c),
+    );
   if (req.method !== "POST") return json(req, 405, { error: "POST only." });
 
   try {
+    {
+      const shopRes = await shopPublicPost(route, req, deps.shop, {
+        respond: (st, b, c) => json(req, st, b, c),
+        signedDownload: (p, n, sec) => deps.files.signedDownload(p, n, sec),
+        nowMs: (deps.now ?? Date.now)(),
+      });
+      if (shopRes !== null) return shopRes;
+    }
     if (route === "/site/interest") return await interest(req, deps);
     // --- the publisher (DateSort) ----------------------------------------------
     if (route.startsWith("/review/")) return await publisher(req, route, deps);
@@ -982,6 +1013,13 @@ async function owner(req: Request, route: string, deps: ReviewDeps): Promise<Res
   const by = user.id;
 
   if (route === "/owner/me") return json(req, 200, { email: user.email });
+  {
+    const shopRes = await shopOwner(route, b, deps.shop, {
+      respond: (st, body2, c) => json(req, st, body2, c),
+      signedDownload: (p, n, sec) => deps.files.signedDownload(p, n, sec),
+    });
+    if (shopRes !== null) return shopRes;
+  }
   if (route === "/owner/folders")
     return json(req, 200, { folders: await deps.store.folders() });
   if (route === "/owner/teams")

@@ -24,6 +24,12 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { handle, userFromAuth, type ReviewFiles } from "../_shared/review/core.ts";
 import { pgStore, publisherFingerprint } from "../_shared/review/pg-store.ts";
 import { makeSocialPublisher } from "../_shared/review/social.ts";
+import { pgShopStore } from "../_shared/review/shop-pg.ts";
+import {
+  printfulPartner,
+  stripePayments,
+  type ShopDeps,
+} from "../_shared/review/shop.ts";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -50,6 +56,23 @@ const store = pgStore(sql);
 // Posts to Instagram / Facebook with the login token named on each account (a secret).
 // Nothing can be posted until an account row and its secret exist.
 const social = makeSocialPublisher({ secret: (name) => Deno.env.get(name) });
+
+// The shop (migration 0061). The payment and print services are connected only when their
+// keys are set as secrets on this function; until then the shop says it is not open and no
+// order can be started. No key is ever read from a table or written in the repository.
+const STRIPE_KEY = Deno.env.get("SHOP_STRIPE_SECRET_KEY") ?? "";
+const STRIPE_HOOK = Deno.env.get("SHOP_STRIPE_WEBHOOK_SECRET") ?? "";
+const PRINTFUL = Deno.env.get("SHOP_PRINTFUL_TOKEN") ?? "";
+const shop: ShopDeps = {
+  store: pgShopStore(sql),
+  payments:
+    STRIPE_KEY && STRIPE_HOOK
+      ? stripePayments({ secretKey: STRIPE_KEY, webhookSecret: STRIPE_HOOK })
+      : null,
+  print: PRINTFUL ? printfulPartner({ token: PRINTFUL }) : null,
+  returnUrl:
+    Deno.env.get("SHOP_RETURN_URL") ?? "https://5starsportsmedia.com/shop.html",
+};
 
 const files: ReviewFiles = {
   async signedUrls(paths, seconds) {
@@ -120,6 +143,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       verifyUser,
       voterSalt: VOTER_SALT,
       social,
+      shop,
     });
   } catch (e) {
     const m = e instanceof Error ? e.message : String(e);

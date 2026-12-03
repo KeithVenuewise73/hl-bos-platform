@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 60,
+  "count": 61,
   "migrations": [
     {
       "ordinal": 1,
@@ -483,6 +483,14 @@
       "filename": "20261123120000_hlbos_0060_review_video.sql",
       "version": "20261123120000",
       "sha256": "7c0236b3995a68b55866bb973b883291e9c24f716ed643c10a9d13bd164fb9a4",
+      "foundation": false
+    },
+    {
+      "ordinal": 61,
+      "name": "hlbos_0061_review_shop",
+      "filename": "20261201120000_hlbos_0061_review_shop.sql",
+      "version": "20261201120000",
+      "sha256": "934c32c2c3454ee178f603b10fba0d3b8b798191e202bc2d0ff9872f87c42dd1",
       "foundation": false
     }
   ]
