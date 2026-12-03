@@ -5,6 +5,8 @@ import {
   sortSentence,
   ALL_CHOICES,
   checkSentence,
+  coverOf,
+  daysNotOnSite,
   defaultBaseFolder,
   doneLines,
   importSteps,
@@ -181,5 +183,38 @@ describe("sorting by length, in words", () => {
     expect(
       sortSentence({ ...none, long: 2, moved: 1, conflicts: 1, unreadable: 1 }, true),
     ).toMatch(/left in place because Game Footage already has[\s\S]*could not be read/);
+  });
+});
+
+describe("what 5 Star already holds for a phone's day", () => {
+  const day = (d: string, p: number, c: number, g = 0) => ({ d, p, c, g, b: 1 });
+  it("says nothing is there when 5 Star has nothing for the date", () => {
+    expect(coverOf(day("2026-11-07", 5, 3), undefined).cover).toBe("none");
+    expect(coverOf(day("2026-11-07", 5, 3), { photos: 0, clips: 0 }).cover).toBe(
+      "none",
+    );
+  });
+  it("calls a day covered only when 5 Star has at least as many photos and clips", () => {
+    expect(coverOf(day("d", 5, 3), { photos: 5, clips: 3 }).cover).toBe("covered");
+    expect(coverOf(day("d", 5, 3), { photos: 9, clips: 3 }).cover).toBe("covered");
+    expect(coverOf(day("d", 5, 3), { photos: 5, clips: 2 }).cover).toBe("partial");
+    expect(coverOf(day("d", 5, 0), { photos: 0, clips: 4 }).cover).toBe("partial");
+  });
+  it("says the match is by count, so it never claims the files are identical", () => {
+    expect(coverOf(day("d", 1, 0), { photos: 1, clips: 0 }).text).toContain("by count");
+  });
+  it("leaves game recordings out: they never go to 5 Star's review pages", () => {
+    expect(coverOf(day("d", 0, 0, 2), undefined).cover).toBe("games-only");
+  });
+  it("ticks only days with something 5 Star lacks, and nothing when 5 Star cannot be asked", () => {
+    const rows = [
+      day("2026-11-07", 5, 3),
+      day("2026-11-12", 2, 0),
+      day("2026-11-22", 0, 0, 3),
+      day("none", 4, 0),
+    ];
+    const site = { "2026-11-12": { photos: 2, clips: 0 } };
+    expect(daysNotOnSite(rows, site)).toEqual(["2026-11-07"]);
+    expect(daysNotOnSite(rows, null)).toEqual([]);
   });
 });
