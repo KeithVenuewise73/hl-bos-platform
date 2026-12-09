@@ -100,6 +100,10 @@ export function SendAllReview({
           clipsSent: t.clipsSent + r.clipsSent,
           clipsAlreadyThere: t.clipsAlreadyThere + r.clipsAlreadyThere,
           clipsNeedTool: t.clipsNeedTool + r.videosNotSent,
+          autoJoined:
+            out.autoGame === undefined
+              ? (t.autoJoined ?? [])
+              : [...(t.autoJoined ?? []), { day, game: out.autoGame }],
         };
       } else if (out.kind === "choose") {
         setAsking((a) => [...a, out.need]);

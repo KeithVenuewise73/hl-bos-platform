@@ -7,6 +7,7 @@ import type { NeedChoice } from "@/app/api/review/route.ts";
 import { GameChoice } from "@/components/GameChoice.tsx";
 import { dayStatus, resultLines } from "@/lib/review-messages.ts";
 import { refreshReviewDays, useReviewDays } from "@/lib/review-days.ts";
+import { autoJoinedLine } from "@/lib/game-choice.ts";
 import { sendDay, type GameAnswer, type SendKind } from "@/lib/send-day.ts";
 
 type Status = { configured: boolean; connected: boolean } | null;
@@ -75,7 +76,13 @@ export function CardReview({
       only,
     );
     if (out.kind === "done") {
-      setState({ kind: "done", lines: resultLines(out.result) });
+      setState({
+        kind: "done",
+        lines: [
+          ...(out.autoGame !== undefined ? [autoJoinedLine(day, out.autoGame)] : []),
+          ...resultLines(out.result),
+        ],
+      });
       void refreshReviewDays();
     } else if (out.kind === "choose") {
       setState({ kind: "choose", need: out.need });

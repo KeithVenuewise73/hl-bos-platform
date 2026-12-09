@@ -2,6 +2,8 @@
  * What DateSort says about sending photos for review. Pure, so it can be tested.
  */
 
+import { autoJoinedLine } from "@/lib/game-choice.ts";
+
 export interface ResultFacts {
   readonly sent: number;
   readonly alreadyThere: number;
@@ -108,6 +110,8 @@ export interface AllTotals {
     readonly day: string;
     readonly reason: string;
   }>;
+  /** Dates added to an existing game by their times, without asking. */
+  readonly autoJoined?: ReadonlyArray<{ readonly day: string; readonly game: string }>;
   /** Dates that stopped part way, each with the reason. */
   readonly problemDays: ReadonlyArray<{
     readonly day: string;
@@ -138,6 +142,12 @@ export function allDoneLines(
   )
     lines.push(
       `The scan found ${scanClips.toLocaleString("en-US")} short clip${scanClips === 1 ? "" : "s"}, but none were in the date folders on the drive, so none were sent. Press Copy all dates first (it puts the clips next to the photos), then send again.`,
+    );
+  for (const j of (t.autoJoined ?? []).slice(0, 8))
+    lines.push(autoJoinedLine(j.day, j.game));
+  if ((t.autoJoined ?? []).length > 8)
+    lines.push(
+      `• and ${(t.autoJoined ?? []).length - 8} more dates joined the same way.`,
     );
   if (t.clipsNeedTool > 0)
     lines.push(
