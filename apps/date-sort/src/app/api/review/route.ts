@@ -1,5 +1,6 @@
 import {
   gameNameFor,
+  listForReview,
   loadReview,
   reviewGames,
   ReviewError,
@@ -11,6 +12,7 @@ import {
 } from "@hl-bos/date-sort/review";
 
 import { dayFolder } from "@/lib/day-folder.ts";
+import { localSpan, pickByTime } from "@/lib/game-choice.ts";
 import { guard } from "@/lib/guard.ts";
 import { keepAwake } from "@/lib/keep-awake.ts";
 
@@ -18,6 +20,8 @@ export const dynamic = "force-dynamic";
 
 export type ReviewLine =
   | { type: "progress"; progress: SendProgress }
+  /** Sent unasked: the files' times matched exactly one game the website already had. */
+  | { type: "auto"; game: string }
   | { type: "done"; result: SendResult }
   | { type: "error"; message: string; sent: number };
 
@@ -104,6 +108,7 @@ export async function POST(request: Request): Promise<Response> {
   // never merge silently either: when the name matches none, ask.
   let gameName = gameNameFor(found.name || eventName, day);
   let gameSport = found.sport;
+  let autoGame: string | null = null;
   if (body.asNew !== true) {
     let games: SiteGame[];
     try {
@@ -136,6 +141,20 @@ export async function POST(request: Request): Promise<Response> {
     } else {
       const mine = { name: gameName, sport: gameSport };
       if (games.length > 0 && !games.some((g) => sameGame(g, mine))) {
+        // Nobody is at the screen to answer when Send all runs overnight: if the times of these
+        // files fit exactly one game the website has, join it. Anything less clear is asked.
+        const auto = await autoPick(found.folder, only, games);
+        if (auto !== null) {
+          gameName = auto.name;
+          gameSport = auto.sport;
+          autoGame = auto.name;
+        }
+      }
+      if (
+        autoGame === null &&
+        games.length > 0 &&
+        !games.some((g) => sameGame(g, mine))
+      ) {
         const need: NeedChoice = {
           needChoice: true,
           day,
@@ -163,6 +182,7 @@ export async function POST(request: Request): Promise<Response> {
       };
       const awake = await keepAwake();
       try {
+        if (autoGame !== null) send({ type: "auto", game: autoGame });
         const result = await sendForReview({
           folder: found.folder,
           game: { name: gameName, sport: gameSport, date: day },
@@ -197,4 +217,24 @@ export async function POST(request: Request): Promise<Response> {
   return new Response(stream, {
     headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store" },
   });
+}
+
+/** The one game these files' times fit, or null (no usable times, or not exactly one match). */
+async function autoPick(
+  folder: string,
+  only: "photos" | "clips" | undefined,
+  games: SiteGame[],
+): Promise<SiteGame | null> {
+  try {
+    const l = await listForReview(folder);
+    const items =
+      only === "clips"
+        ? l.clips
+        : only === "photos"
+          ? l.photos
+          : [...l.photos, ...l.clips];
+    return pickByTime(localSpan(items), games);
+  } catch {
+    return null;
+  }
 }

@@ -200,3 +200,27 @@ describe("Send all names why files could not be sent", () => {
     expect(text).not.toMatch(/IMG_6/);
   });
 });
+
+describe("dates joined to a game by their times", () => {
+  it("are listed at the end of Send all, with how to fix one", () => {
+    const lines = allDoneLines(
+      {
+        daysDone: 2,
+        sent: 10,
+        alreadyThere: 0,
+        largeAdded: 0,
+        failedPhotos: 0,
+        clipsSent: 4,
+        clipsAlreadyThere: 0,
+        clipsNeedTool: 0,
+        skippedDays: [],
+        problemDays: [],
+        autoJoined: [{ day: "2026-11-12", game: "Section VI Championship" }],
+      },
+      false,
+    );
+    expect(lines.join("\n")).toMatch(
+      /2026-11-12: added to "Section VI Championship" because the times matched/,
+    );
+  });
+});

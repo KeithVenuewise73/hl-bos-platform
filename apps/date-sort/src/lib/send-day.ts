@@ -5,7 +5,12 @@ import { progressLine } from "@/lib/review-messages.ts";
 
 /** How sending one date ended. */
 export type DayOutcome =
-  | { readonly kind: "done"; readonly result: SendResult }
+  | {
+      readonly kind: "done";
+      readonly result: SendResult;
+      /** The game these were added to without asking, because the times matched. */
+      readonly autoGame?: string;
+    }
   /** This date has no folder ready to send (not copied yet, or named differently). */
   | { readonly kind: "skip"; readonly message: string }
   /** The website already has a game for this date under another name: ask which one these join. */
@@ -88,6 +93,7 @@ export async function sendDay(
     const decoder = new TextDecoder();
     let buffered = "";
     let outcome: DayOutcome | null = null;
+    let autoGame: string | undefined;
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -99,7 +105,13 @@ export async function sendDay(
         if (line.trim() === "") continue;
         const m = JSON.parse(line) as ReviewLine;
         if (m.type === "progress") onLine(progressLine(m.progress));
-        else if (m.type === "done") outcome = { kind: "done", result: m.result };
+        else if (m.type === "auto") autoGame = m.game;
+        else if (m.type === "done")
+          outcome = {
+            kind: "done",
+            result: m.result,
+            ...(autoGame !== undefined ? { autoGame } : {}),
+          };
         else outcome = { kind: "error", message: m.message };
       }
     }
