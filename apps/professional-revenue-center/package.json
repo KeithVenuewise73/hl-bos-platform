@@ -2,12 +2,14 @@
   "name": "@hl-bos/professional-revenue-center",
   "version": "0.1.0",
   "private": true,
-  "description": "Professional Revenue Center — private opportunity discovery, pipeline and revenue management for two independent workspaces. Server-side discovery ingestion API; persistence is not yet connected.",
+  "description": "Professional Revenue Center — private opportunity discovery, pipelines and revenue for independent workspaces. Own accounts, own PostgreSQL schema (prc), extractable from this repository.",
   "type": "module",
   "scripts": {
     "dev": "next dev --port 4700 --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --port 4700 --hostname 127.0.0.1",
+    "admin": "tsx scripts/admin.ts",
+    "e2e": "node e2e/run.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "clean": "rm -rf .next dist *.tsbuildinfo"
@@ -15,13 +17,16 @@
   "dependencies": {
     "@hl-bos/prc-core": "workspace:*",
     "next": "catalog:",
+    "pg": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

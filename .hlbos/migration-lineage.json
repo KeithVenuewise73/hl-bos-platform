@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 62,
+  "count": 63,
   "migrations": [
     {
       "ordinal": 1,
@@ -499,6 +499,14 @@
       "filename": "20261216120000_hlbos_0062_professional_revenue_center.sql",
       "version": "20261216120000",
       "sha256": "79921290cd908337c0e018b2ecfe0e5f8c578314372fbc5456fad00d5463a605",
+      "foundation": false
+    },
+    {
+      "ordinal": 63,
+      "name": "hlbos_0063_prc_mvp_tables",
+      "filename": "20261217120000_hlbos_0063_prc_mvp_tables.sql",
+      "version": "20261217120000",
+      "sha256": "5b0f38921933cb0fea92dfdef08f2d1e2ad271d9361226d9c80370a9c7cc3124",
       "foundation": false
     }
   ]

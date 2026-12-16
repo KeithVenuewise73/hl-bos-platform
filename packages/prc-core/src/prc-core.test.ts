@@ -276,11 +276,52 @@ describe("seed and vocabularies", () => {
       expect(JSON.stringify(l)).not.toMatch(/https?:/);
     }
     const glg = SEED_LEADS.find((l) => l.platform === "GLG")!;
-    expect(glg.stage).toBe("rate_accepted");
+    expect(glg.stage).toBe("screening_questions_received");
+    expect(glg.notes).toMatch(/NOT booked; no revenue earned/);
+    expect(glg.consulting!.complianceNotes).toMatch(
+      /Do not consult about current employers/,
+    );
+    expect(glg.consulting!.topics).toHaveLength(4);
     expect(glg.potentialRevenueCents).toEqual({ min: 15000, max: 30000 });
     expect(SEED_LEADS.filter((l) => l.user === "michelle")).toHaveLength(9);
     expect(
       SEED_LEADS.find((l) => l.title.includes("Dashcam"))!.doNotRecommendAgain,
     ).toBe(true);
+  });
+});
+
+import { csvToRecords, compText, money } from "./index.ts";
+describe("csv import", () => {
+  it("parses quotes, lists and numbers, omitting empty cells", () => {
+    const r = csvToRecords(
+      'external_source_id,employer,title,category,comp_min,comp_unit,qualification_gaps,description\r\nc1,"Acme, Inc.",Expert,ai_expert_contract,"$60",hourly,a;b,"line1\nline ""2"""\r\nc2,B,T,employment,,,,\r\n',
+    );
+    expect(r).toHaveLength(2);
+    expect(r[0]).toMatchObject({
+      employer: "Acme, Inc.",
+      comp_min: 60,
+      qualification_gaps: ["a", "b"],
+      description: 'line1\nline "2"',
+    });
+    expect(r[1]).toEqual({
+      external_source_id: "c2",
+      employer: "B",
+      title: "T",
+      category: "employment",
+    });
+  });
+  it("flows through the same validation and dedupe as JSON", () => {
+    const rows = csvToRecords(
+      "external_source_id,employer,title,category\nz1,A,B,employment\nz2,,B,employment\n",
+    );
+    const r = planImport({ batch: { source: "csv" }, records: rows }, ctx);
+    expect(r.ok && r.plan.counts).toEqual({ accepted: 1, duplicate: 0, rejected: 1 });
+  });
+});
+describe("display helpers", () => {
+  it("formats compensation and money", () => {
+    expect(compText(60, 90, "hourly")).toBe("$60-$90/hour".replace("-", "\u2013"));
+    expect(compText(null, null, "unknown")).toBe("Compensation not stated");
+    expect(money(30000)).toBe("$300");
   });
 });

@@ -36,6 +36,10 @@ catalog:
   # --- Validation ---------------------------------------------------------
   zod: "4.4.3"
 
+  # --- PostgreSQL client (Professional Revenue Center) --------------------
+  pg: "8.23.1"
+  "@types/pg": "8.23.1"
+
   # --- AI -----------------------------------------------------------------
   # Anthropic's official TypeScript SDK. Used ONLY behind the provider
   # abstraction in @hl-bos/ats-resume (src/provider), never called directly

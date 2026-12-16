@@ -1,0 +1,595 @@
+/* global setTimeout, document, window */
+// End-to-end browser test for the Professional Revenue Center, against a real PostgreSQL
+// (PRC_DATABASE_URL) and the production build (`pnpm build` first). Starts its own server.
+// Chromium + Playwright come from the environment (not a repo dependency).
+//   PRC_DATABASE_URL=postgres://... node e2e/run.mjs [--shots <dir>]
+import { spawn, execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const app = path.join(here, "..");
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require(
+  process.env.PLAYWRIGHT_PATH ?? "/opt/node-tools/node_modules/playwright",
+);
+const PORT = 4711,
+  BASE = `http://127.0.0.1:${PORT}`;
+const shots = process.argv.includes("--shots")
+  ? process.argv[process.argv.indexOf("--shots") + 1]
+  : null;
+if (shots) mkdirSync(shots, { recursive: true });
+const env = { ...process.env, PRC_PUBLIC_URL: BASE };
+if (!env.PRC_DATABASE_URL) throw new Error("PRC_DATABASE_URL required");
+
+let pass = 0,
+  fail = 0;
+const check = (name, ok, extra = "") => {
+  if (ok) pass++;
+  else fail++;
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "  " + extra}`);
+};
+const admin = (...a) =>
+  execFileSync("pnpm", ["-s", "admin", ...a], {
+    cwd: app,
+    env,
+    encoding: "utf8",
+  }).trim();
+const denied = async (page, url) => {
+  const r = await page.goto(url);
+  return (
+    r.status() === 404 ||
+    (await page.locator("body").innerText()).includes("could not be found")
+  );
+};
+const tag = Math.random().toString(36).slice(2, 8);
+const PW = "correct horse battery 1";
+
+const server = spawn(
+  path.join(app, "node_modules/.bin/next"),
+  ["start", "--port", String(PORT), "--hostname", "127.0.0.1"],
+  { cwd: app, env, stdio: "ignore" },
+);
+const stop = () => {
+  try {
+    server.kill();
+  } catch {
+    /* already gone */
+  }
+};
+process.on("exit", stop);
+for (let i = 0; i < 60; i++) {
+  try {
+    if ((await fetch(`${BASE}/api/v1/health`)).ok) break;
+  } catch {
+    /* starting */
+  }
+  await new Promise((r) => setTimeout(r, 500));
+}
+
+const browser = await chromium.launch();
+try {
+  // ---- provision two independent workspaces and invitations (operator tooling)
+  admin("create-workspace", `k-${tag}`, "keith", "Keith L. Herman");
+  admin("create-workspace", `m-${tag}`, "michelle", "Michelle");
+  admin("seed", `k-${tag}`);
+  admin("seed", `m-${tag}`);
+  const kInvite = admin(
+    "invite",
+    `k-${tag}`,
+    `keith-${tag}@example.test`,
+    "Keith L. Herman",
+  );
+  const mInvite = admin(
+    "invite",
+    `m-${tag}`,
+    `michelle-${tag}@example.test`,
+    "Michelle Herman",
+  );
+  const kEmail = `keith-${tag}@example.test`,
+    mEmail = `michelle-${tag}@example.test`;
+
+  const desk = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const mob = await browser.newContext({ ...devices["iPhone 13"] });
+  const K = await desk.newPage(),
+    M = await mob.newPage();
+
+  // ---- unauthenticated
+  await K.goto(`${BASE}/dashboard`);
+  check("signed-out visitor is sent to login", K.url().includes("/login"));
+  check(
+    "health endpoint reports ok",
+    (await (await fetch(`${BASE}/api/v1/health`)).json()).status === "ok",
+  );
+  const lead = await fetch(`${BASE}/api/v1/discovery/batches`);
+  check("batches API refuses no credential", lead.status === 401);
+
+  // ---- invitations
+  await K.goto(kInvite);
+  await K.fill("input[name=password]", PW);
+  await K.fill("input[name=confirm]", PW + "x");
+  await K.click("button:has-text('Set password')");
+  check(
+    "mismatched passwords refused",
+    (await K.locator(".notice.err").innerText()).includes("do not match"),
+  );
+  await K.fill("input[name=password]", "short");
+  await K.fill("input[name=confirm]", "short");
+  check(
+    "short password blocked by form",
+    await K.locator("input[name=password]").evaluate((e) => !e.validity.valid),
+  );
+  await K.fill("input[name=password]", PW);
+  await K.fill("input[name=confirm]", PW);
+  await K.click("button:has-text('Set password')");
+  await K.waitForURL(/login/);
+  check("invitation accepted, sent to login", K.url().includes("set=1"));
+  await K.goto(kInvite);
+  check(
+    "invitation link cannot be reused",
+    (await K.content()).includes("Link not valid"),
+  );
+  await M.goto(mInvite);
+  await M.fill("input[name=password]", PW);
+  await M.fill("input[name=confirm]", PW);
+  await M.click("button:has-text('Set password')");
+  await M.waitForURL(/login/);
+
+  // ---- login
+  await K.goto(`${BASE}/login`);
+  await K.fill("input[name=email]", kEmail);
+  await K.fill("input[name=password]", "wrong password!!");
+  await K.click("button:has-text('Sign in')");
+  await K.locator(".notice.err").waitFor();
+  check("wrong password rejected", true);
+  await K.fill("input[name=password]", PW);
+  await K.click("button:has-text('Sign in')");
+  await K.waitForURL(/dashboard/);
+  await M.fill("input[name=email]", mEmail);
+  await M.fill("input[name=password]", PW);
+  await M.click("button:has-text('Sign in')");
+  await M.waitForURL(/dashboard/);
+  check(
+    "Keith lands on his own dashboard",
+    (await K.locator("h1").innerText()).startsWith("Keith"),
+  );
+  check(
+    "Michelle lands on her own dashboard",
+    (await M.locator("h1").innerText()).startsWith("Michelle"),
+  );
+
+  // ---- independent dashboards
+  const kBody = await K.locator("main").innerText(),
+    mBody = await M.locator("main").innerText();
+  check(
+    "Keith sees his categories",
+    [
+      "Traditional employment",
+      "AI expert contracts",
+      "Expert network consulting",
+      "HSCS consulting",
+      "Driver recruitment",
+    ].every((s) => kBody.includes(s)),
+  );
+  check(
+    "Michelle sees her categories",
+    [
+      "Healthcare administration",
+      "AI contracts",
+      "Educational support",
+      "Virtual assistance",
+      "Administrative",
+    ].every((s) => mBody.includes(s)),
+  );
+  check(
+    "Keith's dashboard has none of Michelle's categories",
+    !kBody.includes("Healthcare administration") &&
+      !kBody.includes("Educational support"),
+  );
+  check(
+    "Michelle's dashboard has none of Keith's categories",
+    !mBody.includes("Driver recruitment") &&
+      !mBody.includes("HSCS") &&
+      !mBody.includes("GLG"),
+  );
+  check("GLG appears for Keith only", kBody.includes("GLG") && !mBody.includes("GLG"));
+  check(
+    "potential revenue is labelled and separate ($150 potential, $0 received)",
+    kBody.includes("$150") &&
+      kBody.includes("Potential (not earned)") &&
+      /\$0\s*\nReceived/.test(kBody),
+  );
+  check(
+    "seed leads are labelled for verification",
+    kBody.includes("Need verification"),
+  );
+
+  // ---- Keith's seed data: GLG record
+  await K.goto(`${BASE}/consulting`);
+  check(
+    "GLG consulting record is in 'Screening questions received'",
+    (await K.locator("main").innerText()).includes("Screening questions received"),
+  );
+  await K.click("a:has-text('GLG')");
+  await K.waitForURL(/consulting\/[0-9a-f-]{36}/);
+  const glg = await K.locator("main").innerText();
+  check(
+    "GLG: recruiter, rate, client, compliance, not booked",
+    [
+      "Louise Stephenson",
+      "$300",
+      "professional services firm",
+      "Do not consult about current employers",
+      "Not booked",
+      "$150–$300",
+    ].every((s) => glg.includes(s)) ||
+      [
+        "Louise Stephenson",
+        "$300",
+        "professional services firm",
+        "Do not consult about current employers",
+        "Not booked",
+      ].every((s) => glg.includes(s)),
+    glg.slice(0, 400),
+  );
+  const glgUrl = K.url();
+  await K.selectOption("select[name=stage]", "consultation_scheduled");
+  await K.click("button:has-text('Update stage')");
+  await K.waitForLoadState("networkidle");
+  check(
+    "consulting stage change persists and is logged",
+    (await K.locator("main").innerText()).includes(
+      "Screening questions received → Consultation scheduled",
+    ),
+  );
+  await K.fill("textarea[name=summary]", "Recruiter confirmed the call window.");
+  await K.click("button:has-text('Add entry')");
+  await K.waitForLoadState("networkidle");
+  check(
+    "recruiter communication recorded",
+    await K.locator("main li:has-text('Recruiter confirmed the call window.')")
+      .waitFor({ timeout: 8000 })
+      .then(
+        () => true,
+        () => false,
+      ),
+  );
+  check("Michelle cannot open Keith's engagement", await denied(M, glgUrl));
+
+  // ---- opportunities: manual create, status, persistence across sign-out
+  await K.goto(`${BASE}/discover`);
+  await K.locator("summary:has-text('Add an opportunity')").click();
+  await K.fill("input[name=employer]", "Acme Freight");
+  await K.fill("input[name=title]", "Director of Transportation");
+  await K.selectOption("select[name=category]", "employment");
+  await K.fill("input[name=application_url]", "https://example.test/apply/123");
+  await K.fill("input[name=comp_min]", "120000");
+  await K.fill("input[name=comp_max]", "150000");
+  await K.selectOption("select[name=comp_unit]", "annual");
+  await K.click("button:has-text('Add to inbox')");
+  await K.waitForURL(/added=1/);
+  check(
+    "manual opportunity appears in inbox with pay and apply link",
+    (await K.locator("main").innerText()).includes("$120,000–$150,000/year") &&
+      (await K.locator("a:has-text('Open application')")
+        .first()
+        .getAttribute("href")) === "https://example.test/apply/123",
+  );
+  await K.locator("a:has-text('Director of Transportation')").first().click();
+  await K.waitForURL(/opportunities\//);
+  const oppUrl = K.url();
+  check(
+    "new opportunity has a transparent score with unknowns",
+    (await K.locator("main").innerText()).includes("Confidence"),
+  );
+  await K.selectOption("select[name=status]", "application_submitted");
+  await K.click("button:has-text('Update status')");
+  await K.waitForLoadState("networkidle");
+  check(
+    "status change recorded in history",
+    (await K.locator("main").innerText()).includes(
+      "Discovered → Application submitted",
+    ),
+  );
+  await K.click("button:has-text('Sign out')");
+  await K.waitForURL(/login/);
+  await K.fill("input[name=email]", kEmail);
+  await K.fill("input[name=password]", PW);
+  await K.click("button:has-text('Sign in')");
+  await K.waitForURL(/dashboard/);
+  await K.goto(`${BASE}/pipeline`);
+  check(
+    "status persisted after signing out and back in",
+    (await K.locator("main").innerText()).includes("Director of Transportation") &&
+      (await K.locator("main").innerText()).includes("Application submitted"),
+  );
+  check("Michelle cannot open Keith's opportunity", await denied(M, oppUrl));
+  await M.goto(`${BASE}/discover`);
+  check(
+    "Michelle's inbox does not contain Keith's records",
+    !(await M.locator("main").innerText()).includes("Acme Freight"),
+  );
+
+  // ---- import: JSON preview, commit, repeat, CSV
+  await K.goto(`${BASE}/import`);
+  const json = JSON.stringify([
+    {
+      external_source_id: `e2e-${tag}-1`,
+      employer: "Mercor",
+      title: "Logistics Expert",
+      category: "ai_expert_contract",
+      comp_min: 90,
+      comp_max: 120,
+      comp_unit: "hourly",
+      work_mode: "remote",
+      new_york_eligible: "yes",
+      qualification_gaps: [],
+      application_url: "https://example.test/mercor",
+    },
+    { employer: "Bad", title: "" },
+  ]);
+  await K.fill("textarea[name=data]", json);
+  await K.click("button:has-text('Preview')");
+  await K.locator(".notice:has-text('Preview only')").waitFor();
+  check(
+    "JSON preview: 1 new, 1 rejected, nothing saved",
+    (await K.locator("form .notice").first().innerText()).includes("1 new") &&
+      (await K.locator("main form").innerText()).includes("Row 2"),
+  );
+  await K.click("button:has-text('Import')");
+  await K.locator(".notice:has-text('Imported')").waitFor();
+  check("JSON import committed", true);
+  await K.click("button:has-text('Import')");
+  await K.waitForTimeout(800);
+  check(
+    "importing the same data again creates no duplicates",
+    (await K.locator("main form").innerText()).match(
+      /already imported|0 new · 1 duplicates/,
+    ) !== null,
+  );
+  await K.fill(
+    "textarea[name=data]",
+    "external_source_id,employer,title,category,work_mode\nc-1,Mercor,Logistics Expert,ai_expert_contract,remote\nc-2,Zeta Logistics,Fleet Manager,employment,onsite\n",
+  );
+  await K.selectOption("select[name=format]", "csv");
+  await K.click("button:has-text('Import')");
+  check(
+    "CSV import: duplicate employer+title+mode skipped, new row added",
+    await K.locator("main form .notice:has-text('1 new · 1 duplicates')")
+      .waitFor({ timeout: 8000 })
+      .then(
+        () => true,
+        () => false,
+      ),
+  );
+
+  // ---- revenue: potential never mixed with received
+  await K.goto(`${BASE}/revenue`);
+  const addRev = async (status, amount) => {
+    if (!(await K.locator("input[name=amount]").isVisible()))
+      await K.locator("summary:has-text('Record revenue')").click();
+    await K.fill("input[name=amount]", amount);
+    await K.fill("input[name=date]", "2026-12-16");
+    await K.selectOption("select[name=status]", status);
+    await K.click("button:has-text('Save')");
+    await K.locator(`ul.list li:has-text('$${amount}')`).first().waitFor();
+  };
+  await addRev("projected", "500");
+  await addRev("received", "200");
+  const tiles = await K.locator(".tiles").innerText();
+  check(
+    "revenue: potential $650, received $200 — kept separate",
+    /\$650\s*\nPotential/.test(tiles) && /\$200\s*\nReceived/.test(tiles),
+    tiles,
+  );
+  check(
+    "revenue records persisted for Keith only",
+    !(await M.goto(`${BASE}/revenue`),
+    (await M.locator("main").innerText()).includes("$650")),
+  );
+
+  // ---- discovery credentials and the API
+  await K.goto(`${BASE}/settings`);
+  await K.click("button:has-text('Issue credential')");
+  const kTok = (await K.locator("[data-testid=new-credential]").innerText()).trim();
+  check(
+    "credential issued once with the prc_live_ prefix",
+    kTok.startsWith("prc_live_"),
+  );
+  await M.goto(`${BASE}/settings`);
+  await M.click("button:has-text('Issue credential')");
+  const mTok = (await M.locator("[data-testid=new-credential]").innerText()).trim();
+  const api = (tok, body, h = {}) =>
+    fetch(`${BASE}/api/v1/discovery/import`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${tok}`,
+        "Content-Type": "application/json",
+        ...h,
+      },
+      body: JSON.stringify(body),
+    });
+  const rec = (id, o = {}) => ({
+    external_source_id: id,
+    employer: "Handshake AI",
+    title: "Logistics Manager " + id,
+    category: "ai_expert_contract",
+    ...o,
+  });
+  let r = await api(
+    kTok,
+    { batch: { source: "chatgpt" }, records: [rec(`a-${tag}`)] },
+    { "Idempotency-Key": `run-${tag}` },
+  );
+  const j1 = await r.json();
+  check(
+    "API import creates the record (201)",
+    r.status === 201 && j1.counts.accepted === 1,
+    JSON.stringify(j1),
+  );
+  r = await api(
+    kTok,
+    { batch: { source: "chatgpt" }, records: [rec(`a-${tag}`)] },
+    { "Idempotency-Key": `run-${tag}` },
+  );
+  check("same idempotency key replays", (await r.json()).replayed === true);
+  r = await api(kTok, {
+    batch: { source: "chatgpt" },
+    records: [rec(`a-${tag}`), rec(`b-${tag}`)],
+  });
+  const j3 = await r.json();
+  check(
+    "repeat run: duplicate skipped, new added",
+    j3.counts.duplicate === 1 && j3.counts.accepted === 1,
+    JSON.stringify(j3),
+  );
+  r = await api(kTok, {
+    batch: { source: "x" },
+    records: [
+      rec(`w-${tag}`, { workspace_id: "11111111-1111-4111-8111-111111111111" }),
+    ],
+  });
+  check(
+    "record naming another workspace is rejected",
+    (await r.json()).counts.rejected === 1,
+  );
+  r = await api(mTok, { batch: { source: "chatgpt" }, records: [rec(`a-${tag}`)] });
+  const jm = await r.json();
+  check(
+    "Michelle's credential imports into HER workspace only (same ids are not duplicates of Keith's)",
+    jm.counts.accepted === 1,
+    JSON.stringify(jm),
+  );
+  await M.goto(`${BASE}/discover`);
+  await K.goto(`${BASE}/discover`);
+  check(
+    "API-imported record visible to Keith, not Michelle's Keith-data",
+    (await K.locator("main").innerText()).includes(`Logistics Manager a-${tag}`) &&
+      !(await M.locator("main").innerText()).includes(`Logistics Manager b-${tag}`),
+  );
+  r = await api("prc_live_" + "z".repeat(43), {
+    batch: { source: "x" },
+    records: [rec("q")],
+  });
+  check("unknown credential rejected (401)", r.status === 401);
+  r = await fetch(`${BASE}/api/v1/discovery/batches`, {
+    headers: { Authorization: `Bearer ${kTok}` },
+  });
+  check("import-only credential cannot read batches (403)", r.status === 403);
+  r = await api(
+    kTok,
+    { batch: { source: "x" }, records: [rec("dry")] },
+    { "X-Dry-Run": "1" },
+  );
+  const jd = await r.json();
+  check(
+    "dry run previews without saving",
+    jd.dry_run === true && jd.counts.accepted === 1,
+  );
+  await K.reload();
+  await K.goto(`${BASE}/settings`);
+  await K.locator("button:has-text('Revoke')").first().click();
+  await K.waitForLoadState("networkidle");
+  r = await api(kTok, { batch: { source: "x" }, records: [rec("after-revoke")] });
+  check("revoked credential rejected (401)", r.status === 401);
+
+  // ---- notifications are per-user
+  await K.goto(`${BASE}/notifications`);
+  check(
+    "Keith has in-app discovery notifications",
+    (await K.locator("main").innerText()).includes("Discovery report"),
+  );
+  await M.goto(`${BASE}/notifications`);
+  check(
+    "Michelle sees only her own notifications",
+    !(await M.locator("main").innerText()).includes("Logistics Manager b-"),
+  );
+
+  // ---- mobile responsiveness (iPhone 13)
+  for (const p of [
+    "/dashboard",
+    "/discover",
+    "/pipeline",
+    "/consulting",
+    "/revenue",
+    "/platforms",
+    "/settings",
+    "/import",
+  ]) {
+    await M.goto(`${BASE}${p}`);
+    const w = await M.evaluate(() => [
+      document.documentElement.scrollWidth,
+      window.innerWidth,
+    ]);
+    check(`iPhone: no sideways scrolling on ${p}`, w[0] <= w[1] + 1, `${w}`);
+  }
+  await M.goto(`${BASE}/dashboard`);
+  check(
+    "iPhone: bottom navigation shows Home, Discover, Pipeline, Consulting, Revenue",
+    (await M.locator("nav.bottom a").allInnerTexts()).join("|").replace(/\n/g, "") ===
+      "Home|Discover|Pipeline|Consulting|Revenue" &&
+      (await M.locator("nav.bottom").isVisible()),
+  );
+  check(
+    "iPhone: touch targets are at least 44px",
+    (await M.locator("nav.bottom a").first().boundingBox()).height >= 44,
+  );
+  check(
+    "desktop: sidebar shown, bottom bar hidden",
+    (await K.locator("aside.side").isVisible()) &&
+      !(await K.locator("nav.bottom").isVisible()),
+  );
+  const mf = await (await fetch(`${BASE}/manifest.webmanifest`)).json();
+  check(
+    "PWA manifest installable (name, standalone, icons)",
+    mf.display === "standalone" &&
+      mf.icons.length >= 2 &&
+      (await fetch(`${BASE}/icon-192.png`)).ok,
+  );
+  check("service worker served", (await fetch(`${BASE}/sw.js`)).ok);
+
+  // ---- Michelle's seed leads are unverified and have no invented links
+  await M.goto(`${BASE}/discover`);
+  const mText = await M.locator("main").innerText();
+  check(
+    "Michelle's 9 starting leads are labelled 'verify first' with no application link",
+    (mText.match(/verify first/g) ?? []).length >= 9 &&
+      mText.includes("No application link on record"),
+  );
+
+  if (shots) {
+    const d2 = await browser.newContext({
+        viewport: { width: 1280, height: 900 },
+        deviceScaleFactor: 2,
+      }),
+      m2 = await browser.newContext({ ...devices["iPhone 13"] });
+    for (const [ctx, email, tagname] of [
+      [d2, kEmail, "keith-desktop"],
+      [m2, kEmail, "keith-mobile"],
+      [d2, mEmail, "michelle-desktop"],
+      [m2, mEmail, "michelle-mobile"],
+    ]) {
+      const p = await ctx.newPage();
+      await p.goto(`${BASE}/login`);
+      await p.fill("input[name=email]", email);
+      await p.fill("input[name=password]", PW);
+      await p.click("button:has-text('Sign in')");
+      await p.waitForURL(/dashboard/);
+      await p.screenshot({
+        path: path.join(shots, `${tagname}-dashboard.png`),
+        fullPage: false,
+      });
+      await p.goto(`${BASE}/discover`);
+      await p.screenshot({ path: path.join(shots, `${tagname}-discover.png`) });
+      await p.context().clearCookies();
+      await p.close();
+    }
+  }
+} finally {
+  await browser.close();
+  stop();
+}
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

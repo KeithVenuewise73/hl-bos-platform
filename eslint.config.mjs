@@ -14,6 +14,7 @@ import prettier from "eslint-config-prettier";
 export default tseslint.config(
   {
     ignores: [
+      "apps/professional-revenue-center/public/**",
       "**/node_modules/**",
       "**/dist/**",
       "**/.next/**",
@@ -239,6 +240,50 @@ export default tseslint.config(
       // browser-safe by ENV_SPEC, gated by RLS rather than by secrecy.
       "apps/ats-resume-optimizer/src/lib/browser.ts",
       "apps/ats-resume-optimizer/src/middleware.ts",
+    ],
+    rules: {
+      "no-restricted-properties": "off",
+      "no-restricted-syntax": "off",
+    },
+  },
+
+  // Professional Revenue Center env boundary. ONE file reads process.env: the config
+  // module. Everything it reads is server-only; nothing is browser-visible.
+  // PRC reads rows from PostgreSQL through `pg`, whose results are untyped (`any`). The
+  // boundary that validates that data is the database itself (constraints, RLS, the
+  // column-level grants in migrations 0062/0063), so the no-unsafe-* family is relaxed
+  // for the PRC data layer, its pages, its operator script and its browser test ONLY.
+  {
+    files: [
+      "apps/professional-revenue-center/src/**/*.{ts,tsx}",
+      "apps/professional-revenue-center/scripts/**/*.ts",
+      "apps/professional-revenue-center/e2e/**/*.mjs",
+    ],
+    rules: {
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/no-base-to-string": "off",
+    },
+  },
+  {
+    files: ["apps/professional-revenue-center/e2e/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        fetch: "readonly",
+        console: "readonly",
+        process: "readonly",
+        URL: "readonly",
+      },
+    },
+    rules: { "no-restricted-properties": "off" },
+  },
+  {
+    files: [
+      "apps/professional-revenue-center/src/lib/config.ts",
+      "apps/professional-revenue-center/scripts/admin.ts",
     ],
     rules: {
       "no-restricted-properties": "off",

@@ -20,29 +20,58 @@ export interface SeedLead {
   potentialRevenueCents?: { min: number; max: number };
   timeline?: string[];
   doNotRecommendAgain?: boolean;
+  consulting?: {
+    network: string;
+    recruiter: string;
+    reportedOn: string;
+    acceptedRateCents: number;
+    estMinutesMin: number;
+    estMinutesMax: number;
+    clientDescription: string;
+    topics: string[];
+    complianceNotes: string;
+  };
 }
 const RV = "requires_verification" as const;
 export const SEED_LEADS: readonly SeedLead[] = [
   {
     user: "keith",
     platform: "GLG",
-    title: "Expedited & White-Glove Logistics Market Overview",
+    title: "Expedited & White-Glove Logistics | Market Overview",
     category: "expert_network",
     pipeline: "consulting",
-    stage: "rate_accepted",
+    stage: "screening_questions_received",
     verification: RV,
     notes:
-      "Recruiter: Louise Stephenson. Source: inbound LinkedIn outreach. $300/hour proposed and accepted by recruiter; est. 30–60 minutes. Awaiting client screening questions. Not a confirmed booking. Last known update: 2026-12-16.",
+      "User-reported 2026-12-16. Source: inbound LinkedIn outreach. Accepted rate $300/hour; est. 30-60 minutes. Project overview received; client screening questionnaire available. NOT booked; no revenue earned.",
     compUnit: "hourly",
     compAmount: 300,
     potentialRevenueCents: { min: 15000, max: 30000 },
+    consulting: {
+      network: "GLG",
+      recruiter: "Louise Stephenson",
+      reportedOn: "2026-12-16",
+      acceptedRateCents: 30000,
+      estMinutesMin: 30,
+      estMinutesMax: 60,
+      clientDescription:
+        "A project team at a professional services firm working on behalf of a corporation or investment firm.",
+      topics: [
+        "Go-to-market strategies, sales coverage and customer buying criteria.",
+        "Pricing models, quote development and service-line profitability.",
+        "Operating models, capacity management and owner-operator economics.",
+        "Technology, automation and growth opportunities.",
+      ],
+      complianceNotes:
+        "Do not disclose confidential or proprietary information from current or former employers or third parties. Do not consult about current employers.",
+    },
     timeline: [
       "Initial recruiter outreach received",
       "Keith responded",
       "$300/hour consulting rate proposed",
       "Recruiter accepted rate",
       "Keith provided email address",
-      "Awaiting screening questions",
+      "Project overview received; client screening questionnaire available (user-reported 2026-12-16)",
     ],
   },
   {
