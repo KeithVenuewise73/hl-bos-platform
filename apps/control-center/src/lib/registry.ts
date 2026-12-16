@@ -28,6 +28,15 @@ export interface Product {
 
 export const PORTFOLIO: readonly Product[] = [
   {
+    name: "Professional Revenue Center",
+    stage: "development",
+    status:
+      "Foundation only. The scoring, import (with duplicate prevention), revenue and scenario engine is built and tested (28 tests), and a database design with row-level isolation between Keith and Michelle is verified locally (21 checks). No sign-in, dashboards or database connection exist yet; nothing is deployed or applied.",
+    version: null,
+    location:
+      "this repository (apps/professional-revenue-center, packages/prc-core, migration 0062)",
+  },
+  {
     name: "HLG Instant Site Builder",
     stage: "development",
     status:
