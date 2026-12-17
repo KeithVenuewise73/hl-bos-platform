@@ -46,6 +46,8 @@ export async function loginAction(
   if (throttled(key))
     return { error: "Too many attempts. Wait 15 minutes and try again.", email };
   const r = await login(email, pw);
+  if (r && "locked" in r)
+    return { error: "Too many attempts. Wait 15 minutes and try again.", email };
   if (!r) {
     noteFailure(key);
     return { error: "That email and password do not match an account.", email };

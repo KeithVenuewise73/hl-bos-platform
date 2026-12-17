@@ -54,12 +54,27 @@ export const clearFailures = (key: string) => void fails.delete(key);
 import type { Viewer } from "./auth-types.ts";
 export type { Viewer };
 export const SESSION_DAYS = 14;
+export const LOGIN_LOCK_FAILURES = 10;
 
 export async function login(
   email: string,
   password: string,
-): Promise<{ token: string } | null> {
+): Promise<{ token: string } | { locked: true } | null> {
   return asService(async (c) => {
+    // Persistent, IP-independent brute-force guard: counts recorded failures for this email
+    // (known or unknown address alike, so it reveals nothing). X-Forwarded-For is client-supplied
+    // and cannot be trusted as the only key.
+    const eh = sha256(email.toLowerCase()).slice(0, 12);
+    const recent = await c.query<{ n: string }>(
+      "select count(*) n from prc.audit_logs where action = 'login.failed' and detail->>'email_hash' = $1 and created_at > now() - interval '15 minutes'",
+      [eh],
+    );
+    if (Number(recent.rows[0]?.n ?? 0) >= LOGIN_LOCK_FAILURES) {
+      await verifyPassword(password, null); // same work as a normal attempt
+      await audit(c, null, "login.locked", { email_hash: eh });
+      return { locked: true as const };
+    }
+    await c.query("delete from prc.sessions where expires_at < now()"); // housekeeping
     const r = await c.query<{
       id: string;
       password_hash: string | null;
@@ -71,9 +86,7 @@ export async function login(
     const u = r.rows[0];
     const ok = await verifyPassword(password, u?.password_hash ?? null);
     if (!u || !ok || u.disabled_at) {
-      await audit(c, null, "login.failed", {
-        email_hash: sha256(email.toLowerCase()).slice(0, 12),
-      });
+      await audit(c, null, "login.failed", { email_hash: eh });
       return null;
     }
     const token = newToken();

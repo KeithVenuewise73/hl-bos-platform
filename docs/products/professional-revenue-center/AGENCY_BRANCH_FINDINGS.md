@@ -13,3 +13,11 @@ Nothing was modified, reset, deleted or merged.
 | Dependencies                                   | None found in this repository; PRC does not depend on it and is no longer coupled to its migration numbers                                                                                                                                                                                   |
 | Charges                                        | Unknown — the tools expose no billing. Preview branches are billed by compute hours while active; it is INACTIVE now. A second non-persistent branch, `hlbos-m1-portfolio` (created 2026-07-19), is **ACTIVE_HEALTHY** and may be accruing charges; its owner/purpose is not documented here |
 | Safe to remove?                                | Not decided. Ask the Agency initiative whether it needs the failed 0062–0064 history before removal, then check the Supabase billing page for both branches                                                                                                                                  |
+
+## Status of both preview branches (read-only, 2026-12-17) — no action taken, per owner instruction
+
+| Branch                                                                        | Status                                              | Created    | Possible recurring charge                                                                 |
+| ----------------------------------------------------------------------------- | --------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| `agency-os-core`                                                              | MIGRATIONS_FAILED; preview database INACTIVE        | 2026-12-16 | Unknown; inactive now. Verify on the Supabase billing page                                |
+| `hlbos-m1-portfolio`                                                          | FUNCTIONS_DEPLOYED; preview database ACTIVE_HEALTHY | 2026-07-19 | Unknown; active, so potentially accruing compute-hour charges. Verify on the billing page |
+| Both are for the HL-BOS / Agency initiatives. Not part of the PRC deployment. |

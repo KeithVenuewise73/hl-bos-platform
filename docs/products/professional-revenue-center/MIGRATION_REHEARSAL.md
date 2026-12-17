@@ -44,3 +44,8 @@ Tool: Supabase MCP `execute_sql`, run as the project's `postgres` role (not a su
 ## Rollback of a permanent apply
 
 `drop schema prc cascade; drop role prc_app; drop role prc_user;` — touches nothing else (verified by the fingerprint: no non-PRC object references PRC objects or roles).
+
+## Owner decision recorded (2026-12-17)
+
+HSCS Driver Recruitment approved as the production database; permanent apply stays conditional on a verified backup/recovery procedure (`BACKUP_PLAN.md`).
+The `supabase_read_only_user` limitation above is a Supabase-managed role; it is documented, not changed.

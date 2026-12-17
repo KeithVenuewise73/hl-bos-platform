@@ -5,6 +5,7 @@
  *   tsx scripts/admin.ts reset <email>                             -> prints a one-time reset link
  *   tsx scripts/admin.ts credential <slug> <label> <days> [read]  -> prints a credential ONCE (dev/test; negative days = already expired)
  *   tsx scripts/admin.ts audit-count <slug> <action>              -> count audit events
+ *   tsx scripts/admin.ts audit-count-global <action>              -> count events with no workspace (e.g. login.locked)
  *   tsx scripts/admin.ts seed <slug>                               -> labelled starting leads + platform directory
  */
 import {
@@ -164,6 +165,12 @@ async function main() {
     const r = await getPool().query(
       "select count(*)::int n from prc.audit_logs l join prc.workspaces w on w.id = l.workspace_id where w.slug=$1 and l.action=$2",
       [slug, action],
+    );
+    console.log(r.rows[0].n);
+  } else if (cmd === "audit-count-global") {
+    const r = await getPool().query(
+      "select count(*)::int n from prc.audit_logs where action=$1",
+      [a[0]],
     );
     console.log(r.rows[0].n);
   } else if (cmd === "seed") {

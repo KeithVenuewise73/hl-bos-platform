@@ -527,6 +527,32 @@ try {
       Number(admin("audit-count", `k-${tag}`, "credential.revoked")) >= 1,
   );
 
+  // ---- brute-force guard: persistent, per-email, and not bypassable by spoofing X-Forwarded-For
+  {
+    const bf = await browser.newContext();
+    const P = await bf.newPage();
+    let lockedMsg = false;
+    for (let i = 0; i < 12; i++) {
+      await bf.setExtraHTTPHeaders({ "x-forwarded-for": `203.0.113.${i + 1}` });
+      await P.goto(`${BASE}/login`);
+      await P.fill("input[name=email]", "nobody-bruteforce@example.test");
+      await P.fill("input[name=password]", `wrong-password-${i}`);
+      await P.click("button:has-text('Sign in')");
+      await P.locator(".notice.err").waitFor();
+      if ((await P.locator(".notice.err").innerText()).includes("Too many"))
+        lockedMsg = true;
+    }
+    check(
+      "repeated failures lock the email even when X-Forwarded-For is rotated",
+      lockedMsg,
+    );
+    check(
+      "lockout is audit-logged",
+      Number(admin("audit-count-global", "login.locked")) >= 1,
+    );
+    await bf.close();
+  }
+
   // ---- notifications are per-user
   await K.goto(`${BASE}/notifications`);
   check(
