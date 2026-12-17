@@ -14,7 +14,7 @@ select tests.login_as(tests.uid('owner_a'));
 insert into t_ids values ('rule', agency.save_placement_rule(tests.uid('tenant_a'), tests.uid('carrier1'), 'Class A OTR', 150000, 30));
 insert into t_ids values ('partner', agency.save_partner(tests.uid('tenant_a'), 'Roadline Recruiting', 'recruiter', 40));
 insert into t_ids values ('p1', agency.create_placement(tests.uid('tenant_a'), tests.uid('carrier1'), (select v from t_ids where k='rule'),
-  'Class A OTR', 'cand_00001', null, (select v from t_ids where k='partner')));
+  'Class A OTR', 'cand_00a1b2', null, (select v from t_ids where k='partner')));
 select tests.logout();
 
 select is((select commission_cents from agency.placements where id=(select v from t_ids where k='p1')), 60000::bigint,
@@ -22,7 +22,7 @@ select is((select commission_cents from agency.placements where id=(select v fro
 select tests.login_as(tests.uid('owner_a'));
 select throws_ok($$select agency.create_placement(tests.uid('tenant_a'), tests.uid('carrier1'), (select v from t_ids where k='rule'), 'Class A OTR', 'Jane Q Driver', null, null)$$,
   '23514', null, 't_no_pii: a name cannot be stored as the candidate reference');
-select throws_ok($$select agency.create_placement(tests.uid('tenant_a'), tests.uid('carrier1'), (select v from t_ids where k='rule'), 'Class A OTR', 'cand_00001', null, null)$$,
+select throws_ok($$select agency.create_placement(tests.uid('tenant_a'), tests.uid('carrier1'), (select v from t_ids where k='rule'), 'Class A OTR', 'cand_00a1b2', null, null)$$,
   '23505', null, 't_dupe: the same candidate reference cannot be placed twice with a carrier');
 select tests.logout();
 

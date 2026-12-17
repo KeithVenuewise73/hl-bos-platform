@@ -4,7 +4,7 @@
 -- one contacting division at a time, human-only approval that cannot send,
 -- immutable revenue, role boundaries and tenant isolation.
 begin;
-select plan(18);
+select plan(17);
 select tests.seed();
 
 -- Dedupe: two imports sharing a DOT number resolve to ONE company.
@@ -41,8 +41,10 @@ insert into agency.contacts (id, tenant_id, company_id, full_name, email)
   values (tests.uid('ct1'), tests.uid('tenant_a'), (select v from t_ids where k='c1'), 'Pat Owner', 'pat@acmefreight.example');
 insert into agency.outreach_drafts (id, tenant_id, company_id, contact_id, division, subject, body)
   values (tests.uid('d1'), tests.uid('tenant_a'), (select v from t_ids where k='c1'), tests.uid('ct1'), 'web', 'Hello', 'Body');
+insert into agency.contacts (id, tenant_id, company_id, full_name, email)
+  values (tests.uid('ct2'), tests.uid('tenant_a'), (select v from t_ids where k='c1'), 'Sam Dispatcher', 'sam@acmefreight.example');
 insert into agency.outreach_drafts (id, tenant_id, company_id, contact_id, division, subject, body)
-  values (tests.uid('d2'), tests.uid('tenant_a'), (select v from t_ids where k='c1'), tests.uid('ct1'), 'driver_recruitment', 'Hi', 'Body');
+  values (tests.uid('d2'), tests.uid('tenant_a'), (select v from t_ids where k='c1'), tests.uid('ct2'), 'driver_recruitment', 'Hi', 'Body');
 
 select tests.login_as(tests.uid('manager_a'));
 select throws_ok($$select agency.decide_draft(tests.uid('d1'), true)$$, '42501', null,
