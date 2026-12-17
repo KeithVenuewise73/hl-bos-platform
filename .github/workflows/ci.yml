@@ -69,8 +69,13 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+      # Type-aware lint of the whole workspace outgrew Node's default heap
+      # (about 4 GB) and was killed with an out-of-memory error. Lint output
+      # is unchanged; only the ceiling is raised.
       - name: Lint
         run: pnpm lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Typecheck
         run: pnpm typecheck
