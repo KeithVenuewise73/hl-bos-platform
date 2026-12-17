@@ -29,6 +29,7 @@ All run in this session against local PostgreSQL 16:
 
 ## What was not done
 
+- **Update:** a database-backed repository now exists (migration 0068, doc 90) and is proven locally, but the console is not switched to it. The text below describes the state before that.
 - **No database-backed repository.** The console still stores its working data in the local file. The database holds the tables and rules, but nothing writes to them from the console yet. Parity is therefore proven for the estimate rules only, not for every workflow (stages, approvals, suppression, revenue). Building the repository and extending parity is the next P1 task and needs no paid infrastructure.
 - **The 12 engine stages are added to the database enum, but the 0062 function `move_stage` and the old stages still exist side by side.** A cleanup migration is needed once the repository writes the new stages.
 - **Service key mapping** between the engine catalog and `agency.offerings` is not done.

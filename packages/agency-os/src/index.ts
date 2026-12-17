@@ -19,3 +19,4 @@ export * from "./opportunity-value.ts";
 export * from "./catalog.ts";
 export * from "./ai-assist.ts";
 export * from "./compliance.ts";
+export * from "./db-repository.ts";

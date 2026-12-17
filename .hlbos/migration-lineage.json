@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 67,
+  "count": 68,
   "migrations": [
     {
       "ordinal": 1,
@@ -539,6 +539,14 @@
       "filename": "20261217180000_hlbos_0067_agency_commercial_values.sql",
       "version": "20261217180000",
       "sha256": "a47200531294ba852f6efdb403019bb93e87f8b734a2434a035b556450047762",
+      "foundation": false
+    },
+    {
+      "ordinal": 68,
+      "name": "hlbos_0068_agency_engine_state",
+      "filename": "20261218100000_hlbos_0068_agency_engine_state.sql",
+      "version": "20261218100000",
+      "sha256": "2a3e1c4e7146f333ad0dbf0887b23d4a704a3eb83ecc2f74c14eed378b28fb59",
       "foundation": false
     }
   ]

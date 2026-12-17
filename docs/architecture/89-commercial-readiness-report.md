@@ -50,7 +50,7 @@ Open **Agency → Today → Import discoveries**. Download the CSV or JSON templ
 
 1. No legal reviewer, and legal matrix items unresolved.
 2. Prices and terms not approved; all six offers provisional.
-3. **No database-backed storage in the console.** Data lives in a local file, so nothing is shared, backed up or multi-user yet.
+3. **Database storage is built but not switched on** (migration 0068, doc 90). The console still saves to a local file because it has no sign-in for the database's access rules. Needs a decision and approval before it is shared, backed up or multi-user.
 4. Gmail drafting never run against a mailbox.
 5. Stage probabilities and the target value are placeholders.
 6. Engine and database service keys differ; a mapping is needed.
@@ -62,7 +62,7 @@ Open **Agency → Today → Import discoveries**. Download the CSV or JSON templ
 
 ## 9. Production deployment prerequisites
 
-Approved target project; CI green; the database-backed repository built and tested; a hosted rehearsal (or accepted equivalent) with backup and restore verified; the production migration-history placeholders (migrations 0009–0017) decided; rollback reviewed; your explicit approval of the migration list, including 0067.
+Approved target project; CI green; the database-backed repository (built and tested locally, doc 90) wired into a signed-in app; a hosted rehearsal (or accepted equivalent) with backup and restore verified; the production migration-history placeholders (migrations 0009–0017) decided; rollback reviewed; your explicit approval of the migration list, including 0067.
 
 ## 10. Decisions needed from you (doc 83's seven, plus three)
 
