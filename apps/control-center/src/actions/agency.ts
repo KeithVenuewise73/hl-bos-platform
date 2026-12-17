@@ -3,6 +3,14 @@
 import { redirect } from "next/navigation";
 
 import { actions, importCsv, importFmcsa, type Outcome } from "@/lib/agency";
+import {
+  importDiscovery,
+  recommendServices,
+  researchCompany,
+  revenue,
+  writeMessage,
+} from "@/lib/agency-revenue";
+import { aiProvider, pageIo } from "@/lib/agency-runtime";
 import { FileAgencyRepository } from "@/lib/agency-store";
 
 /**
@@ -107,4 +115,147 @@ export async function replyAction(fd: FormData): Promise<void> {
 }
 export async function followDoneAction(fd: FormData): Promise<void> {
   done(await actions.followDone(repo(), f(fd, "id")), "/agency");
+}
+
+const all = (fd: FormData) =>
+  Object.fromEntries(
+    [...fd.entries()].filter(([, v]) => typeof v === "string"),
+  ) as Record<string, string>;
+
+export async function importDiscoveryAction(fd: FormData): Promise<void> {
+  done(
+    await importDiscovery(
+      repo(),
+      f(fd, "text"),
+      f(fd, "format") === "csv" ? "csv" : "json",
+      f(fd, "mode") === "check",
+    ),
+    "/agency",
+  );
+}
+export async function researchAction(fd: FormData): Promise<void> {
+  done(await researchCompany(repo(), f(fd, "company"), pageIo()), "/agency/prospects");
+}
+export async function recommendAction(fd: FormData): Promise<void> {
+  done(
+    await recommendServices(repo(), f(fd, "company"), await aiProvider()),
+    "/agency/prospects",
+  );
+}
+export async function writeAction(fd: FormData): Promise<void> {
+  done(
+    await writeMessage(
+      repo(),
+      f(fd, "company"),
+      f(fd, "contact"),
+      f(fd, "kind"),
+      f(fd, "ai") === "on" ? await aiProvider() : undefined,
+    ),
+    "/agency/drafts",
+  );
+}
+export async function overrideAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.override(
+      repo(),
+      f(fd, "company"),
+      f(fd, "priority"),
+      f(fd, "reason"),
+    ),
+    "/agency/prospects",
+  );
+}
+export async function evidenceAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.evidence(repo(), {
+      companyId: f(fd, "company"),
+      area: f(fd, "area"),
+      statement: f(fd, "statement"),
+      sourceUrl: f(fd, "url"),
+    }),
+    "/agency/prospects",
+  );
+}
+export async function contactAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.contact(repo(), {
+      companyId: f(fd, "company"),
+      fullName: f(fd, "name"),
+      roleTitle: f(fd, "role"),
+      email: f(fd, "email"),
+      source: f(fd, "source"),
+      sourceUrl: f(fd, "url"),
+    }),
+    "/agency/prospects",
+  );
+}
+export async function confirmRoleAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.confirmRole(repo(), f(fd, "contact"), f(fd, "url")),
+    "/agency/prospects",
+  );
+}
+export async function opportunityAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.opportunity(repo(), {
+      companyId: f(fd, "company"),
+      pipeline: f(fd, "pipeline"),
+      service: f(fd, "service"),
+    }),
+    "/agency/pipeline",
+  );
+}
+export async function stageAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.stage(repo(), f(fd, "opp"), f(fd, "to"), f(fd, "reason")),
+    "/agency/pipeline",
+  );
+}
+export async function valueAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.value(repo(), f(fd, "opp"), f(fd, "dollars"), f(fd, "probability")),
+    "/agency/pipeline",
+  );
+}
+export async function moneyAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.money(repo(), {
+      opportunityId: f(fd, "opp"),
+      kind: f(fd, "kind"),
+      billing: f(fd, "billing"),
+      dollars: f(fd, "dollars"),
+      platform: f(fd, "platform"),
+      ref: f(fd, "ref"),
+    }),
+    "/agency/pipeline",
+  );
+}
+export async function proposalAction(fd: FormData): Promise<void> {
+  done(
+    await revenue.proposal(repo(), {
+      opportunityId: f(fd, "opp"),
+      title: f(fd, "title"),
+      serviceId: f(fd, "service"),
+      description: f(fd, "description"),
+      dollars: f(fd, "dollars"),
+      billing: f(fd, "billing"),
+    }),
+    "/agency/pipeline",
+  );
+}
+export async function proposalStepAction(fd: FormData): Promise<void> {
+  const id = f(fd, "proposal");
+  const step = f(fd, "step");
+  const o =
+    step === "approve"
+      ? await revenue.approveProposal(repo(), id)
+      : step === "sent"
+        ? await revenue.sentProposal(repo(), id)
+        : step === "accept"
+          ? await revenue.acceptProposal(repo(), id)
+          : await revenue.declineProposal(repo(), id, f(fd, "reason"));
+  done(o, "/agency/pipeline");
+}
+export async function revenueSettingsAction(fd: FormData): Promise<void> {
+  done(await revenue.settings(repo(), all(fd)), "/agency/settings");
 }

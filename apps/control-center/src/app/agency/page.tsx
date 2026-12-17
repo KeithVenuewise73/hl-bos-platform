@@ -3,6 +3,7 @@ import { dailyActions, funnel } from "@hl-bos/agency-os";
 import {
   followDoneAction,
   importCsvAction,
+  importDiscoveryAction,
   importFmcsaAction,
   settingsAction,
 } from "@/actions/agency";
@@ -86,6 +87,7 @@ export default async function AgencyToday({
                         approve_draft: "Approve message",
                         send_approved: "Send approved message",
                         top_prospect: "Consider",
+                        research: "Research",
                       }[a.kind]
                     }
                   </td>
@@ -116,7 +118,7 @@ export default async function AgencyToday({
                     ) : (
                       <a
                         href={
-                          a.kind === "top_prospect"
+                          a.kind === "top_prospect" || a.kind === "research"
                             ? "/agency/prospects"
                             : "/agency/drafts"
                         }
@@ -165,6 +167,47 @@ export default async function AgencyToday({
         <p style={{ margin: "10px 0 0", color: C.muted, fontSize: 12 }}>
           Everything added is marked <em>inferred</em> until you verify it with a source
           link. Unsubscribed people are skipped.
+        </p>
+      </Card>
+
+      <Card
+        title="Add discoveries (JSON or CSV, schema hlg-discovery-v1)"
+        sub="From HLG Discovery and AI Reviews, the Transportation Operations Brief, prospect research or a ChatGPT discovery worker. Each record keeps its source, date, claimed verification, evidence and pipeline. Documented in docs/agency-os/discovery-import-schema.md."
+      >
+        <form action={importDiscoveryAction}>
+          <label style={label} htmlFor="format">
+            Format
+          </label>
+          <select
+            id="format"
+            name="format"
+            style={{ ...input, width: 140, marginBottom: 10 }}
+          >
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+          </select>
+          <label style={label} htmlFor="text">
+            Paste the file
+          </label>
+          <textarea
+            id="text"
+            name="text"
+            rows={6}
+            style={{ ...input, fontFamily: "monospace" }}
+          />
+          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+            <button name="mode" value="check" style={btn}>
+              Check only
+            </button>
+            <button name="mode" value="add" style={primary}>
+              Add to pipeline
+            </button>
+          </div>
+        </form>
+        <p style={{ margin: "10px 0 0", color: C.muted, fontSize: 12 }}>
+          Nothing is invented: a record missing its source, date, pipeline or evidence
+          is refused with the reason. A source that says &ldquo;verified&rdquo; is shown
+          as a claim until you confirm it.
         </p>
       </Card>
 

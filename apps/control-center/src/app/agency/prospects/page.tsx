@@ -1,12 +1,49 @@
-import { explainScore } from "@hl-bos/agency-os";
+import {
+  FACT_AREAS,
+  KIND_LABEL,
+  OUTREACH_KINDS,
+  PIPELINES,
+  explainScore,
+  priorityOf,
+  rankContacts,
+  researchChecklist,
+  serviceById,
+} from "@hl-bos/agency-os";
 
-import { claimAction, draftAction, notFitAction, verifyAction } from "@/actions/agency";
+import {
+  claimAction,
+  confirmRoleAction,
+  contactAction,
+  evidenceAction,
+  notFitAction,
+  opportunityAction,
+  overrideAction,
+  recommendAction,
+  researchAction,
+  verifyAction,
+  writeAction,
+} from "@/actions/agency";
 import { Banner, Empty, Page, btn, primary } from "@/components/agency-ui";
 import { C, input } from "@/components/presence-style";
 import { Card } from "@/components/ui";
 import { FileAgencyRepository } from "@/lib/agency-store";
 
 export const dynamic = "force-dynamic";
+
+const PRIORITY_COLOUR = {
+  high: C.green,
+  medium: C.yellow,
+  low: C.grey,
+  needs_research: C.red,
+  excluded: C.grey,
+} as const;
+const PRIORITY_TEXT = {
+  high: "High priority",
+  medium: "Medium priority",
+  low: "Low priority",
+  needs_research: "Needs research",
+  excluded: "Not a fit",
+} as const;
 
 export default async function Prospects({
   searchParams,
@@ -24,7 +61,7 @@ export default async function Prospects({
   return (
     <Page
       title="Prospects"
-      intro="Best fit first. Every score shows its reasons; anything not known is left out, never counted as zero. A fact imported from a list or the census is only an inference until you verify it with a source link."
+      intro="Best score first, but a company with thin evidence is marked Needs research whatever it scores. Fit, purchasing intent and evidence completeness are shown separately. Facts from a list or the census are inferences until you verify them with a source link; inferred problems are hypotheses, never findings."
     >
       <Banner {...(q.msg ? { msg: q.msg } : {})} {...(q.err ? { err: q.err } : {})} />
       {shown.length === 0 ? (
@@ -34,19 +71,32 @@ export default async function Prospects({
       ) : (
         shown.map((c) => {
           const sc = scoreOf(c.id);
-          const contacts = s.contacts.filter((x) => x.companyId === c.id);
+          const pr = sc ? priorityOf(sc) : undefined;
+          const contacts = rankContacts(s.contacts.filter((x) => x.companyId === c.id));
+          const check = researchChecklist(c, s.contacts);
+          const recs = c.recommendations ?? [];
           return (
             <Card
               key={c.id}
               title={`${c.legalName}${c.city ? ` · ${c.city}` : ""}${c.region ? `, ${c.region}` : ""}`}
               sub={
                 sc
-                  ? sc.value === null
-                    ? "Fit: not enough known to score"
-                    : `Fit ${sc.value}/100`
+                  ? `Fit ${sc.fit ?? "unknown"} · Purchasing intent ${sc.intent ?? "unknown"} · Evidence ${sc.completeness ?? 0}% complete`
                   : "Not scored"
               }
             >
+              {pr ? (
+                <p
+                  style={{
+                    margin: "0 0 6px",
+                    fontSize: 13,
+                    color: PRIORITY_COLOUR[pr],
+                  }}
+                >
+                  {PRIORITY_TEXT[pr]}
+                  {sc?.override ? ` (set by you: ${sc.override.reason})` : ""}
+                </p>
+              ) : null}
               {sc ? (
                 <p
                   style={{
@@ -59,6 +109,41 @@ export default async function Prospects({
                   {explainScore(sc)}
                 </p>
               ) : null}
+
+              <details style={{ marginBottom: 10 }}>
+                <summary style={{ cursor: "pointer", fontSize: 13 }}>
+                  Research checklist (
+                  {check.filter((x) => x.state === "unknown").length} unknown)
+                </summary>
+                <ul
+                  style={{
+                    margin: "6px 0 0",
+                    paddingLeft: 18,
+                    fontSize: 12.5,
+                    lineHeight: 1.7,
+                  }}
+                >
+                  {check.map((x) => (
+                    <li key={x.topic}>
+                      <span
+                        style={{
+                          color:
+                            x.state === "verified"
+                              ? C.green
+                              : x.state === "inferred"
+                                ? C.yellow
+                                : C.red,
+                        }}
+                      >
+                        {x.state}
+                      </span>{" "}
+                      · {x.topic}
+                      <span style={{ color: C.muted }}> — {x.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+
               <ul
                 style={{
                   margin: "0 0 10px",
@@ -72,7 +157,13 @@ export default async function Prospects({
                     <span style={{ color: f.kind === "verified" ? C.green : C.yellow }}>
                       {f.kind}
                     </span>{" "}
-                    · {f.statement}
+                    · {f.area} · {f.statement}
+                    {f.claimed === "verified" && f.kind === "inferred" ? (
+                      <span style={{ color: C.muted }}>
+                        {" "}
+                        · source says verified, not yet confirmed here
+                      </span>
+                    ) : null}
                     {f.sourceUrl ? (
                       <>
                         {" "}
@@ -110,33 +201,219 @@ export default async function Prospects({
                   </li>
                 ))}
               </ul>
-              {contacts.map((ct) => (
-                <div
-                  key={ct.id}
+
+              <div
+                style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}
+              >
+                {c.website ? (
+                  <form action={researchAction}>
+                    <input type="hidden" name="company" value={c.id} />
+                    <button style={btn}>Research their website</button>
+                  </form>
+                ) : null}
+                <form action={recommendAction}>
+                  <input type="hidden" name="company" value={c.id} />
+                  <button style={btn}>Recommend services</button>
+                </form>
+              </div>
+
+              {recs.length ? (
+                <ul
                   style={{
-                    fontSize: 13,
-                    display: "flex",
-                    gap: 10,
-                    alignItems: "center",
-                    marginBottom: 6,
+                    margin: "0 0 10px",
+                    paddingLeft: 18,
+                    fontSize: 12.5,
+                    lineHeight: 1.7,
                   }}
                 >
-                  <span>
+                  {recs.map((r) => (
+                    <li key={r.serviceId}>
+                      <strong>{serviceById(r.serviceId)?.name ?? r.serviceId}</strong>{" "}
+                      <span
+                        style={{
+                          color: r.confidence === "verified" ? C.green : C.yellow,
+                        }}
+                      >
+                        ({r.confidence}, from {r.source})
+                      </span>
+                      <span style={{ color: C.muted }}> — {r.reason} </span>
+                      <span style={{ color: r.advertisable ? C.green : C.muted }}>
+                        {r.advertisable
+                          ? "cleared for outreach"
+                          : "internal only, not cleared for outreach"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
+              {contacts.map(({ contact: ct, roleClass, note }) => (
+                <div key={ct.id} style={{ fontSize: 13, marginBottom: 8 }}>
+                  <div>
                     {ct.fullName ?? "Contact"}
-                    {ct.roleTitle ? `, ${ct.roleTitle}` : ""} · {ct.email ?? "no email"}
-                  </span>
-                  {ct.email && !s.suppressions.some((x) => x.email === ct.email) ? (
-                    <form action={draftAction}>
-                      <input type="hidden" name="company" value={c.id} />
-                      <input type="hidden" name="contact" value={ct.id} />
-                      <button style={primary}>Write a message for my approval</button>
-                    </form>
-                  ) : (
-                    <span style={{ color: C.red }}>do not contact</span>
-                  )}
+                    {ct.roleTitle ? `, ${ct.roleTitle}` : ""} · {ct.email ?? "no email"}{" "}
+                    <span style={{ color: C.muted }}>
+                      ({roleClass}; {note})
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      marginTop: 4,
+                    }}
+                  >
+                    {ct.roleTitle && !ct.roleVerified ? (
+                      <form
+                        action={confirmRoleAction}
+                        style={{ display: "flex", gap: 6 }}
+                      >
+                        <input type="hidden" name="contact" value={ct.id} />
+                        <input
+                          name="url"
+                          placeholder="https://… page that shows their role"
+                          style={{
+                            ...input,
+                            width: 240,
+                            padding: "3px 6px",
+                            fontSize: 12,
+                          }}
+                        />
+                        <button style={btn}>Confirm role</button>
+                      </form>
+                    ) : null}
+                    {ct.email && !s.suppressions.some((x) => x.email === ct.email) ? (
+                      <form
+                        action={writeAction}
+                        style={{ display: "flex", gap: 6, alignItems: "center" }}
+                      >
+                        <input type="hidden" name="company" value={c.id} />
+                        <input type="hidden" name="contact" value={ct.id} />
+                        <select
+                          name="kind"
+                          style={{ ...input, width: 220, padding: "4px 6px" }}
+                        >
+                          {OUTREACH_KINDS.map((k) => (
+                            <option key={k} value={k}>
+                              {KIND_LABEL[k]}
+                            </option>
+                          ))}
+                        </select>
+                        <label style={{ fontSize: 12, color: C.muted }}>
+                          <input type="checkbox" name="ai" /> AI writer
+                        </label>
+                        <button style={primary}>Write for my approval</button>
+                      </form>
+                    ) : (
+                      <span style={{ color: C.red }}>do not contact</span>
+                    )}
+                  </div>
                 </div>
               ))}
-              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+
+              <details style={{ margin: "8px 0" }}>
+                <summary style={{ cursor: "pointer", fontSize: 13 }}>
+                  Add evidence, a contact, an opportunity, or override the priority
+                </summary>
+                <form
+                  action={evidenceAction}
+                  style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}
+                >
+                  <input type="hidden" name="company" value={c.id} />
+                  <select name="area" style={{ ...input, width: 150 }}>
+                    {FACT_AREAS.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    name="statement"
+                    placeholder="What you found"
+                    style={{ ...input, width: 300 }}
+                  />
+                  <input
+                    name="url"
+                    placeholder="https://… source"
+                    style={{ ...input, width: 240 }}
+                  />
+                  <button style={btn}>Add evidence</button>
+                </form>
+                <form
+                  action={contactAction}
+                  style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}
+                >
+                  <input type="hidden" name="company" value={c.id} />
+                  <input
+                    name="name"
+                    placeholder="Name"
+                    style={{ ...input, width: 150 }}
+                  />
+                  <input
+                    name="role"
+                    placeholder="Role"
+                    style={{ ...input, width: 170 }}
+                  />
+                  <input
+                    name="email"
+                    placeholder="Business email"
+                    style={{ ...input, width: 200 }}
+                  />
+                  <input
+                    name="source"
+                    placeholder="Where from"
+                    style={{ ...input, width: 140 }}
+                  />
+                  <input
+                    name="url"
+                    placeholder="https://… (optional)"
+                    style={{ ...input, width: 190 }}
+                  />
+                  <button style={btn}>Add contact</button>
+                </form>
+                <form
+                  action={opportunityAction}
+                  style={{ display: "flex", gap: 6, marginTop: 8 }}
+                >
+                  <input type="hidden" name="company" value={c.id} />
+                  <select name="pipeline" style={{ ...input, width: 220 }}>
+                    {PIPELINES.map((p) => (
+                      <option key={p} value={p}>
+                        {p.replace(/_/g, " ")}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    name="service"
+                    placeholder="Service id (optional)"
+                    style={{ ...input, width: 200 }}
+                  />
+                  <button style={btn}>Open opportunity</button>
+                </form>
+                <form
+                  action={overrideAction}
+                  style={{ display: "flex", gap: 6, marginTop: 8 }}
+                >
+                  <input type="hidden" name="company" value={c.id} />
+                  <select name="priority" style={{ ...input, width: 170 }}>
+                    <option value="auto">Computed (clear override)</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                    <option value="needs_research">Needs research</option>
+                  </select>
+                  <input
+                    name="reason"
+                    placeholder="Why you are overriding"
+                    style={{ ...input, width: 300 }}
+                  />
+                  <button style={btn}>Set priority</button>
+                </form>
+              </details>
+
+              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                 {!c.claimedBy ? (
                   <form action={claimAction}>
                     <input type="hidden" name="company" value={c.id} />

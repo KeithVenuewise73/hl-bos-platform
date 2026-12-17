@@ -1,0 +1,227 @@
+import {
+  DEFAULT_SCORING,
+  SERVICES,
+  budgetOf,
+  resolveConfig,
+  usageToday,
+} from "@hl-bos/agency-os";
+
+import { revenueSettingsAction } from "@/actions/agency";
+import { Banner, Field, Page, primary } from "@/components/agency-ui";
+import { C } from "@/components/presence-style";
+import { Card } from "@/components/ui";
+import { FileAgencyRepository } from "@/lib/agency-store";
+import { readEnvFile } from "@/lib/secrets";
+
+export const dynamic = "force-dynamic";
+
+export default async function Settings({
+  searchParams,
+}: {
+  searchParams: Promise<{ msg?: string; err?: string }>;
+}) {
+  const q = await searchParams;
+  const s = await new FileAgencyRepository().load();
+  const env = await readEnvFile();
+  const cfg = resolveConfig({ ...DEFAULT_SCORING, ...(s.settings?.scoring ?? {}) });
+  const ai = budgetOf(s);
+  const used = usageToday(s, new Date());
+  const cleared = s.settings?.outreachServices ?? [];
+  const w = cfg.weights;
+  const r = (n: number) => Math.round(n * 10) / 10;
+
+  return (
+    <Page
+      title="Settings"
+      intro="Scoring weights, AI limits and which services may be named in outreach. Nothing here needs a code change. Saving re-scores every company."
+    >
+      <Banner {...(q.msg ? { msg: q.msg } : {})} {...(q.err ? { err: q.err } : {})} />
+      <form action={revenueSettingsAction}>
+        <Card
+          title="Qualification weights"
+          sub="Initial model: need 30, pain 25, alignment 15, revenue 15, access 10, geography 5. Any numbers work; they are scaled to total 100."
+        >
+          <div
+            style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}
+          >
+            <Field
+              name="w_need"
+              text="Active need and buying signals"
+              type="number"
+              step="any"
+              defaultValue={r(w.need)}
+            />
+            <Field
+              name="w_pain"
+              text="Operational pain points"
+              type="number"
+              step="any"
+              defaultValue={r(w.pain)}
+            />
+            <Field
+              name="w_alignment"
+              text="Service alignment"
+              type="number"
+              step="any"
+              defaultValue={r(w.alignment)}
+            />
+            <Field
+              name="w_revenue"
+              text="Revenue potential"
+              type="number"
+              step="any"
+              defaultValue={r(w.revenue)}
+            />
+            <Field
+              name="w_access"
+              text="Decision-maker access"
+              type="number"
+              step="any"
+              defaultValue={r(w.access)}
+            />
+            <Field
+              name="w_geo"
+              text="Geographic alignment"
+              type="number"
+              step="any"
+              defaultValue={r(w.geo)}
+            />
+            <Field
+              name="highPriority"
+              text="High priority from (0-100)"
+              type="number"
+              defaultValue={cfg.highPriority}
+            />
+            <Field
+              name="mediumPriority"
+              text="Medium priority from"
+              type="number"
+              defaultValue={cfg.mediumPriority}
+            />
+            <Field
+              name="minCompleteness"
+              text="Evidence needed before any priority (0-100)"
+              type="number"
+              defaultValue={cfg.minCompleteness}
+            />
+          </div>
+          <Field
+            name="targetStates"
+            text="Target states (two-letter codes, separated by commas)"
+            defaultValue={cfg.targetStates.join(", ")}
+          />
+        </Card>
+
+        <Card
+          title="AI"
+          sub="Used for service recommendations and drafting. Every AI answer is checked against the recorded facts and the same message rules; if it fails, the template answers instead."
+        >
+          <p style={{ margin: "0 0 10px", fontSize: 13 }}>
+            AI key:{" "}
+            {env["ANTHROPIC_API_KEY"] ? (
+              <span style={{ color: C.green }}>
+                saved on this computer (never shown)
+              </span>
+            ) : (
+              <span style={{ color: C.yellow }}>
+                not saved, so the template is used
+              </span>
+            )}
+            {" · "}Today: {used.calls} call(s), about{" "}
+            {(used.costCents / 100).toFixed(2)} dollars.
+          </p>
+          <label style={{ fontSize: 13, display: "block", marginBottom: 10 }}>
+            <input type="checkbox" name="aiEnabled" defaultChecked={ai.enabled} />{" "}
+            Switch AI on (it stays off until you do, and until both prices below are
+            set)
+          </label>
+          <div
+            style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}
+          >
+            <Field name="aiModel" text="Model" defaultValue={ai.model} />
+            <Field
+              name="aiCalls"
+              text="Most calls per day"
+              type="number"
+              defaultValue={ai.dailyCalls}
+            />
+            <Field
+              name="aiDollars"
+              text="Most spend per day (dollars)"
+              type="number"
+              step="any"
+              defaultValue={ai.dailyCostCents / 100}
+            />
+            <Field
+              name="aiIn"
+              text="Provider price: dollars per million input tokens"
+              type="number"
+              step="any"
+              defaultValue={ai.inputCentsPerMTok / 100}
+            />
+            <Field
+              name="aiOut"
+              text="Provider price: dollars per million output tokens"
+              type="number"
+              step="any"
+              defaultValue={ai.outputCentsPerMTok / 100}
+            />
+          </div>
+          <p style={{ margin: "8px 0 0", color: C.muted, fontSize: 12 }}>
+            Prices are left at zero on purpose: I do not know the current price of the
+            model, and cost tracking needs the real figure. Take it from the
+            provider&apos;s pricing page.
+          </p>
+        </Card>
+
+        <Card
+          title="Services that may be named in outreach"
+          sub="Every service is provisional. A tick lets a message name it. It never shows a price. Leave all unticked until you have approved the service."
+        >
+          {SERVICES.map((sv) => (
+            <label
+              key={sv.id}
+              style={{ display: "block", fontSize: 13, marginBottom: 4 }}
+            >
+              <input
+                type="checkbox"
+                name={`clear_${sv.id}`}
+                defaultChecked={sv.status === "active" || cleared.includes(sv.id)}
+              />{" "}
+              {sv.name}{" "}
+              <span style={{ color: C.muted }}>
+                ({sv.pipeline.replace(/_/g, " ")}, {sv.status})
+              </span>
+            </label>
+          ))}
+        </Card>
+
+        <Card
+          title="Sending"
+          sub="You send every message yourself. This limit stops a day getting out of hand."
+        >
+          <Field
+            name="dailySendLimit"
+            text="Most messages you can mark as sent per day"
+            type="number"
+            defaultValue={s.settings?.dailySendLimit ?? 10}
+          />
+          <p style={{ margin: 0, color: C.muted, fontSize: 12 }}>
+            Follow-ups are scheduled 3, 7 and 14 days after each send, and stop when the
+            person replies or unsubscribes. Gmail: <strong>not connected</strong>. It
+            needs your Google sign-in approval, which has not been given, and even then
+            the software can only create drafts and read replies, never send.
+          </p>
+          <p style={{ margin: "6px 0 0", color: C.muted, fontSize: 12 }}>
+            API ingestion token:{" "}
+            {env["AGENCY_INGEST_TOKEN"] && env["AGENCY_INGEST_TOKEN"].length >= 24
+              ? "saved"
+              : "not set, so the ingestion endpoint refuses all requests"}
+            .
+          </p>
+        </Card>
+        <button style={primary}>Save settings</button>
+      </form>
+    </Page>
+  );
+}

@@ -61,6 +61,12 @@ export function Page({
         <a href="/agency/drafts" style={{ color: C.link, textDecoration: "none" }}>
           Messages
         </a>
+        <a href="/agency/pipeline" style={{ color: C.link, textDecoration: "none" }}>
+          Pipeline
+        </a>
+        <a href="/agency/settings" style={{ color: C.link, textDecoration: "none" }}>
+          Settings
+        </a>
       </nav>
       <h1 style={{ margin: "0 0 4px", fontSize: 22 }}>{title}</h1>
       <p style={{ margin: "0 0 18px", color: C.muted, fontSize: 13, lineHeight: 1.6 }}>

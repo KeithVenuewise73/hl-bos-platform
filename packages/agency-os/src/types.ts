@@ -36,6 +36,15 @@ export interface Company {
   claimedBy?: string;
   /** Set by a person: not a fit, with a reason. */
   disqualified?: string;
+  /** Latest service recommendations (rules or AI), each citing recorded facts. */
+  recommendations?: {
+    serviceId: string;
+    confidence: "verified" | "inferred";
+    reason: string;
+    evidence: number[];
+    advertisable: boolean;
+    source: "rules" | "ai";
+  }[];
   /** Every discovery record that mentioned this company, kept as received. */
   discoveries?: {
     source: string;
