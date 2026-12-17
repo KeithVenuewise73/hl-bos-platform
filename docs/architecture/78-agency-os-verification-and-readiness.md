@@ -86,12 +86,12 @@ The `audit.events` rows written by agency triggers are append-only and are not r
 
 ## 8. CI
 
-Workflow `.github/workflows/ci.yml` runs on pull requests to `main`: `supabase db reset`, `supabase test db`, `supabase db lint --level error`, the lineage checksum check, and the migration header check. Result for the latest commit is recorded in the PR; a first run failed the lineage check because the manifest lacked 0062–0066, which was fixed in commit 8b8c256.
+Workflow `.github/workflows/ci.yml` runs on pull requests to `main`: `supabase db reset`, `supabase test db`, `supabase db lint --level error`, the lineage checksum check, and the migration header check. Result on commit 9bfe367 (run 50006075722): Validate, Database tests (pgTAP), Migration checks, Edge function tests and Secret scan all passed. Two earlier failures were mine and are fixed: the lineage manifest lacked 0062–0066 (commit 8b8c256), and a catalog test hard-coded 61 migrations (commit 9bfe367). The pgTAP job runs the real pgTAP suite from a fresh `supabase db reset`, which is the check that does not depend on the production history defect.
 
 ## 9. Outstanding risks
 
 - Production migration history is placeholder text for 0009–0017 (section 2).
-- Branch cost: the `agency-os-core` branch bills hourly while active. Pause it when idle.
+- Branch cost: the `agency-os-core` branch was paused on 2026-12-17 after the `zz_replay` scaffold was dropped. It is kept, not deleted. It cannot be rebuilt from production history (section 2); rebuild from git if needed.
 - No sending channel, reply detection, public unsubscribe endpoint or screens yet. The database rules exist; the surrounding product does not.
 - Domains lack DMARC; two lack SPF. Outreach must not start until fixed.
 - Driver Recruitment independence rule 3 forbids a shared carrier prospect CRM. Carrier prospecting from FMCSA public data must live in Agency OS, which needs Keith's decision.
