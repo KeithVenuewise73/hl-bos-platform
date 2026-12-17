@@ -134,7 +134,10 @@ export default async function PipelinePage({
                   alignItems: "flex-end",
                 }}
               >
-                <form action={stageAction} style={{ display: "flex", gap: 6 }}>
+                <form
+                  action={stageAction}
+                  style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+                >
                   <input type="hidden" name="opp" value={o.id} />
                   <select
                     name="to"
@@ -154,7 +157,10 @@ export default async function PipelinePage({
                   />
                   <button style={btn}>Move</button>
                 </form>
-                <form action={valueAction} style={{ display: "flex", gap: 6 }}>
+                <form
+                  action={valueAction}
+                  style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+                >
                   <input type="hidden" name="opp" value={o.id} />
                   <input
                     name="dollars"
@@ -367,7 +373,10 @@ export default async function PipelinePage({
                   >
                     {p.body}
                   </pre>
-                  <form action={proposalStepAction} style={{ display: "flex", gap: 6 }}>
+                  <form
+                    action={proposalStepAction}
+                    style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+                  >
                     <input type="hidden" name="proposal" value={p.id} />
                     <input
                       name="reason"

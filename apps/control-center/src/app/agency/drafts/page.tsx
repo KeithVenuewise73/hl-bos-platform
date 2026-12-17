@@ -70,7 +70,10 @@ export default async function Messages({
                   <input type="hidden" name="draft" value={d.id} />
                   <button style={primary}>Approve</button>
                 </form>
-                <form action={rejectAction} style={{ display: "flex", gap: 6 }}>
+                <form
+                  action={rejectAction}
+                  style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+                >
                   <input type="hidden" name="draft" value={d.id} />
                   <input
                     name="why"
@@ -177,7 +180,10 @@ export default async function Messages({
                   <td style={{ padding: "6px 0" }}>{co(d.companyId)}</td>
                   <td style={{ color: C.muted }}>{d.sentAt?.slice(0, 10)}</td>
                   <td>
-                    <form action={replyAction} style={{ display: "flex", gap: 6 }}>
+                    <form
+                      action={replyAction}
+                      style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+                    >
                       <input type="hidden" name="company" value={d.companyId} />
                       <input
                         name="text"

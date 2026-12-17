@@ -38,3 +38,11 @@ Evidence areas: website, locations, services, fleet, recruiting, vacancies, expa
 - Nothing is sent to anyone. Importing starts no outreach.
 
 Samples: `samples/discovery-sample.csv`, `samples/discovery-sample.json`.
+
+## Templates, upload and manual entry
+
+- Templates: `/api/agency/template/csv` and `/api/agency/template/json` (fictional `.example` records, source `SAMPLE_not_real`). Delete the sample rows before importing real data.
+- Import by uploading a file (up to 5 MB) or pasting text on the Today page. **Check only** validates and saves nothing.
+- Manual entry on the Today page checks and adds a single company with the same rules.
+- Extra fields: `source_type`, `source_url`, `verified_at`, `business_need` (stored as inferred) and `suggested_products` (unknown product ids are refused).
+- Not available: direct access to ChatGPT scheduled-task results. Transfer is by file, paste, manual entry or the authenticated ingest route.

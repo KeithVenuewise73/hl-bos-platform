@@ -265,3 +265,15 @@ describe("downloadable templates", () => {
     expect(s.companies).toHaveLength(2);
   });
 });
+
+describe("compliance matrix", () => {
+  it("covers all twelve items from document 84 and every item blocks something", async () => {
+    const { COMPLIANCE_MATRIX, blockedBy } = await import("./index.ts");
+    expect(COMPLIANCE_MATRIX.map((i) => i.n)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    ]);
+    expect(COMPLIANCE_MATRIX.every((i) => i.blocks.length > 0)).toBe(true);
+    expect(blockedBy("OUTREACH").length).toBeGreaterThan(5);
+    expect(blockedBy("PRICING").map((i) => i.n)).toEqual([10]);
+  });
+});

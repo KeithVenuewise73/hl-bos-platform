@@ -1,4 +1,5 @@
 import {
+  COMPLIANCE_MATRIX,
   DEFAULT_SCORING,
   SERVICES,
   budgetOf,
@@ -36,6 +37,36 @@ export default async function Settings({
       intro="Scoring weights, AI limits and which services may be named in outreach. Nothing here needs a code change. Saving re-scores every company."
     >
       <Banner {...(q.msg ? { msg: q.msg } : {})} {...(q.err ? { err: q.err } : {})} />
+      <Card
+        title="Compliance readiness: what blocks live outreach"
+        sub="From docs/architecture/86-compliance-readiness-matrix.md. A work list for qualified counsel, not legal approval. No attorney has been designated."
+      >
+        <table style={{ width: "100%", fontSize: 12.5, borderCollapse: "collapse" }}>
+          <tbody>
+            {COMPLIANCE_MATRIX.map((i) => (
+              <tr key={i.n} style={{ borderTop: `1px solid ${C.border}` }}>
+                <td style={{ padding: "6px 8px 6px 0", verticalAlign: "top" }}>
+                  {i.n}
+                </td>
+                <td style={{ padding: 6, verticalAlign: "top" }}>
+                  {i.item}
+                  <div style={{ color: C.muted }}>{i.status}</div>
+                </td>
+                <td style={{ padding: 6, verticalAlign: "top", whiteSpace: "nowrap" }}>
+                  risk {i.risk}
+                  <div style={{ color: C.muted }}>
+                    {i.counselRequired ? "counsel needed" : "no counsel"}
+                  </div>
+                </td>
+                <td style={{ padding: 6, verticalAlign: "top", color: C.red }}>
+                  blocks {i.blocks.join(", ")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+
       <form action={revenueSettingsAction}>
         <Card
           title="Qualification weights"

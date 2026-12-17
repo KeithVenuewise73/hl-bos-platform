@@ -378,7 +378,7 @@ export default async function Prospects({
                     {ct.roleTitle && !ct.roleVerified ? (
                       <form
                         action={confirmRoleAction}
-                        style={{ display: "flex", gap: 6 }}
+                        style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
                       >
                         <input type="hidden" name="contact" value={ct.id} />
                         <input
@@ -397,7 +397,12 @@ export default async function Prospects({
                     {ct.email && !s.suppressions.some((x) => x.email === ct.email) ? (
                       <form
                         action={writeAction}
-                        style={{ display: "flex", gap: 6, alignItems: "center" }}
+                        style={{
+                          display: "flex",
+                          gap: 6,
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                        }}
                       >
                         <input type="hidden" name="company" value={c.id} />
                         <input type="hidden" name="contact" value={ct.id} />
@@ -485,7 +490,7 @@ export default async function Prospects({
                 </form>
                 <form
                   action={opportunityAction}
-                  style={{ display: "flex", gap: 6, marginTop: 8 }}
+                  style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}
                 >
                   <input type="hidden" name="company" value={c.id} />
                   <select name="pipeline" style={{ ...input, width: 220 }}>
@@ -504,7 +509,7 @@ export default async function Prospects({
                 </form>
                 <form
                   action={overrideAction}
-                  style={{ display: "flex", gap: 6, marginTop: 8 }}
+                  style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}
                 >
                   <input type="hidden" name="company" value={c.id} />
                   <select name="priority" style={{ ...input, width: 170 }}>
@@ -534,7 +539,10 @@ export default async function Prospects({
                     Claimed by {c.claimedBy}
                   </span>
                 )}
-                <form action={notFitAction} style={{ display: "flex", gap: 6 }}>
+                <form
+                  action={notFitAction}
+                  style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+                >
                   <input type="hidden" name="company" value={c.id} />
                   <input
                     name="why"

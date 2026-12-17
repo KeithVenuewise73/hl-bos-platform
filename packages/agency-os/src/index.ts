@@ -18,3 +18,4 @@ export * from "./dashboard.ts";
 export * from "./opportunity-value.ts";
 export * from "./catalog.ts";
 export * from "./ai-assist.ts";
+export * from "./compliance.ts";

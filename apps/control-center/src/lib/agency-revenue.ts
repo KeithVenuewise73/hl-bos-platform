@@ -78,7 +78,7 @@ export function importDiscovery(
     const work: AgencyState = dry ? structuredClone(s) : s;
     const r = importDiscoveries(work, p.records, c);
     if (!dry) scoreAll(s, c.now());
-    return `${dry ? "Check only, nothing saved. " : ""}${r.created} new companies, ${r.matchedExisting} already on file, ${r.opportunitiesCreated} opportunities opened (${r.opportunitiesExisting} already open), ${r.contactsAdded} contacts added.${p.rejected.length ? ` ${p.rejected.length} record(s) refused: ${bad}` : ""}`;
+    return `${dry ? "Check only, nothing saved. " : ""}${r.created} new ${r.created === 1 ? "company" : "companies"}, ${r.matchedExisting} already on file, ${r.opportunitiesCreated} ${r.opportunitiesCreated === 1 ? "opportunity" : "opportunities"} opened (${r.opportunitiesExisting} already open), ${r.contactsAdded} ${r.contactsAdded === 1 ? "contact" : "contacts"} added.${p.rejected.length ? ` ${p.rejected.length} record(s) refused: ${bad}` : ""}`;
   });
 }
 
