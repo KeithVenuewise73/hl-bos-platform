@@ -150,6 +150,9 @@ importers:
 
   apps/control-center:
     dependencies:
+      '@hl-bos/agency-os':
+        specifier: workspace:*
+        version: link:../../packages/agency-os
       '@hl-bos/catalog':
         specifier: workspace:*
         version: link:../../packages/catalog

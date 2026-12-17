@@ -1,0 +1,231 @@
+import { dailyActions, funnel } from "@hl-bos/agency-os";
+
+import {
+  followDoneAction,
+  importCsvAction,
+  importFmcsaAction,
+  settingsAction,
+} from "@/actions/agency";
+
+import { Banner, Empty, Field, Page, btn, primary } from "@/components/agency-ui";
+import { C, input, label } from "@/components/presence-style";
+import { Card } from "@/components/ui";
+import { FileAgencyRepository } from "@/lib/agency-store";
+
+export const dynamic = "force-dynamic";
+
+export default async function AgencyToday({
+  searchParams,
+}: {
+  searchParams: Promise<{ msg?: string; err?: string }>;
+}) {
+  const q = await searchParams;
+  const s = await new FileAgencyRepository().load();
+  const today = new Date().toISOString().slice(0, 10);
+  const fu = funnel(s);
+  const actions = dailyActions(s, today);
+  const name = (id: string) =>
+    s.companies.find((c) => c.id === id)?.legalName ?? "Unknown company";
+  const st = s.settings ?? {};
+
+  return (
+    <Page
+      title="HSCS consulting: today"
+      intro="Find operations buyers, approve each message yourself, send it from your own mailbox, and track the answer. This screen keeps its own local working file. It is not the production database, it contacts no one, and it sends nothing."
+    >
+      <Banner {...(q.msg ? { msg: q.msg } : {})} {...(q.err ? { err: q.err } : {})} />
+
+      <Card title="Pipeline" sub="Counts of what is actually in the working file.">
+        {fu.companies === 0 ? (
+          <Empty>
+            Nothing yet. Add prospects below: a CSV from your discovery work, or
+            carriers from the public FMCSA census.
+          </Empty>
+        ) : (
+          <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 13 }}>
+            {(
+              [
+                ["Companies", fu.companies],
+                ["Scored", fu.scored],
+                ["Claimed", fu.claimed],
+                ["Waiting for your approval", fu.drafts],
+                ["Approved, not yet sent", fu.approved],
+                ["Sent", fu.sent],
+                ["Replies logged", fu.replies],
+                ["Do not contact", fu.suppressed],
+              ] as [string, number][]
+            ).map(([k, v]) => (
+              <div key={k}>
+                <div style={{ fontSize: 20 }}>{v}</div>
+                <div style={{ color: C.muted }}>{k}</div>
+              </div>
+            ))}
+          </div>
+        )}
+        <p style={{ margin: "14px 0 0", color: C.muted, fontSize: 12.5 }}>
+          Revenue: no assessment has been sold or paid through this screen, so there is
+          no revenue figure to show. Payments are not connected yet.
+        </p>
+      </Card>
+
+      <Card
+        title="Do these today"
+        sub="Follow-ups due, messages to approve or send, then the best-fitting prospects you have not contacted."
+      >
+        {actions.length === 0 ? (
+          <Empty>Nothing to do today.</Empty>
+        ) : (
+          <table style={{ width: "100%", fontSize: 13, borderCollapse: "collapse" }}>
+            <tbody>
+              {actions.map((a, i) => (
+                <tr key={i} style={{ borderTop: `1px solid ${C.border}` }}>
+                  <td style={{ padding: "7px 0", width: 190, color: C.muted }}>
+                    {
+                      {
+                        follow_up: "Follow up",
+                        approve_draft: "Approve message",
+                        send_approved: "Send approved message",
+                        top_prospect: "Consider",
+                      }[a.kind]
+                    }
+                  </td>
+                  <td>
+                    {name(a.companyId)}{" "}
+                    <span style={{ color: C.muted }}>
+                      · {a.detail}
+                      {a.due ? ` · due ${a.due}` : ""}
+                    </span>
+                  </td>
+                  <td style={{ textAlign: "right" }}>
+                    {a.kind === "follow_up" ? (
+                      <form action={followDoneAction}>
+                        <input
+                          type="hidden"
+                          name="id"
+                          value={
+                            s.followUps.find(
+                              (f) =>
+                                f.companyId === a.companyId &&
+                                !f.doneAt &&
+                                f.due === a.due,
+                            )?.id ?? ""
+                          }
+                        />
+                        <button style={btn}>Done</button>
+                      </form>
+                    ) : (
+                      <a
+                        href={
+                          a.kind === "top_prospect"
+                            ? "/agency/prospects"
+                            : "/agency/drafts"
+                        }
+                        style={{ color: C.link, fontSize: 12.5 }}
+                      >
+                        Open
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Card>
+
+      <Card
+        title="Add prospects from a file"
+        sub="Any CSV with a header row and a company-name column. Check first: it reports what would happen and saves nothing."
+      >
+        <form action={importCsvAction}>
+          <Field
+            name="source"
+            text="Where this list came from (a short label)"
+            defaultValue="chatgpt_discovery"
+          />
+          <label style={label} htmlFor="csv">
+            Paste the CSV
+          </label>
+          <textarea
+            id="csv"
+            name="csv"
+            rows={6}
+            style={{ ...input, fontFamily: "monospace" }}
+            placeholder="Company,Website,City,State,Email,Contact,Title,Industry,Trucks,Notes"
+          />
+          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+            <button name="mode" value="check" style={btn}>
+              Check only
+            </button>
+            <button name="mode" value="add" style={primary}>
+              Add to pipeline
+            </button>
+          </div>
+        </form>
+        <p style={{ margin: "10px 0 0", color: C.muted, fontSize: 12 }}>
+          Everything added is marked <em>inferred</em> until you verify it with a source
+          link. Unsubscribed people are skipped.
+        </p>
+      </Card>
+
+      <Card
+        title="Add carriers from the public FMCSA census"
+        sub="Active freight carriers with a public email, by state and fleet size. Public record; passenger carriers are left out."
+      >
+        <form
+          action={importFmcsaAction}
+          style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}
+        >
+          <Field name="state" text="State" defaultValue="NY" maxLength={2} />
+          <Field name="min" text="Fewest trucks" type="number" defaultValue={20} />
+          <Field name="max" text="Most trucks" type="number" defaultValue={500} />
+          <Field
+            name="rows"
+            text="How many (up to 1000)"
+            type="number"
+            defaultValue={100}
+          />
+          <div style={{ display: "flex", gap: 8, gridColumn: "1 / -1" }}>
+            <button name="mode" value="check" style={btn}>
+              Check only
+            </button>
+            <button name="mode" value="add" style={primary}>
+              Add to pipeline
+            </button>
+          </div>
+        </form>
+      </Card>
+
+      <Card
+        title="Sender details"
+        sub="Needed before any message can be prepared for sending. A commercial email must carry a real postal address."
+      >
+        <form action={settingsAction} style={{ display: "grid", gap: 4 }}>
+          <Field
+            name="senderName"
+            text="Your name as it signs the message"
+            defaultValue={st.senderName ?? "Keith Herman"}
+          />
+          <Field
+            name="senderTitle"
+            text="Your title line"
+            defaultValue={st.senderTitle ?? "founder of Herman Supply Chain Solutions"}
+          />
+          <Field
+            name="postalAddress"
+            text="Postal address (required)"
+            defaultValue={st.postalAddress ?? ""}
+          />
+          <div>
+            <button style={primary}>Save</button>
+          </div>
+        </form>
+        {!st.postalAddress ? (
+          <p style={{ margin: "10px 0 0", color: C.yellow, fontSize: 12.5 }}>
+            No postal address on file, so nothing can be prepared for sending yet.
+          </p>
+        ) : null}
+      </Card>
+    </Page>
+  );
+}
