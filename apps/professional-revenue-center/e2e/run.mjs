@@ -495,6 +495,38 @@ try {
   r = await api(kTok, { batch: { source: "x" }, records: [rec("after-revoke")] });
   check("revoked credential rejected (401)", r.status === 401);
 
+  // ---- credential rejection matrix (expired, wrong workspace) and audit logging
+  const expiredTok = admin("credential", `k-${tag}`, "expired-test", "-1");
+  r = await api(expiredTok, { batch: { source: "x" }, records: [rec("after-expiry")] });
+  check("expired credential rejected (401)", r.status === 401);
+  const mTok2 = admin("credential", `m-${tag}`, "scope-test", "30");
+  r = await api(mTok2, {
+    batch: { source: "x" },
+    records: [rec("cross", { workspace_id: "aaaaaaaa-0000-4000-8000-00000000000a" })],
+  });
+  check(
+    "credential naming another workspace's id is rejected, nothing written",
+    (await r.json()).counts.rejected === 1,
+  );
+  await K.goto(`${BASE}/discover`);
+  check(
+    "Keith's workspace never received the cross-workspace record",
+    !(await K.locator("main").innerText()).includes("Logistics Manager cross"),
+  );
+  check(
+    "import commits are audit-logged",
+    Number(admin("audit-count", `k-${tag}`, "import.committed")) >= 2,
+  );
+  check(
+    "denied imports are audit-logged",
+    Number(admin("audit-count", `k-${tag}`, "import.denied")) >= 1,
+  );
+  check(
+    "credential issue and revoke are audit-logged",
+    Number(admin("audit-count", `k-${tag}`, "credential.issued")) >= 1 &&
+      Number(admin("audit-count", `k-${tag}`, "credential.revoked")) >= 1,
+  );
+
   // ---- notifications are per-user
   await K.goto(`${BASE}/notifications`);
   check(

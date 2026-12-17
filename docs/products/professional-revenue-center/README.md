@@ -20,9 +20,9 @@ Next.js (server-side API + UI) in Docker on Coolify; Supabase Postgres + Auth; a
 
 ## 3. Repository structure
 
-`packages/prc-core` (engine) · `apps/professional-revenue-center` (Next app, API routes) · `supabase/migrations/…0062…` · `supabase/tests/prc` (isolation tests).
+`packages/prc-core` (engine) · `apps/professional-revenue-center` (Next app, API routes) · `apps/professional-revenue-center/db/migrations` (PRC own lineage: `prc_0001`, `prc_0002`; deliberately NOT in `supabase/migrations`, whose numbering and drift check belong to HL-BOS Core) · `…/db/tests` (isolation tests).
 
-## 4. Database (built: migration 0062, MVP subset)
+## 4. Database (built: PRC migrations prc_0001/prc_0002; roles prc_app/prc_user)
 
 `workspaces`, `workspace_members`, `discovery_batches`, `opportunities`, `opportunity_status_history`, `revenue_records`, `discovery_credentials`, `audit_logs`. Every workspace-owned row carries `workspace_id`; `workspace_members` links users to workspaces; history/revenue/opportunity rows reference their workspace and (where relevant) opportunity.
 **Not yet built** (the rest of spec §21): profiles, applications + activities, consulting engagements, contracts, recruitment, time entries, invoices, calendar, notifications, preferences, platform directory.
@@ -59,16 +59,16 @@ $0 if PRC shares an existing Supabase project and the existing Coolify server. A
 ## 10. Proven so far (run locally)
 
 - `prc-core`: 28 tests pass, typecheck clean (scoring, hard disqualifiers, dedupe, legacy mapping, idempotency, credential expiry/revocation/scope/cross-workspace, revenue separation, the $158,400 scenario, seed integrity).
-- Migration 0062: 21 isolation assertions pass on local PostgreSQL 16 (Keith/Michelle isolation, anon denied, re-homing and ownership edits refused, credentials unreadable, audit append-only). Deliberately breaking `is_member` made 9 of them fail, so they do detect broken isolation.
+- PRC migrations: 25+12 isolation assertions pass on local PostgreSQL 16 (Keith/Michelle isolation, anon denied, re-homing and ownership edits refused, credentials unreadable, audit append-only). Deliberately breaking `is_member` made 9 of them fail, so they do detect broken isolation.
 - Next app builds.
 
 ## 11. Risks / blockers (need Keith)
 
-1. Which Supabase project (or approve a new one) → needed before applying 0062.
+1. Which Supabase project (or approve a new one) → needed before applying the PRC migrations.
 2. Coolify was unreachable (502) → server capacity unverified.
-3. Auth invitations, Michelle's email confirmation: need Supabase Auth + an email sender (not configured).
+3. Authentication deviation (flagged for owner): PRC uses its own accounts (scrypt-hashed passwords, hashed session/invitation tokens) rather than Supabase Auth, so it shares no auth pool with other HLG apps and needs no SMTP. Switching to Supabase Auth would be a rework; email confirmation by Michelle needs an email sender (not configured).
 4. A discovery credential must be issued by Keith's approval before the ChatGPT task can post.
 
 ## 12. MVP plan, in order
 
-Apply 0062 (after approval) → Supabase store + credential issuing → sign-in + workspace dashboards → seed loader → application/consulting pipelines UI → revenue UI + scenario page → Dockerfile/Coolify deploy → remaining tables. **Not built yet: all UI beyond the status page, auth, PWA, notifications, calendar, contracts, interview center.**
+Apply PRC migrations (after approval) → Supabase store + credential issuing → sign-in + workspace dashboards → seed loader → application/consulting pipelines UI → revenue UI + scenario page → Dockerfile/Coolify deploy → remaining tables. **Not built yet: all UI beyond the status page, auth, PWA, notifications, calendar, contracts, interview center.**

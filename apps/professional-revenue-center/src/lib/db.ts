@@ -11,8 +11,8 @@ export function getPool(): Pool {
 export const dbConfigured = () => loadConfig().databaseUrl !== null;
 
 /**
- * Run work AS a signed-in user: the transaction switches to the `authenticated` role and
- * sets the user id the row-level-security policies read. Every user-facing query goes
+ * Run work AS a signed-in user: the transaction switches to the `prc_user` role and
+ * sets the user id (`prc.user_id`) the row-level-security policies read. Every user-facing query goes
  * through here, so the database - not the page - decides what the user may see or change.
  */
 export async function asUser<T>(
@@ -22,8 +22,8 @@ export async function asUser<T>(
   const c = await getPool().connect();
   try {
     await c.query("begin");
-    await c.query("set local role authenticated");
-    await c.query("select set_config('request.jwt.claim.sub', $1, true)", [userId]);
+    await c.query("set local role prc_user");
+    await c.query("select set_config('prc.user_id', $1, true)", [userId]);
     const out = await fn(c);
     await c.query("commit");
     return out;

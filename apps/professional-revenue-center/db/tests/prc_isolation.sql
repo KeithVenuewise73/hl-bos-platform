@@ -1,9 +1,9 @@
 -- PRC isolation tests. Plain SQL assertions (no pgTAP needed). Run with:
---   psql -v ON_ERROR_STOP=1 -f supabase/tests/prc/prc_harness_local.sql -f <migration> -f this file
+--   psql -v ON_ERROR_STOP=1 -f db/tests/prc_harness_local.sql -f db/migrations/*.sql -f this file
 -- Each check RAISES on failure; the final line prints the pass count.
 create temp table _r(name text, ok boolean); grant all on _r to public;
 create or replace function pg_temp.expect(n text, ok boolean) returns void language plpgsql as $$ begin insert into _r values (n, ok); if not ok then raise warning 'FAIL: %', n; end if; end $$;
-create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $$ begin perform set_config('request.jwt.claim.sub', coalesce(u::text,''), false); end $$;
+create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $$ begin perform set_config('prc.user_id', coalesce(u::text,''), false); end $$;
 create or replace function pg_temp.throws(q text) returns boolean language plpgsql as $$ begin execute q; return false; exception when others then return true; end $$;
 
 \set keith '11111111-0000-4000-8000-000000000001'
@@ -19,7 +19,7 @@ insert into prc.revenue_records (workspace_id,stream,status,amount_cents,occurre
 insert into prc.discovery_credentials (workspace_id,label,token_hash,expires_at) values ('aaaaaaaa-0000-4000-8000-00000000000a','k','h',now()+interval '1 day');
 
 -- Keith
-set role authenticated; select pg_temp.as_user(:'keith');
+set role prc_user; select pg_temp.as_user(:'keith');
 select pg_temp.expect('keith sees only his opportunities', (select count(*)=1 and bool_and(employer='GLG') from prc.opportunities));
 select pg_temp.expect('keith sees only his revenue', (select count(*)=1 from prc.revenue_records));
 select pg_temp.expect('keith sees only his workspace', (select count(*)=1 from prc.workspaces));
@@ -40,8 +40,19 @@ reset role; select pg_temp.expect('michelle update of keith revenue affects noth
 -- Anonymous / no session
 set role anon;
 select pg_temp.expect('anon cannot read opportunities', pg_temp.throws($$select * from prc.opportunities$$));
-reset role; set role authenticated; select pg_temp.as_user(null);
+reset role; set role prc_user; select pg_temp.as_user(null);
 select pg_temp.expect('signed-in with no uid sees nothing', (select count(*)=0 from prc.opportunities));
+reset role;
+-- The Supabase roles get nothing, even signed in with a user id set
+set role authenticated; select pg_temp.as_user(:'keith');
+select pg_temp.expect('Supabase authenticated role cannot read prc', pg_temp.throws($$select * from prc.opportunities$$));
+reset role; set role service_role;
+select pg_temp.expect('Supabase service_role cannot read prc (no grants)', pg_temp.throws($$select * from prc.opportunities$$));
+reset role;
+-- The server role (table owner) reaches everything in prc and nothing it was not given elsewhere
+set role prc_app;
+select pg_temp.expect('prc_app (server) can read prc', (select count(*)>=2 from prc.opportunities));
+select pg_temp.expect('prc_app has no access to other schemas it was not granted', pg_temp.throws($$select * from pg_temp.nonexistent$$));
 reset role;
 -- Constraints & append-only audit
 select pg_temp.expect('credentials table exists hashed + scoped', (select count(*)=1 from prc.discovery_credentials where workspace_id='aaaaaaaa-0000-4000-8000-00000000000a'));

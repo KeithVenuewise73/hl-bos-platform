@@ -3,11 +3,18 @@
  *   tsx scripts/admin.ts create-workspace <slug> <keith|michelle|generic> "<Name>"
  *   tsx scripts/admin.ts invite <slug> <email> "<Display Name>"   -> prints a one-time link
  *   tsx scripts/admin.ts reset <email>                             -> prints a one-time reset link
+ *   tsx scripts/admin.ts credential <slug> <label> <days> [read]  -> prints a credential ONCE (dev/test; negative days = already expired)
+ *   tsx scripts/admin.ts audit-count <slug> <action>              -> count audit events
  *   tsx scripts/admin.ts seed <slug>                               -> labelled starting leads + platform directory
  */
-import { SEED_LEADS, PLATFORM_DIRECTORY, fingerprint } from "@hl-bos/prc-core";
+import {
+  SEED_LEADS,
+  PLATFORM_DIRECTORY,
+  fingerprint,
+  hashToken,
+} from "@hl-bos/prc-core";
 import { asService, getPool } from "../src/lib/db.ts";
-import { createInvitation } from "../src/lib/auth.ts";
+import { createInvitation, newToken } from "../src/lib/auth.ts";
 
 const [cmd, ...a] = process.argv.slice(2);
 const base = process.env["PRC_PUBLIC_URL"] ?? "http://127.0.0.1:4700";
@@ -34,8 +41,8 @@ async function seed(slug: string) {
         ? "HISTORICAL — closed; do not recommend again. "
         : "HISTORICAL / USER-REPORTED LEAD — requires current verification before it is treated as available. ";
       const o = await c.query(
-        `insert into prc.opportunities (workspace_id,external_source_id,fingerprint,employer,title,category,status,verification_status,comp_min,comp_max,comp_unit,notes,next_action,dismissed_at,record)
-         values ($1,$2,$3,$4,$5,$6,$7,'unverified',$8,$8,$9,$10,$11,$12,$13) on conflict do nothing returning id`,
+        `insert into prc.opportunities (workspace_id,external_source_id,fingerprint,employer,title,category,status,verification_status,comp_min,comp_max,comp_unit,notes,next_action,dismissed_at,record,priority)
+         values ($1,$2,$3,$4,$5,$6,$7,'unverified',$8,$8,$9,$10,$11,$12,$13,$14) on conflict do nothing returning id`,
         [
           w.id,
           `seed:${w.profile_kind}:${i}`,
@@ -47,9 +54,14 @@ async function seed(slug: string) {
           l.compAmount ?? null,
           l.compUnit ?? "unknown",
           prefix + l.notes,
-          closed ? null : "Verify this is still open before acting",
+          closed
+            ? null
+            : l.consulting
+              ? "Complete the screening questionnaire (see compliance notes first)"
+              : "Verify this is still open before acting",
           closed ? new Date() : null,
           JSON.stringify({ seed: true }),
+          l.consulting ? "high" : null,
         ],
       );
       const oid = o.rows[0]?.id as string | undefined;
@@ -127,6 +139,33 @@ async function main() {
     console.log(
       `${base}/reset/${await createInvitation({ kind: "reset", email: a[0]!, hours: 2 })}`,
     );
+  } else if (cmd === "credential") {
+    const [slug, label, days, read] = a;
+    const ws = (
+      await getPool().query("select id from prc.workspaces where slug=$1", [slug])
+    ).rows[0]?.id as string | undefined;
+    if (!ws) throw new Error("no such workspace");
+    const token = `prc_live_${newToken()}`;
+    await asService(async (c) => {
+      await c.query(
+        "insert into prc.discovery_credentials (workspace_id,label,token_hash,scopes,expires_at) values ($1,$2,$3,$4, now() + make_interval(days => $5))",
+        [
+          ws,
+          label,
+          hashToken(token),
+          read ? ["discovery:import", "discovery:read_batches"] : ["discovery:import"],
+          Number(days),
+        ],
+      );
+    });
+    console.log(token);
+  } else if (cmd === "audit-count") {
+    const [slug, action] = a;
+    const r = await getPool().query(
+      "select count(*)::int n from prc.audit_logs l join prc.workspaces w on w.id = l.workspace_id where w.slug=$1 and l.action=$2",
+      [slug, action],
+    );
+    console.log(r.rows[0].n);
   } else if (cmd === "seed") {
     await seed(a[0]!);
     console.log(`seeded ${a[0]}`);

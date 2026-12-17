@@ -1,7 +1,7 @@
 -- 0063 isolation checks. Run after 0062 + 0063 + prc_isolation.sql's data is NOT assumed: self-contained.
 create temp table _r(name text, ok boolean); grant all on _r to public;
 create or replace function pg_temp.expect(n text, ok boolean) returns void language plpgsql as $$ begin insert into _r values (n, ok); if not ok then raise warning 'FAIL: %', n; end if; end $$;
-create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $$ begin perform set_config('request.jwt.claim.sub', coalesce(u::text,''), false); end $$;
+create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $$ begin perform set_config('prc.user_id', coalesce(u::text,''), false); end $$;
 create or replace function pg_temp.throws(q text) returns boolean language plpgsql as $$ begin execute q; return false; exception when others then return true; end $$;
 \set k '22222222-0000-4000-8000-000000000001'
 \set m '22222222-0000-4000-8000-000000000002'
@@ -10,7 +10,7 @@ insert into prc.workspace_members values ('cccccccc-0000-4000-8000-00000000000c'
 insert into prc.consulting_engagements (workspace_id,network,topic) values ('cccccccc-0000-4000-8000-00000000000c','GLG','t'),('dddddddd-0000-4000-8000-00000000000d','X','t');
 insert into prc.app_users (email,display_name,password_hash) values ('a@x.test','A','h');
 insert into prc.notifications (workspace_id,user_id,category,title,dedupe_key) values ('cccccccc-0000-4000-8000-00000000000c',:'k','c','t','d1'),('cccccccc-0000-4000-8000-00000000000c',:'m','c','t','d2');
-set role authenticated; select pg_temp.as_user(:'k');
+set role prc_user; select pg_temp.as_user(:'k');
 select pg_temp.expect('keith sees only his engagements', (select count(*)=1 from prc.consulting_engagements));
 select pg_temp.expect('keith cannot create engagement in michelle ws', pg_temp.throws($$insert into prc.consulting_engagements (workspace_id,network,topic) values ('dddddddd-0000-4000-8000-00000000000d','a','b')$$));
 select pg_temp.expect('keith cannot read app_users', pg_temp.throws($$select * from prc.app_users$$));

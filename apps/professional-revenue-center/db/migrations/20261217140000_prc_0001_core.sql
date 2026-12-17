@@ -1,24 +1,49 @@
 -- ===========================================================================
--- 0062_professional_revenue_center — Professional Revenue Center (PRC), MVP schema
+-- prc_0001_core — Professional Revenue Center (PRC): workspaces, opportunities, revenue,
+-- discovery credentials, audit.
 --
--- NOT APPLIED ANYWHERE. Written and verified against a local PostgreSQL only.
--- Applying it needs CEO approval and a decision on which Supabase project holds it
--- (a dedicated project is recommended; see docs/products/professional-revenue-center).
+-- PRC has its OWN migration lineage (apps/professional-revenue-center/db/migrations).
+-- It is deliberately NOT in supabase/migrations: that folder is the governed HL-BOS Core
+-- lineage, and the numbers 0062/0063 are already taken there by another development line.
 --
--- Rules enforced HERE, in the database, not in the page:
---   1. Every row belongs to a workspace; you see it only if you are a member.
---   2. A member cannot move a row to another workspace, or edit ownership fields.
---   3. Only owners/admins change membership; nobody can promote themselves.
---   4. Potential revenue and received revenue are distinct statuses (never summed).
---   5. Discovery credentials are stored hashed, scoped to ONE workspace, expire, and
---      are unreadable by any signed-in user (service role only).
---   6. Default deny: RLS on, and only the policies below exist.
+-- NOT APPLIED ANYWHERE until the target project's pre-checks are signed off.
 --
--- rollback: drop schema prc cascade;
+-- ISOLATION MODEL (database-enforced):
+--   * Schema `prc` is owned by a dedicated role `prc_app`. Nothing in `public`,
+--     `auth`, `storage` or any other schema is touched, read or granted.
+--   * `prc_app` (LOGIN, no superuser, no BYPASSRLS) is what the PRC server connects as.
+--     It can reach only schema prc. It does the service work (accounts, sessions,
+--     ingestion) as the table owner, and does user work by `SET ROLE prc_user`.
+--   * `prc_user` (NOLOGIN) is the role row-level security applies to. The current user
+--     comes from the transaction-local setting `prc.user_id`, set by the server after it
+--     authenticates the session.
+--   * `anon`, `authenticated` and `service_role` (Supabase roles) get NO privileges on
+--     schema prc, so existing users of the host project cannot read it, and PRC users have
+--     no Supabase identity at all. Schema prc must never be added to PostgREST's exposed
+--     schemas.
+--   * The prc_app password is set out-of-band (never in this file).
+--
+-- rollback (one transaction, destroys only PRC):
+--   drop schema prc cascade; drop role prc_app; drop role prc_user;
 -- ===========================================================================
-create schema if not exists prc;
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'prc_user') then
+    create role prc_user nologin noinherit nosuperuser nobypassrls;
+  end if;
+  if not exists (select 1 from pg_roles where rolname = 'prc_app') then
+    create role prc_app login noinherit nosuperuser nocreatedb nocreaterole nobypassrls;
+  end if;
+end $$;
+grant prc_user to prc_app;
+grant prc_app to current_user;           -- lets the migrating role create objects owned by prc_app
+create schema if not exists prc authorization prc_app;
+set role prc_app;                        -- every object below is owned by prc_app
+
+create or replace function prc.current_user_id() returns uuid language sql stable as $$
+  select nullif(current_setting('prc.user_id', true), '')::uuid
+$$;
 revoke all on schema prc from public;
-grant usage on schema prc to authenticated;
+grant usage on schema prc to prc_user;
 
 create or replace function prc.touch() returns trigger language plpgsql as $$
 begin new.updated_at := now(); return new; end $$;
@@ -43,14 +68,14 @@ create index on prc.workspace_members (user_id);
 -- Membership test. SECURITY DEFINER so policies on workspace_members cannot recurse.
 create or replace function prc.is_member(ws uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from prc.workspace_members m where m.workspace_id = ws and m.user_id = auth.uid());
+  select exists (select 1 from prc.workspace_members m where m.workspace_id = ws and m.user_id = prc.current_user_id());
 $$;
 create or replace function prc.is_admin(ws uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from prc.workspace_members m where m.workspace_id = ws and m.user_id = auth.uid() and m.role in ('owner','admin'));
+  select exists (select 1 from prc.workspace_members m where m.workspace_id = ws and m.user_id = prc.current_user_id() and m.role in ('owner','admin'));
 $$;
-revoke all on function prc.is_member(uuid), prc.is_admin(uuid) from public;
-grant execute on function prc.is_member(uuid), prc.is_admin(uuid) to authenticated;
+revoke all on function prc.is_member(uuid), prc.is_admin(uuid), prc.current_user_id() from public;
+grant execute on function prc.is_member(uuid), prc.is_admin(uuid), prc.current_user_id() to prc_user;
 
 create table prc.discovery_batches (
   id           uuid primary key default gen_random_uuid(),
@@ -175,7 +200,7 @@ create or replace function prc.log_status() returns trigger language plpgsql sec
 begin
   if new.status is distinct from old.status then
     insert into prc.opportunity_status_history (workspace_id, opportunity_id, from_status, to_status, changed_by)
-    values (new.workspace_id, new.id, old.status, new.status, auth.uid());
+    values (new.workspace_id, new.id, old.status, new.status, prc.current_user_id());
   end if;
   return new;
 end $$;
@@ -191,29 +216,34 @@ alter table prc.revenue_records enable row level security;
 alter table prc.discovery_credentials enable row level security;  -- no policy: service role only
 alter table prc.audit_logs enable row level security;             -- no policy: service role only
 
-revoke all on all tables in schema prc from public, anon, authenticated;
+revoke all on all tables in schema prc from public;
 
-create policy ws_read on prc.workspaces for select to authenticated using (prc.is_member(id));
-grant select on prc.workspaces to authenticated;
+create policy ws_read on prc.workspaces for select to prc_user using (prc.is_member(id));
+grant select on prc.workspaces to prc_user;
 
-create policy mem_read on prc.workspace_members for select to authenticated using (user_id = auth.uid() or prc.is_admin(workspace_id));
-grant select on prc.workspace_members to authenticated;  -- membership changes: service role / provisioning only
+create policy mem_read on prc.workspace_members for select to prc_user using (user_id = prc.current_user_id() or prc.is_admin(workspace_id));
+grant select on prc.workspace_members to prc_user;  -- membership changes: service role / provisioning only
 
-create policy batch_read on prc.discovery_batches for select to authenticated using (prc.is_member(workspace_id));
-grant select on prc.discovery_batches to authenticated;
+create policy batch_read on prc.discovery_batches for select to prc_user using (prc.is_member(workspace_id));
+grant select on prc.discovery_batches to prc_user;
 
-create policy opp_read on prc.opportunities for select to authenticated using (prc.is_member(workspace_id));
-create policy opp_ins  on prc.opportunities for insert to authenticated with check (prc.is_member(workspace_id));
-create policy opp_upd  on prc.opportunities for update to authenticated using (prc.is_member(workspace_id)) with check (prc.is_member(workspace_id));
-grant select, insert on prc.opportunities to authenticated;
-grant update (status, priority, next_action, dismissed_at, fit_score, score_detail) on prc.opportunities to authenticated;
+create policy opp_read on prc.opportunities for select to prc_user using (prc.is_member(workspace_id));
+create policy opp_ins  on prc.opportunities for insert to prc_user with check (prc.is_member(workspace_id));
+create policy opp_upd  on prc.opportunities for update to prc_user using (prc.is_member(workspace_id)) with check (prc.is_member(workspace_id));
+grant select, insert on prc.opportunities to prc_user;
+grant update (status, priority, next_action, dismissed_at, fit_score, score_detail) on prc.opportunities to prc_user;
 
-create policy hist_read on prc.opportunity_status_history for select to authenticated using (prc.is_member(workspace_id));
-grant select on prc.opportunity_status_history to authenticated;
+create policy hist_read on prc.opportunity_status_history for select to prc_user using (prc.is_member(workspace_id));
+grant select on prc.opportunity_status_history to prc_user;
 
-create policy rev_read on prc.revenue_records for select to authenticated using (prc.is_member(workspace_id));
-create policy rev_ins  on prc.revenue_records for insert to authenticated with check (prc.is_member(workspace_id));
-create policy rev_upd  on prc.revenue_records for update to authenticated using (prc.is_member(workspace_id)) with check (prc.is_member(workspace_id));
-create policy rev_del  on prc.revenue_records for delete to authenticated using (prc.is_member(workspace_id));
-grant select, insert, delete on prc.revenue_records to authenticated;
-grant update (stream, platform, client, status, amount_cents, hours, occurred_on, note) on prc.revenue_records to authenticated;
+create policy rev_read on prc.revenue_records for select to prc_user using (prc.is_member(workspace_id));
+create policy rev_ins  on prc.revenue_records for insert to prc_user with check (prc.is_member(workspace_id));
+create policy rev_upd  on prc.revenue_records for update to prc_user using (prc.is_member(workspace_id)) with check (prc.is_member(workspace_id));
+create policy rev_del  on prc.revenue_records for delete to prc_user using (prc.is_member(workspace_id));
+grant select, insert, delete on prc.revenue_records to prc_user;
+grant update (stream, platform, client, status, amount_cents, hours, occurred_on, note) on prc.revenue_records to prc_user;
+
+-- No function in prc is callable by PUBLIC (trigger functions are checked at CREATE TRIGGER time only).
+revoke execute on all functions in schema prc from public;
+grant execute on function prc.is_member(uuid), prc.is_admin(uuid), prc.current_user_id() to prc_user;
+reset role;

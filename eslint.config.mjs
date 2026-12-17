@@ -251,7 +251,7 @@ export default tseslint.config(
   // module. Everything it reads is server-only; nothing is browser-visible.
   // PRC reads rows from PostgreSQL through `pg`, whose results are untyped (`any`). The
   // boundary that validates that data is the database itself (constraints, RLS, the
-  // column-level grants in migrations 0062/0063), so the no-unsafe-* family is relaxed
+  // column-level grants in PRC migrations prc_0001/prc_0002), so the no-unsafe-* family is relaxed
   // for the PRC data layer, its pages, its operator script and its browser test ONLY.
   {
     files: [
