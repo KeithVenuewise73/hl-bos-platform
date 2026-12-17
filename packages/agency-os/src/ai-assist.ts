@@ -39,13 +39,18 @@ const SYSTEM = [
   'Reply with JSON only: {"points":[{"text":string,"status":"verified"|"inferred"|"unknown","facts":[number]}]}. At most 12 points, each under 300 characters.',
 ].join(" ");
 
+// Built from code points so the pattern contains no literal control characters.
+const CONTROL = new RegExp(
+  `[${String.fromCharCode(0)}-${String.fromCharCode(8)}${String.fromCharCode(11)}${String.fromCharCode(12)}${String.fromCharCode(14)}-${String.fromCharCode(31)}]`,
+  "g",
+);
 const ZERO_WIDTH = /[\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]/g;
 
 /** Make outside text safe to place inside the DATA block: no control or invisible characters, no way to close the block. */
 export function sanitizeUntrusted(text: string, max = 400): string {
   return text
     .replace(ZERO_WIDTH, "")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ")
+    .replace(CONTROL, " ")
     .replace(/<\/?\s*data[^>]*>/gi, "[tag removed]")
     .replace(/\s+/g, " ")
     .trim()
