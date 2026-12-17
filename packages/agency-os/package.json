@@ -1,0 +1,23 @@
+{
+  "name": "@hl-bos/agency-os",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HLG Agency OS working engine (HSCS consulting track). Imports prospects, scores HSCS fit with evidence, composes drafts for human approval and records hand-sent messages. Pure code: no network except the injected FMCSA fetcher, no storage of its own, and nothing here can send a message.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist *.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

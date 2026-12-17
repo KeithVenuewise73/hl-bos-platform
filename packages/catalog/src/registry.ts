@@ -180,6 +180,7 @@ const ASSETS: Asset[] = [
     relationships: [
       { kind: "consumes", to: "pkg.catalog" },
       { kind: "uses", to: "pkg.presence-scanner" },
+      { kind: "uses", to: "pkg.agency-os" },
       { kind: "uses", to: "pkg.site-builder" },
       { kind: "provides", to: "wf.catalog-governance" },
       { kind: "owned_by", to: "repo.hl-bos-platform" },
@@ -570,6 +571,23 @@ const ASSETS: Asset[] = [
     relationships: [{ kind: "owned_by", to: "repo.hl-bos-platform" }],
     evidence:
       "packages/game-cut; tested end to end with ffmpeg on made-up two-camera recordings with known sounds and movements (one started 7.3 s late): it recovers the offset, picks the right camera per moment, follows the play, cancels without leaving a half-written file, and never changes an original. NOT yet run on a real game: loudness and movement only stand in for where the puck is",
+  },
+  {
+    id: "pkg.agency-os",
+    kind: "package",
+    name: "@hl-bos/agency-os",
+    summary:
+      "The HLG Agency OS working engine for the HSCS consulting track: reads a prospect CSV or the public FMCSA census into one company record per business (facts always imported as inferred, a person verifies each with a source link), scores HSCS fit with a rule-based, evidence-backed rubric that never counts unknown as zero, composes a general first message that cannot state an unverified claim, and runs the human-approved, hand-sent workflow (named approver, suppression and unsubscribe, 30-day repeat block, required opt-out and postal address, append-only event log). Storage is behind a repository interface. It cannot send a message.",
+    maturity: "built_undeployed",
+    reuse: ["reusable"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    key: "agency-os",
+    location: "packages/agency-os",
+    tags: ["package", "domain-logic", "agency-os", "hscs", "outreach-approval"],
+    relationships: [{ kind: "owned_by", to: "repo.hl-bos-platform" }],
+    evidence:
+      "packages/agency-os; unit tests green. The FMCSA loader was run once against the live public dataset (100 real New York carriers into memory only, nothing stored or contacted). Not connected to the Agency OS database, which is unapplied to production",
   },
   {
     id: "pkg.presence-scanner",

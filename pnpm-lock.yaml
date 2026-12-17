@@ -150,6 +150,9 @@ importers:
 
   apps/control-center:
     dependencies:
+      '@hl-bos/agency-os':
+        specifier: workspace:*
+        version: link:../../packages/agency-os
       '@hl-bos/catalog':
         specifier: workspace:*
         version: link:../../packages/catalog
@@ -664,6 +667,18 @@ importers:
       tsx:
         specifier: 'catalog:'
         version: 4.21.0
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@types/node@22.20.1)(@vitest/coverage-v8@4.1.10)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)
+
+  packages/agency-os:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.1
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

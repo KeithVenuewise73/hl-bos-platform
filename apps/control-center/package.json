@@ -13,6 +13,7 @@
     "clean": "rm -rf .next dist *.tsbuildinfo"
   },
   "dependencies": {
+    "@hl-bos/agency-os": "workspace:*",
     "@hl-bos/catalog": "workspace:*",
     "@hl-bos/presence-scanner": "workspace:*",
     "@hl-bos/sceneflow": "workspace:*",

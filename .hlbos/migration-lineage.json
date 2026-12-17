@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 61,
+  "count": 68,
   "migrations": [
     {
       "ordinal": 1,
@@ -491,6 +491,62 @@
       "filename": "20261201120000_hlbos_0061_review_shop.sql",
       "version": "20261201120000",
       "sha256": "934c32c2c3454ee178f603b10fba0d3b8b798191e202bc2d0ff9872f87c42dd1",
+      "foundation": false
+    },
+    {
+      "ordinal": 62,
+      "name": "hlbos_0062_agency_os_core",
+      "filename": "20261216120000_hlbos_0062_agency_os_core.sql",
+      "version": "20261216120000",
+      "sha256": "142cbab775c6c7bc9128384f8afd9f869b80f502160fc950d13190eade89fa36",
+      "foundation": false
+    },
+    {
+      "ordinal": 63,
+      "name": "hlbos_0063_agency_pricing_and_terms",
+      "filename": "20261216130000_hlbos_0063_agency_pricing_and_terms.sql",
+      "version": "20261216130000",
+      "sha256": "f62916edd3155fb9f2bdff974a5db80e3a3faf24be4411acfd35249b2155c33c",
+      "foundation": false
+    },
+    {
+      "ordinal": 64,
+      "name": "hlbos_0064_agency_placements_and_partners",
+      "filename": "20261216140000_hlbos_0064_agency_placements_and_partners.sql",
+      "version": "20261216140000",
+      "sha256": "d73bd906398fc566e97c32bdbbc97afea3ec167c75d09a67f7ca9bbd63dfc77e",
+      "foundation": false
+    },
+    {
+      "ordinal": 65,
+      "name": "hlbos_0065_agency_privacy_hardening",
+      "filename": "20261217100000_hlbos_0065_agency_privacy_hardening.sql",
+      "version": "20261217100000",
+      "sha256": "30e47c2eb3edc6945308d506b2bd86f92509d49a48bd2e82c4050aad7731d9bd",
+      "foundation": false
+    },
+    {
+      "ordinal": 66,
+      "name": "hlbos_0066_agency_outreach_import_reporting",
+      "filename": "20261217110000_hlbos_0066_agency_outreach_import_reporting.sql",
+      "version": "20261217110000",
+      "sha256": "2d7b44ca9f0ac34b5d16f6d8ad60ce9a812a4d0133c81845e7eb52cd66ad9ad9",
+      "foundation": false
+    },
+    {
+      "ordinal": 67,
+      "name": "hlbos_0067_agency_commercial_values",
+      "filename": "20261217180000_hlbos_0067_agency_commercial_values.sql",
+      "version": "20261217180000",
+      "sha256": "a47200531294ba852f6efdb403019bb93e87f8b734a2434a035b556450047762",
+      "foundation": false
+    },
+    {
+      "ordinal": 68,
+      "name": "hlbos_0068_agency_engine_state",
+      "filename": "20261218100000_hlbos_0068_agency_engine_state.sql",
+      "version": "20261218100000",
+      "sha256": "2a3e1c4e7146f333ad0dbf0887b23d4a704a3eb83ecc2f74c14eed378b28fb59",
       "foundation": false
     }
   ]
