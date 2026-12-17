@@ -48,7 +48,15 @@ export function Page({
 }) {
   return (
     <main style={{ maxWidth: 1100, margin: "0 auto", padding: "28px 24px 64px" }}>
-      <nav style={{ fontSize: 13, display: "flex", gap: 16, marginBottom: 12 }}>
+      <nav
+        style={{
+          fontSize: 13,
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "8px 16px",
+          marginBottom: 12,
+        }}
+      >
         <a href="/" style={{ color: C.link, textDecoration: "none" }}>
           ← Console
         </a>
@@ -63,6 +71,9 @@ export function Page({
         </a>
         <a href="/agency/pipeline" style={{ color: C.link, textDecoration: "none" }}>
           Pipeline
+        </a>
+        <a href="/agency/catalog" style={{ color: C.link, textDecoration: "none" }}>
+          Catalog
         </a>
         <a href="/agency/settings" style={{ color: C.link, textDecoration: "none" }}>
           Settings

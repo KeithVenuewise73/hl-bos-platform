@@ -241,7 +241,7 @@ describe("H3 score (qualification model 0.2)", () => {
     expect(sc.confidence).toBeLessThanOrEqual(100);
     expect(sc.unknown).toEqual([
       "Operational pain and business needs (inferred pain is a hypothesis, not a finding)",
-      "Revenue potential: number of services HLG could provide",
+      "Revenue potential: estimated first-year value of this company's best open opportunity",
     ]);
     expect(explainScore(sc)).toMatch(
       /Needs research before outreach.*Not yet researched/,

@@ -158,6 +158,10 @@ export function setValue(
   const i = s.opportunities?.findIndex((x) => x.id === id) ?? -1;
   const o = s.opportunities?.[i];
   if (!o || !s.opportunities) throw new Error("That opportunity does not exist.");
+  if (valueCents !== undefined && o.valueBasis === "lines")
+    throw new Error(
+      "This opportunity's value comes from its lines. Edit the lines instead of typing a number over them.",
+    );
   if (valueCents !== undefined && (!Number.isInteger(valueCents) || valueCents < 0))
     throw new Error("Value must be a whole number of cents.");
   if (probability !== undefined && !(probability >= 0 && probability <= 1))
@@ -165,7 +169,7 @@ export function setValue(
   const { valueCents: _v, probability: _p, ...rest } = o;
   s.opportunities[i] = {
     ...rest,
-    ...(valueCents !== undefined ? { valueCents } : {}),
+    ...(valueCents !== undefined ? { valueCents, valueBasis: "manual" as const } : {}),
     ...(probability !== undefined ? { probability } : {}),
     updatedAt: c.now().toISOString(),
   };
@@ -238,6 +242,10 @@ export interface Forecast {
   /** Monthly recurring revenue from contracted subscriptions and retainers on won opportunities. */
   mrrCents: number;
   openOpportunities: number;
+  /** Approved or sent proposals on open opportunities. A quotation is not an estimate and is never added to potential. */
+  quotedCents: number;
+  /** Probability-weighted estimate by expected close month (YYYY-MM). Opportunities with no date are "unscheduled". */
+  byCloseMonth: Record<string, number>;
   byStage: Record<Stage, number>;
   byPipeline: Record<
     string,
@@ -258,6 +266,8 @@ export function forecast(
     receivedCents: 0,
     mrrCents: 0,
     openOpportunities: 0,
+    quotedCents: 0,
+    byCloseMonth: {},
     byStage: Object.fromEntries(STAGES.map((x) => [x, 0])) as Record<Stage, number>,
     byPipeline: {},
   };
@@ -278,9 +288,20 @@ export function forecast(
     const w = Math.round(o.valueCents * (o.probability ?? probs[o.stage]));
     f.potentialCents += o.valueCents;
     f.weightedCents += w;
+    const mk = o.expectedClose ? o.expectedClose.slice(0, 7) : "unscheduled";
+    f.byCloseMonth[mk] = (f.byCloseMonth[mk] ?? 0) + w;
     p.potentialCents += o.valueCents;
     p.weightedCents += w;
   }
+  const openIds = new Set(
+    (s.opportunities ?? []).filter((o) => !isClosed(o.stage)).map((o) => o.id),
+  );
+  for (const pr of s.proposals ?? [])
+    if (
+      openIds.has(pr.opportunityId) &&
+      (pr.status === "approved" || pr.status === "sent")
+    )
+      f.quotedCents += pr.totalCents;
   const won = new Set(
     (s.opportunities ?? []).filter((o) => o.stage === "closed_won").map((o) => o.id),
   );

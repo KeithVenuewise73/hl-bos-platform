@@ -4,7 +4,9 @@ import { MemoryRepository, type AiProvider } from "@hl-bos/agency-os";
 import { describe, expect, it } from "vitest";
 
 import {
+  assistCompany,
   importDiscovery,
+  importManual,
   ingestApi,
   recommendServices,
   revenue,
@@ -194,5 +196,123 @@ describe("settings", () => {
       },
     });
     expect((await revenue.settings(repo, { w_need: "-5" })).ok).toBe(false);
+  });
+});
+
+describe("opportunity estimate lines in the console", () => {
+  it("adds lines, keeps blanks unknown, rejects bad input with a plain message, and clears", async () => {
+    const repo = new MemoryRepository();
+    await importDiscovery(repo, SAMPLE, "json", false);
+    const s0 = await repo.load();
+    const opp = s0.opportunities![0]!.id;
+    const unknown = await revenue.addLine(repo, {
+      opp,
+      service: "transportation_consulting",
+      quantity: "1",
+      assumptions: "Owner guess",
+    });
+    expect(unknown.message).toMatch(/value is unknown/);
+    expect((await repo.load()).opportunities![0]!.valueCents).toBeUndefined();
+    const ok = await revenue.addLine(repo, {
+      opp,
+      service: "transportation_consulting",
+      quantity: "2",
+      oneTime: "1000",
+      monthly: "100",
+      assumptions: "Two sites",
+      probability: "40",
+    });
+    expect(ok.message).toMatch(/Estimate is now \$4,400/);
+    const bad = await revenue.addLine(repo, {
+      opp,
+      service: "transportation_consulting",
+      quantity: "1",
+      placement: "10",
+      commission: "10",
+      assumptions: "x",
+    });
+    expect(bad.ok).toBe(false);
+    expect((await repo.load()).opportunities![0]!.lines).toHaveLength(2);
+    expect((await revenue.value(repo, opp, "5", "")).ok).toBe(false);
+    expect((await revenue.clearLines(repo, opp)).ok).toBe(true);
+    expect((await repo.load()).opportunities![0]!.valueCents).toBeUndefined();
+  });
+});
+
+describe("catalog review in the console", () => {
+  it("edits, approves and withdraws an offer, and refuses approval without terms", async () => {
+    const repo = new MemoryRepository();
+    expect((await revenue.offerApprove(repo, "website_standard")).ok).toBe(false);
+    const saved = await revenue.offerSave(repo, "website_standard", {
+      price_setup: "995",
+      price_hosting: "49",
+      terms: "Half to start, half at launch",
+    });
+    expect(saved.ok).toBe(true);
+    expect((await revenue.offerApprove(repo, "website_standard")).message).toMatch(
+      /activates nothing|Nothing is activated/,
+    );
+    expect((await repo.load()).catalog!["website_standard"]!.status).toBe("approved");
+    await revenue.offerSave(repo, "website_standard", {
+      price_setup: "1200",
+      terms: "x",
+    });
+    expect((await repo.load()).catalog!["website_standard"]!.status).toBe(
+      "provisional",
+    );
+    expect(
+      (
+        await revenue.offerSave(repo, "website_standard", {
+          price_setup: "-3",
+          terms: "x",
+        })
+      ).ok,
+    ).toBe(false);
+  });
+});
+
+describe("manual entry and research notes", () => {
+  const manual = {
+    source: "Operations brief",
+    discoveredAt: "2026-12-10",
+    company: "Manual Freight Example",
+    pipeline: "hscs_consulting",
+    verification: "inferred",
+    state: "NY",
+    need: "Paper dispatch",
+    evidence: "Mentions dispatch sheets",
+    evidenceUrl: "https://manual.example/a",
+    area: "inefficiency",
+    contactEmail: "a@manual.example",
+  };
+
+  it("goes through the same checks as a file, including check-only and duplicates", async () => {
+    const repo = new MemoryRepository();
+    expect((await importManual(repo, manual, true)).message).toMatch(
+      /Check only, nothing saved. 1 new compan/,
+    );
+    expect((await repo.load()).companies).toHaveLength(0);
+    expect((await importManual(repo, manual, false)).ok).toBe(true);
+    expect((await importManual(repo, manual, false)).message).toMatch(
+      /0 new companies, 1 already on file/,
+    );
+    expect((await importManual(repo, { ...manual, source: "" }, false)).ok).toBe(false);
+    expect(
+      (await importManual(repo, { ...manual, pipeline: "professional_revenue" }, false))
+        .ok,
+    ).toBe(false);
+    expect((await repo.load()).companies).toHaveLength(1);
+  });
+
+  it("prepares advisory notes from the template when no AI is configured", async () => {
+    const repo = new MemoryRepository();
+    await importManual(repo, manual, false);
+    const id = (await repo.load()).companies[0]!.id;
+    const r = await assistCompany(repo, id, "meeting_brief", undefined);
+    expect(r.message).toMatch(/from the template \(AI is switched off\)/);
+    expect((await repo.load()).companies[0]!.briefs!["meeting_brief"]!.text).toMatch(
+      /Meeting brief/,
+    );
+    expect((await assistCompany(repo, id, "bogus", undefined)).ok).toBe(false);
   });
 });

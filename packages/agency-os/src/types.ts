@@ -37,6 +37,8 @@ export interface Company {
   /** Set by a person: not a fit, with a reason. */
   disqualified?: string;
   /** Latest service recommendations (rules or AI), each citing recorded facts. */
+  /** Latest AI or template research notes by kind. Advisory only: they never change a score, a stage or an approval. */
+  briefs?: Record<string, { at: string; writer: string; text: string }>;
   recommendations?: {
     serviceId: string;
     confidence: "verified" | "inferred";
@@ -172,6 +174,8 @@ export interface AgencyState {
   opportunities?: Opportunity[];
   revenue?: RevenueEntry[];
   aiUsage?: AiUsage[];
+  /** Owner edits and approvals of launch offers, by offer id. Environment-local; activates nothing in production. */
+  catalog?: Record<string, import("./catalog.ts").Offer>;
   proposals?: Proposal[];
   /** Sender details a person has set. Without a postal address nothing can be prepared for sending. */
   settings?: {
@@ -234,6 +238,8 @@ export interface ScoringConfig {
   /** Overall score needed for "high". */
   highPriority: number;
   mediumPriority: number;
+  /** Estimated first-year opportunity value that earns the full revenue-potential score. A placeholder until sales history exists. */
+  targetValueCents: number;
   /** Evidence completeness (0-100) below which a company is "needs research", whatever its score. */
   minCompleteness: number;
   targetStates: string[];
@@ -269,6 +275,36 @@ export interface Opportunity {
   createdAt: string;
   updatedAt: string;
   closedReason?: string;
+  /** Where valueCents comes from: typed by a person, or worked out from the lines below. */
+  valueBasis?: "manual" | "lines";
+  /** Expected close date (YYYY-MM-DD). Unset means unknown. */
+  expectedClose?: string;
+  /** Structured estimate. An ESTIMATE only: not a quotation, not contracted, not earned, not collected. */
+  lines?: OpportunityLine[];
+}
+
+/**
+ * One product or service within an opportunity. Every money field is optional: unset means UNKNOWN, never zero.
+ * Placement and commission are alternative ways of being paid for the same service, so a line holds only one of them.
+ */
+export interface OpportunityLine {
+  id: string;
+  serviceId: string;
+  quantity: number;
+  /** One-time or setup revenue, per unit. */
+  oneTimeCents?: number;
+  /** Recurring revenue per unit per month. */
+  recurringMonthlyCents?: number;
+  /** Months of recurring revenue counted in the estimate (default 12). */
+  recurringMonths?: number;
+  /** Placement fee per placement. */
+  placementCents?: number;
+  /** Expected commission in total for this line. */
+  commissionCents?: number;
+  /** What this estimate assumes. At least one is required. */
+  assumptions: string[];
+  /** Recorded facts or sources it rests on. */
+  evidence: string[];
 }
 
 export type BillingKind =

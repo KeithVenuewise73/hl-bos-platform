@@ -15,3 +15,6 @@ export * from "./proposal.ts";
 export * from "./gmail.ts";
 export * from "./playbook.ts";
 export * from "./dashboard.ts";
+export * from "./opportunity-value.ts";
+export * from "./catalog.ts";
+export * from "./ai-assist.ts";

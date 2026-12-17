@@ -1,6 +1,8 @@
 import {
+  FACT_AREAS,
   PIPELINES,
   SERVICES,
+  SOURCE_TYPES,
   STAGES,
   STAGE_LABEL,
   dailyActions,
@@ -15,6 +17,7 @@ import {
   followDoneAction,
   importCsvAction,
   importDiscoveryAction,
+  importManualAction,
   importFmcsaAction,
   settingsAction,
 } from "@/actions/agency";
@@ -287,10 +290,137 @@ export default async function AgencyToday({
       </Card>
 
       <Card
+        title="Add one discovery by hand"
+        sub="The same checks as a file: source, date, evidence link and verification are required, duplicates are matched, suppressed contacts are skipped. Facts you enter are stored as inferred until you verify them."
+      >
+        <form action={importManualAction}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+              gap: 10,
+            }}
+          >
+            <Field
+              name="source"
+              text="Source (required)"
+              placeholder="e.g. Transportation Operations Brief"
+            />
+            <Field
+              name="discoveredAt"
+              text="Date found (YYYY-MM-DD)"
+              placeholder="2026-12-17"
+            />
+            <Field name="company" text="Company (required)" />
+            <Field name="website" text="Website" />
+            <Field name="city" text="City" />
+            <Field name="state" text="State" />
+            <Field name="dot" text="DOT number" />
+            <Field name="contactName" text="Contact name" />
+            <Field name="contactTitle" text="Contact title" />
+            <Field name="contactEmail" text="Contact email" />
+            <Field name="need" text="Business need the source claims" />
+            <Field name="evidence" text="Evidence statement" />
+            <Field name="evidenceUrl" text="Evidence link (https://)" />
+            <Field name="sourceUrl" text="Source page link (https://)" />
+            <Field name="verifiedAt" text="Date source last checked" />
+          </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "6px 0" }}>
+            <select
+              name="pipeline"
+              style={input}
+              defaultValue="hscs_consulting"
+              aria-label="Division"
+            >
+              {PIPELINES.map((p) => (
+                <option key={p} value={p}>
+                  {p.replace(/_/g, " ")}
+                </option>
+              ))}
+            </select>
+            <select
+              name="verification"
+              style={input}
+              defaultValue="inferred"
+              aria-label="What the source says about itself"
+            >
+              <option value="inferred">source says: inferred</option>
+              <option value="verified">source says: verified (needs a link)</option>
+            </select>
+            <select
+              name="sourceType"
+              style={input}
+              defaultValue="manual"
+              aria-label="Source type"
+            >
+              {SOURCE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t.replace(/_/g, " ")}
+                </option>
+              ))}
+            </select>
+            <select
+              name="area"
+              style={input}
+              defaultValue="other"
+              aria-label="Evidence area"
+            >
+              {FACT_AREAS.map((t) => (
+                <option key={t} value={t}>
+                  {t.replace(/_/g, " ")}
+                </option>
+              ))}
+            </select>
+            <select
+              name="product"
+              style={input}
+              defaultValue=""
+              aria-label="Suggested product"
+            >
+              <option value="">no product suggested</option>
+              {SERVICES.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+            <button name="mode" value="check" style={btn}>
+              Check only
+            </button>
+            <button name="mode" value="add" style={primary}>
+              Add to pipeline
+            </button>
+          </div>
+        </form>
+      </Card>
+
+      <Card
         title="Add discoveries (JSON or CSV, schema hlg-discovery-v1)"
         sub="From HLG Discovery and AI Reviews, the Transportation Operations Brief, prospect research or a ChatGPT discovery worker. Each record keeps its source, date, claimed verification, evidence and pipeline. Documented in docs/agency-os/discovery-import-schema.md."
       >
+        <p style={{ margin: "0 0 10px", fontSize: 13 }}>
+          Templates with fictional example records:{" "}
+          <a href="/api/agency/template/csv" style={{ color: C.link }}>
+            CSV
+          </a>{" "}
+          ·{" "}
+          <a href="/api/agency/template/json" style={{ color: C.link }}>
+            JSON
+          </a>
+        </p>
         <form action={importDiscoveryAction}>
+          <label style={label} htmlFor="file">
+            Choose a file (or paste below)
+          </label>
+          <input
+            id="file"
+            name="file"
+            type="file"
+            accept=".csv,.json,text/csv,application/json"
+            style={{ ...input, marginBottom: 10 }}
+          />
           <label style={label} htmlFor="format">
             Format
           </label>

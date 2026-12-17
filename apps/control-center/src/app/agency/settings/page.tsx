@@ -94,6 +94,12 @@ export default async function Settings({
               defaultValue={r(w.geo)}
             />
             <Field
+              name="targetValue"
+              text="Opportunity value that earns full revenue score ($)"
+              type="number"
+              defaultValue={cfg.targetValueCents / 100}
+            />
+            <Field
               name="highPriority"
               text="High priority from (0-100)"
               type="number"

@@ -5,12 +5,19 @@ import { timingSafeEqual } from "node:crypto";
 import {
   MAX_DISCOVERY_BATCH,
   OUTREACH_KINDS,
+  ASSIST_KINDS,
+  ASSIST_LABEL,
+  assist,
+  type AssistKind,
   SERVICES,
   acceptProposal,
   addContact,
   addEvidence,
   allowedServices,
   approveProposal,
+  approveOffer,
+  editOffer,
+  revokeOffer,
   buildProposal,
   composeWithAi,
   createDraft,
@@ -29,7 +36,9 @@ import {
   runAi,
   runResearch,
   scoreAll,
+  setOpportunityLines,
   setValue,
+  dollars,
   validateAiRecommendations,
   verifyContactRole,
   claimCompany,
@@ -37,6 +46,7 @@ import {
   type AgencyState,
   type AiProvider,
   type BillingKind,
+  type LineInput,
   type OutreachKind,
   type PageIo,
   type Priority,
@@ -70,6 +80,55 @@ export function importDiscovery(
     if (!dry) scoreAll(s, c.now());
     return `${dry ? "Check only, nothing saved. " : ""}${r.created} new companies, ${r.matchedExisting} already on file, ${r.opportunitiesCreated} opportunities opened (${r.opportunitiesExisting} already open), ${r.contactsAdded} contacts added.${p.rejected.length ? ` ${p.rejected.length} record(s) refused: ${bad}` : ""}`;
   });
+}
+
+/** One discovery typed by hand. It goes through exactly the same checks as a file. */
+export function importManual(
+  repo: AgencyRepository,
+  v: Record<string, string>,
+  dry: boolean,
+): Promise<Outcome> {
+  const g = (k: string) => (v[k] ?? "").trim();
+  const rec = {
+    source: g("source"),
+    sourceType: g("sourceType") || "manual",
+    ...(g("sourceUrl") ? { sourceUrl: g("sourceUrl") } : {}),
+    discoveredAt: g("discoveredAt"),
+    ...(g("verifiedAt") ? { verifiedAt: g("verifiedAt") } : {}),
+    pipeline: g("pipeline"),
+    verification: g("verification"),
+    company: {
+      legalName: g("company"),
+      website: g("website"),
+      city: g("city"),
+      region: g("state"),
+      identifiers: g("dot")
+        ? [{ kind: "dot_number", value: g("dot").replace(/\D/g, "") }]
+        : [],
+    },
+    contacts:
+      g("contactName") || g("contactEmail")
+        ? [
+            {
+              fullName: g("contactName"),
+              roleTitle: g("contactTitle"),
+              email: g("contactEmail"),
+            },
+          ]
+        : [],
+    businessNeeds: g("need") ? [g("need")] : [],
+    suggestedProducts: g("product") ? [g("product")] : [],
+    facts: g("evidence")
+      ? [
+          {
+            area: g("area") || "other",
+            statement: g("evidence"),
+            sourceUrl: g("evidenceUrl"),
+          },
+        ]
+      : [],
+  };
+  return importDiscovery(repo, JSON.stringify([rec]), "json", dry);
 }
 
 export interface IngestResult {
@@ -111,6 +170,38 @@ export async function ingestApi(
   const o = await importDiscovery(repo, body, "json", false);
   return { status: o.ok ? 200 : 422, body: o };
 }
+
+export const assistCompany = (
+  repo: AgencyRepository,
+  companyId: string,
+  kind: string,
+  provider: AiProvider | undefined,
+) =>
+  (async (): Promise<Outcome> => {
+    try {
+      if (!(ASSIST_KINDS as readonly string[]).includes(kind))
+        throw new Error("Choose a kind of note.");
+      const s = await repo.load();
+      const r = await assist(
+        s,
+        provider,
+        companyId,
+        kind as AssistKind,
+        new Date(),
+        SERVICES.map((x) => x.name),
+      );
+      await repo.save(s);
+      return {
+        ok: true,
+        message: `${ASSIST_LABEL[kind as AssistKind]} prepared ${r.by === "ai" ? "by the AI, checked against the recorded facts" : `from the template (${r.reason ?? "AI not used"})`}. It is advisory and changes nothing else.`,
+      };
+    } catch (e) {
+      return {
+        ok: false,
+        message: e instanceof Error ? e.message : "Could not prepare the note.",
+      };
+    }
+  })();
 
 export const researchCompany = (
   repo: AgencyRepository,
@@ -257,6 +348,29 @@ export function writeMessage(
 const num = (v: string) => (v.trim() === "" ? undefined : Number(v));
 
 export const revenue = {
+  offerSave: (repo: AgencyRepository, id: string, v: Record<string, string>) =>
+    run(repo, (s, c) => {
+      const comps: { id: string; amountCents?: number; from?: boolean }[] = [];
+      for (const k of Object.keys(v)) {
+        if (!k.startsWith("price_")) continue;
+        const cid = k.slice(6);
+        const raw = (v[k] ?? "").trim();
+        comps.push({
+          id: cid,
+          ...(raw ? { amountCents: Math.round(Number(raw) * 100) } : {}),
+          from: v[`from_${cid}`] === "on",
+        });
+      }
+      editOffer(s, id, { components: comps, paymentTerms: v["terms"] ?? "" }, c);
+      return "Saved. The offer is provisional again until you approve it.";
+    }),
+  offerApprove: (repo: AgencyRepository, id: string) =>
+    run(repo, (s, c) => {
+      approveOffer(s, id, c.actor, c);
+      return "Approved for proposals in this environment. Nothing is activated in production and no message may quote it.";
+    }),
+  offerRevoke: (repo: AgencyRepository, id: string) =>
+    run(repo, (s, c) => (revokeOffer(s, id, c), "Approval withdrawn.")),
   override: (repo: AgencyRepository, id: string, priority: string, reason: string) =>
     run(
       repo,
@@ -362,7 +476,80 @@ export const revenue = {
         p === undefined ? undefined : p / 100,
         c,
       );
-      return "Value saved.";
+      scoreAll(s, c.now());
+      return "Value saved. It is an estimate, not a quotation.";
+    }),
+  /** Add one line to an opportunity's structured estimate. Blank money fields stay unknown. */
+  addLine: (repo: AgencyRepository, v: Record<string, string>) =>
+    run(repo, (s, c) => {
+      const o = s.opportunities?.find((x) => x.id === v["opp"]);
+      if (!o) throw new Error("That opportunity does not exist.");
+      const cents = (k: string) => {
+        const d = num(v[k] ?? "");
+        return d === undefined ? undefined : Math.round(d * 100);
+      };
+      const whole = (k: string) => {
+        const d = num(v[k] ?? "");
+        return d === undefined ? undefined : d;
+      };
+      const prob = num(v["probability"] ?? "");
+      const next: LineInput = {
+        serviceId: v["service"] ?? "",
+        quantity: whole("quantity") ?? 1,
+        assumptions: (v["assumptions"] ?? "").split(/\n|;/),
+        ...(cents("oneTime") !== undefined ? { oneTimeCents: cents("oneTime")! } : {}),
+        ...(cents("monthly") !== undefined
+          ? { recurringMonthlyCents: cents("monthly")! }
+          : {}),
+        ...(whole("months") !== undefined ? { recurringMonths: whole("months")! } : {}),
+        ...(cents("placement") !== undefined
+          ? { placementCents: cents("placement")! }
+          : {}),
+        ...(cents("commission") !== undefined
+          ? { commissionCents: cents("commission")! }
+          : {}),
+      };
+      const existing: LineInput[] = (o.lines ?? []).map((l) => ({
+        serviceId: l.serviceId,
+        quantity: l.quantity,
+        assumptions: l.assumptions,
+        evidence: l.evidence,
+        ...(l.oneTimeCents !== undefined ? { oneTimeCents: l.oneTimeCents } : {}),
+        ...(l.recurringMonthlyCents !== undefined
+          ? { recurringMonthlyCents: l.recurringMonthlyCents }
+          : {}),
+        ...(l.recurringMonths !== undefined
+          ? { recurringMonths: l.recurringMonths }
+          : {}),
+        ...(l.placementCents !== undefined ? { placementCents: l.placementCents } : {}),
+        ...(l.commissionCents !== undefined
+          ? { commissionCents: l.commissionCents }
+          : {}),
+      }));
+      const close = (v["expectedClose"] ?? "").trim();
+      const val = setOpportunityLines(
+        s,
+        o.id,
+        [...existing, next],
+        {
+          ...(prob !== undefined ? { probability: prob / 100 } : {}),
+          ...(close ? { expectedClose: close } : {}),
+        },
+        c,
+      );
+      scoreAll(s, c.now());
+      return val.estimatedCents === undefined
+        ? "Line saved. Its value is unknown, so the opportunity still has no estimate."
+        : `Line saved. Estimate is now ${dollars(val.estimatedCents)}. It is an estimate, not a quotation.`;
+    }),
+  clearLines: (repo: AgencyRepository, id: string) =>
+    run(repo, (s, c) => {
+      const o = s.opportunities?.find((x) => x.id === id);
+      if (!o) throw new Error("That opportunity does not exist.");
+      setOpportunityLines(s, id, [], {}, c);
+      delete o.valueBasis;
+      scoreAll(s, c.now());
+      return "Estimate cleared. The value is unknown again.";
     }),
   money: (
     repo: AgencyRepository,
@@ -450,6 +637,9 @@ export const revenue = {
           access: n("w_access"),
           geo: n("w_geo"),
         },
+        ...(v["targetValue"]
+          ? { targetValueCents: Math.round(n("targetValue") * 100) }
+          : {}),
         highPriority: n("highPriority"),
         mediumPriority: n("mediumPriority"),
         minCompleteness: n("minCompleteness"),

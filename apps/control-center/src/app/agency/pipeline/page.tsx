@@ -9,6 +9,8 @@ import {
 } from "@hl-bos/agency-os";
 
 import {
+  addLineAction,
+  clearLinesAction,
   moneyAction,
   proposalAction,
   proposalStepAction,
@@ -34,6 +36,11 @@ export default async function PipelinePage({
   const name = (id: string) =>
     s.companies.find((c) => c.id === id)?.legalName ?? "Unknown";
   const tiles: [string, string, string][] = [
+    [
+      "Quoted",
+      dollars(f.quotedCents),
+      "approved or sent proposals; separate from the estimate, never added to it",
+    ],
     [
       "Potential",
       dollars(f.potentialCents),
@@ -166,6 +173,116 @@ export default async function PipelinePage({
                   <button style={btn}>Save value</button>
                 </form>
               </div>
+
+              <details style={{ marginTop: 10 }}>
+                <summary style={{ cursor: "pointer", fontSize: 13 }}>
+                  Estimate by product and service ({o.lines?.length ?? 0} line
+                  {(o.lines?.length ?? 0) === 1 ? "" : "s"}
+                  {o.valueBasis === "lines" ? "" : ", none yet"})
+                </summary>
+                <p style={{ color: C.muted, fontSize: 12, margin: "6px 0" }}>
+                  An estimate only. It is not a quotation, a contract, earned or
+                  collected money. Leave a money box blank if it is unknown; blank is
+                  never counted as zero. A line is paid by a placement fee or a
+                  commission, not both.
+                </p>
+                {(o.lines ?? []).length ? (
+                  <ul style={{ fontSize: 12.5, paddingLeft: 18, lineHeight: 1.6 }}>
+                    {(o.lines ?? []).map((l) => (
+                      <li key={l.id}>
+                        {l.quantity} × {l.serviceId.replace(/_/g, " ")}:{" "}
+                        {[
+                          l.oneTimeCents !== undefined
+                            ? `one-time ${dollars(l.oneTimeCents)}`
+                            : "",
+                          l.recurringMonthlyCents !== undefined
+                            ? `${dollars(l.recurringMonthlyCents)}/mo × ${l.recurringMonths ?? 12}`
+                            : "",
+                          l.placementCents !== undefined
+                            ? `placement ${dollars(l.placementCents)}`
+                            : "",
+                          l.commissionCents !== undefined
+                            ? `commission ${dollars(l.commissionCents)}`
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join(", ") || "value unknown"}
+                        <span style={{ color: C.muted }}>
+                          {" "}
+                          — assumes: {l.assumptions.join("; ")}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <form
+                  action={addLineAction}
+                  style={{ display: "flex", gap: 6, flexWrap: "wrap" }}
+                >
+                  <input type="hidden" name="opp" value={o.id} />
+                  <select name="service" style={input} defaultValue={o.service ?? ""}>
+                    {SERVICES.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    name="quantity"
+                    placeholder="Qty"
+                    defaultValue="1"
+                    style={{ ...input, width: 60 }}
+                  />
+                  <input
+                    name="oneTime"
+                    placeholder="One-time $ each"
+                    style={{ ...input, width: 130 }}
+                  />
+                  <input
+                    name="monthly"
+                    placeholder="Monthly $ each"
+                    style={{ ...input, width: 120 }}
+                  />
+                  <input
+                    name="months"
+                    placeholder="Months (12)"
+                    style={{ ...input, width: 100 }}
+                  />
+                  <input
+                    name="placement"
+                    placeholder="Placement fee $"
+                    style={{ ...input, width: 120 }}
+                  />
+                  <input
+                    name="commission"
+                    placeholder="Commission $ total"
+                    style={{ ...input, width: 140 }}
+                  />
+                  <input
+                    name="probability"
+                    placeholder="Chance %"
+                    style={{ ...input, width: 90 }}
+                  />
+                  <input
+                    name="expectedClose"
+                    placeholder="Close date YYYY-MM-DD"
+                    style={{ ...input, width: 170 }}
+                  />
+                  <input
+                    name="assumptions"
+                    required
+                    placeholder="Assumptions (required)"
+                    style={{ ...input, width: 260 }}
+                  />
+                  <button style={btn}>Add line</button>
+                </form>
+                {(o.lines ?? []).length ? (
+                  <form action={clearLinesAction} style={{ marginTop: 6 }}>
+                    <input type="hidden" name="opp" value={o.id} />
+                    <button style={btn}>Clear estimate</button>
+                  </form>
+                ) : null}
+              </details>
 
               {money.length ? (
                 <ul style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: 12.5 }}>

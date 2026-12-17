@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { actions, importCsv, importFmcsa, type Outcome } from "@/lib/agency";
 import {
   importDiscovery,
+  importManual,
+  assistCompany,
   recommendServices,
   researchCompany,
   revenue,
@@ -122,11 +124,19 @@ const all = (fd: FormData) =>
     [...fd.entries()].filter(([, v]) => typeof v === "string"),
   ) as Record<string, string>;
 
+export async function importManualAction(fd: FormData): Promise<void> {
+  done(await importManual(repo(), all(fd), f(fd, "mode") === "check"), "/agency");
+}
 export async function importDiscoveryAction(fd: FormData): Promise<void> {
+  const file = fd.get("file");
+  const text =
+    file instanceof File && file.size > 0 && file.size <= 5_000_000
+      ? await file.text()
+      : f(fd, "text");
   done(
     await importDiscovery(
       repo(),
-      f(fd, "text"),
+      text,
       f(fd, "format") === "csv" ? "csv" : "json",
       f(fd, "mode") === "check",
     ),
@@ -217,6 +227,27 @@ export async function valueAction(fd: FormData): Promise<void> {
     "/agency/pipeline",
   );
 }
+export async function addLineAction(fd: FormData): Promise<void> {
+  const v: Record<string, string> = {};
+  for (const k of [
+    "opp",
+    "service",
+    "quantity",
+    "oneTime",
+    "monthly",
+    "months",
+    "placement",
+    "commission",
+    "assumptions",
+    "probability",
+    "expectedClose",
+  ])
+    v[k] = f(fd, k);
+  done(await revenue.addLine(repo(), v), "/agency/pipeline");
+}
+export async function clearLinesAction(fd: FormData): Promise<void> {
+  done(await revenue.clearLines(repo(), f(fd, "opp")), "/agency/pipeline");
+}
 export async function moneyAction(fd: FormData): Promise<void> {
   done(
     await revenue.money(repo(), {
@@ -258,4 +289,20 @@ export async function proposalStepAction(fd: FormData): Promise<void> {
 }
 export async function revenueSettingsAction(fd: FormData): Promise<void> {
   done(await revenue.settings(repo(), all(fd)), "/agency/settings");
+}
+
+export async function offerSaveAction(fd: FormData): Promise<void> {
+  done(await revenue.offerSave(repo(), f(fd, "offer"), all(fd)), "/agency/catalog");
+}
+export async function offerApproveAction(fd: FormData): Promise<void> {
+  done(await revenue.offerApprove(repo(), f(fd, "offer")), "/agency/catalog");
+}
+export async function offerRevokeAction(fd: FormData): Promise<void> {
+  done(await revenue.offerRevoke(repo(), f(fd, "offer")), "/agency/catalog");
+}
+export async function assistAction(fd: FormData): Promise<void> {
+  done(
+    await assistCompany(repo(), f(fd, "company"), f(fd, "kind"), await aiProvider()),
+    "/agency/prospects",
+  );
 }

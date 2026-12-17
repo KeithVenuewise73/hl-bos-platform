@@ -245,3 +245,23 @@ describe("revenue dashboard", () => {
     expect(JSON.stringify(s)).toBe(before);
   });
 });
+
+describe("downloadable templates", () => {
+  it("parse cleanly, import, stay fictional, and agree with each other", async () => {
+    const { discoveryTemplateCsv, discoveryTemplateJson } = await import("./index.ts");
+    const j = parseDiscoveryJson(discoveryTemplateJson(), TODAY);
+    const c = parseDiscoveryCsv(discoveryTemplateCsv(), TODAY);
+    expect(j.rejected).toEqual([]);
+    expect(c.rejected).toEqual([]);
+    expect(c.records.map((r) => r.company.legalName)).toEqual(
+      j.records.map((r) => r.company.legalName),
+    );
+    expect(c.records[0]!.businessNeeds).toEqual(j.records[0]!.businessNeeds);
+    expect(JSON.stringify(j.records)).not.toMatch(/\.com|\.net|\.org/);
+    expect(j.records.every((r) => r.source === "SAMPLE_not_real")).toBe(true);
+    const s = emptyState();
+    importDiscoveries(s, j.records, ctx());
+    expect(importDiscoveries(s, c.records, ctx()).created).toBe(0);
+    expect(s.companies).toHaveLength(2);
+  });
+});

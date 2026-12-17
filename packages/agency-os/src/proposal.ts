@@ -1,5 +1,6 @@
 import type { Ctx } from "./import.ts";
 import { dollars, moveStage, recordRevenue } from "./pipeline.ts";
+import { priceApproved } from "./catalog.ts";
 import { advertisable, serviceById } from "./services.ts";
 import type { AgencyState, BillingKind, Proposal } from "./types.ts";
 
@@ -57,7 +58,9 @@ export function buildProposal(
       throw new Error("Each line needs a price in whole cents above zero.");
     if (!l.description.trim()) throw new Error("Each line needs a description.");
   }
-  const provisional = a.lines.some((l) => !advertisable(s, l.serviceId));
+  const provisional = a.lines.some(
+    (l) => !advertisable(s, l.serviceId) && !priceApproved(s, l.serviceId),
+  );
   const total = a.lines.reduce((x, l) => x + l.amountCents, 0);
   const body = [
     `# ${a.title.trim()}`,

@@ -1,4 +1,6 @@
 import {
+  ASSIST_KINDS,
+  ASSIST_LABEL,
   FACT_AREAS,
   KIND_LABEL,
   OUTREACH_KINDS,
@@ -14,6 +16,7 @@ import {
 } from "@hl-bos/agency-os";
 
 import {
+  assistAction,
   claimAction,
   confirmRoleAction,
   contactAction,
@@ -199,6 +202,38 @@ export default async function Prospects({
                         ))}
                       </li>
                     </ul>
+                    <form
+                      action={assistAction}
+                      style={{
+                        display: "flex",
+                        gap: 6,
+                        flexWrap: "wrap",
+                        margin: "8px 0",
+                      }}
+                    >
+                      <input type="hidden" name="company" value={c.id} />
+                      <select name="kind" style={input} aria-label="Kind of note">
+                        {ASSIST_KINDS.map((k) => (
+                          <option key={k} value={k}>
+                            {ASSIST_LABEL[k]}
+                          </option>
+                        ))}
+                      </select>
+                      <button style={btn}>Prepare (AI only if switched on)</button>
+                    </form>
+                    {Object.entries(c.briefs ?? {}).map(([k, b]) => (
+                      <pre
+                        key={k}
+                        style={{ whiteSpace: "pre-wrap", fontSize: 12, color: C.muted }}
+                      >
+                        {b.text}
+                        {"\n"}—{" "}
+                        {b.writer === "template"
+                          ? "template"
+                          : `written by ${b.writer}, checked against the recorded facts`}
+                        , {b.at.slice(0, 10)}. Advisory only.
+                      </pre>
+                    ))}
                     <details style={{ marginTop: 6 }}>
                       <summary style={{ cursor: "pointer", fontSize: 12.5 }}>
                         Discovery call talking points and meeting brief (not for

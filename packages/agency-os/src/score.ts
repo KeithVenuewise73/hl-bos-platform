@@ -3,6 +3,7 @@ import type {
   Company,
   Contact,
   Fact,
+  Opportunity,
   Priority,
   Score,
   ScorePart,
@@ -23,6 +24,7 @@ export const DEFAULT_SCORING: ScoringConfig = {
   },
   highPriority: 70,
   mediumPriority: 50,
+  targetValueCents: 1_000_000,
   minCompleteness: 60,
   targetStates: ["NY"],
 };
@@ -108,6 +110,10 @@ export function resolveConfig(partial?: Partial<ScoringConfig>): ScoringConfig {
   if (total <= 0) throw new Error("At least one scoring weight must be above zero.");
   for (const k of Object.keys(c.weights) as (keyof ScoringConfig["weights"])[])
     c.weights[k] = (c.weights[k] * 100) / total;
+  if (!Number.isInteger(c.targetValueCents) || c.targetValueCents < 1)
+    throw new Error(
+      "The target opportunity value must be a positive whole number of cents.",
+    );
   for (const k of ["highPriority", "mediumPriority", "minCompleteness"] as const)
     if (!Number.isFinite(c[k]) || c[k] < 0 || c[k] > 100)
       throw new Error("Thresholds must be between 0 and 100.");
@@ -147,6 +153,7 @@ export function scoreCompany(
   contacts: Contact[],
   now: Date,
   cfgIn?: Partial<ScoringConfig>,
+  opportunities: Opportunity[] = [],
 ): Score {
   const cfg = resolveConfig(cfgIn);
   const mine = contacts.filter((c) => c.companyId === company.id);
@@ -209,15 +216,26 @@ export function scoreCompany(
       };
     })(),
     (() => {
-      const rule = "Revenue potential: number of services HLG could provide";
-      const recs = (company.recommendations ?? []).length;
+      const rule =
+        "Revenue potential: estimated first-year value of this company's best open opportunity";
+      const best = opportunities
+        .filter(
+          (o) =>
+            o.companyId === company.id &&
+            o.stage !== "closed_won" &&
+            o.stage !== "closed_lost" &&
+            o.valueCents !== undefined,
+        )
+        .sort((x, y) => y.valueCents! - x.valueCents!)[0];
+      if (!best) return { key: "revenue" as const, rule, ratio: null, evidence: "" };
+      const basis =
+        best.valueBasis === "lines" ? "structured estimate" : "typed estimate";
+      const usd = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
       return {
         key: "revenue" as const,
         rule,
-        ratio: recs ? (recs >= 3 ? 1 : recs === 2 ? 0.7 : 0.4) : null,
-        evidence: recs
-          ? (company.recommendations ?? []).map((r) => r.serviceId).join(", ")
-          : "",
+        ratio: Math.min(1, best.valueCents! / cfg.targetValueCents),
+        evidence: `${usd(best.valueCents!)} (${basis}, not a quotation) against a ${usd(cfg.targetValueCents)} target`,
       };
     })(),
     {
@@ -317,7 +335,7 @@ export function scoreAll(state: AgencyState, now: Date): number {
   const prev = new Map(state.scores.map((s) => [s.companyId, s.override]));
   const cfg = resolveConfig(state.settings?.scoring);
   state.scores = state.companies.map((c) => {
-    const s = scoreCompany(c, state.contacts, now, cfg);
+    const s = scoreCompany(c, state.contacts, now, cfg, state.opportunities ?? []);
     const o = prev.get(c.id);
     if (o) s.override = o;
     return s;

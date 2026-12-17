@@ -513,3 +513,115 @@ export function importDiscoveries(
   }
   return tot;
 }
+
+const TEMPLATE_RECORDS = [
+  {
+    source: "SAMPLE_not_real",
+    sourceType: "chatgpt_export",
+    sourceUrl: "https://samplefreight.example/about",
+    discoveredAt: "2026-12-01",
+    verifiedAt: "2026-12-02",
+    pipeline: "hscs_consulting",
+    verification: "inferred",
+    company: {
+      legalName: "Sample Freight Example LLC",
+      website: "samplefreight.example",
+      city: "Buffalo",
+      region: "NY",
+    },
+    contacts: [
+      {
+        fullName: "Pat Sample",
+        roleTitle: "Operations Director",
+        email: "pat@samplefreight.example",
+      },
+    ],
+    businessNeeds: ["Sample row: dispatch appears to be handled manually"],
+    suggestedProducts: ["transportation_consulting"],
+    facts: [
+      {
+        area: "trigger",
+        statement: "Sample row: new operations director announced",
+        sourceUrl: "https://samplefreight.example/news",
+      },
+      {
+        area: "fleet",
+        statement: "Sample row: about 40 trucks",
+        sourceUrl: "https://samplefreight.example/about",
+      },
+    ],
+  },
+  {
+    source: "SAMPLE_not_real",
+    sourceType: "job_posting",
+    sourceUrl: "https://samplehaulers.example/careers",
+    discoveredAt: "2026-12-02",
+    verifiedAt: "2026-12-02",
+    pipeline: "hscs_driver_recruitment",
+    verification: "verified",
+    company: {
+      legalName: "Sample Haulers Example Inc",
+      website: "samplehaulers.example",
+      city: "Rochester",
+      region: "NY",
+    },
+    contacts: [],
+    businessNeeds: ["Sample row: several CDL openings posted"],
+    suggestedProducts: ["driver_recruitment"],
+    facts: [
+      {
+        area: "hiring",
+        statement: "Sample row: careers page lists CDL driver openings",
+        sourceUrl: "https://samplehaulers.example/careers",
+      },
+    ],
+  },
+];
+
+/** A downloadable JSON template. Fictional records only: `.example` domains and source "SAMPLE_not_real". */
+export const discoveryTemplateJson = (): string =>
+  JSON.stringify({ schema: DISCOVERY_SCHEMA, records: TEMPLATE_RECORDS }, null, 2);
+
+const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+
+/** A downloadable CSV template with the same fictional records, one row per piece of evidence. */
+export function discoveryTemplateCsv(): string {
+  const rows: string[][] = [COLS];
+  for (const r of TEMPLATE_RECORDS) {
+    const base = (): Record<string, string> => ({
+      source: r.source,
+      discovered_at: r.discoveredAt,
+      pipeline: r.pipeline,
+      verification: r.verification,
+      company: r.company.legalName,
+      website: r.company.website,
+      city: r.company.city,
+      state: r.company.region,
+      source_type: r.sourceType,
+      source_url: r.sourceUrl,
+      verified_at: r.verifiedAt,
+    });
+    const items = Math.max(r.facts.length, r.businessNeeds.length, 1);
+    for (let i = 0; i < items; i++) {
+      const row = base();
+      const f = r.facts[i];
+      if (f) {
+        row["evidence_area"] = f.area;
+        row["evidence_statement"] = f.statement;
+        row["evidence_url"] = f.sourceUrl;
+      }
+      if (r.businessNeeds[i]) row["business_need"] = r.businessNeeds[i]!;
+      if (i === 0) {
+        row["suggested_products"] = r.suggestedProducts.join(";");
+        const c = r.contacts[0];
+        if (c) {
+          row["contact_name"] = c.fullName;
+          row["contact_title"] = c.roleTitle;
+          row["contact_email"] = c.email;
+        }
+      }
+      rows.push(COLS.map((k) => row[k] ?? ""));
+    }
+  }
+  return rows.map((r) => r.map(csvCell).join(",")).join("\n") + "\n";
+}
