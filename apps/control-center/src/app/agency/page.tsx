@@ -1,4 +1,15 @@
-import { dailyActions, funnel } from "@hl-bos/agency-os";
+import {
+  PIPELINES,
+  SERVICES,
+  STAGES,
+  STAGE_LABEL,
+  dailyActions,
+  dashboard,
+  dollars,
+  funnel,
+  type Pipeline,
+  type Stage,
+} from "@hl-bos/agency-os";
 
 import {
   followDoneAction,
@@ -18,7 +29,13 @@ export const dynamic = "force-dynamic";
 export default async function AgencyToday({
   searchParams,
 }: {
-  searchParams: Promise<{ msg?: string; err?: string }>;
+  searchParams: Promise<{
+    msg?: string;
+    err?: string;
+    pipeline?: string;
+    service?: string;
+    stage?: string;
+  }>;
 }) {
   const q = await searchParams;
   const s = await new FileAgencyRepository().load();
@@ -28,6 +45,20 @@ export default async function AgencyToday({
   const name = (id: string) =>
     s.companies.find((c) => c.id === id)?.legalName ?? "Unknown company";
   const st = s.settings ?? {};
+  const dash = dashboard(
+    s,
+    {
+      ...((PIPELINES as string[]).includes(q.pipeline ?? "")
+        ? { pipeline: q.pipeline as Pipeline }
+        : {}),
+      ...(SERVICES.some((x) => x.id === q.service) ? { service: q.service! } : {}),
+      ...((STAGES as readonly string[]).includes(q.stage ?? "")
+        ? { stage: q.stage as Stage }
+        : {}),
+    },
+    new Date(),
+  );
+  const f = dash.forecast;
 
   return (
     <Page
@@ -35,6 +66,95 @@ export default async function AgencyToday({
       intro="Find operations buyers, approve each message yourself, send it from your own mailbox, and track the answer. This screen keeps its own local working file. It is not the production database, it contacts no one, and it sends nothing."
     >
       <Banner {...(q.msg ? { msg: q.msg } : {})} {...(q.err ? { err: q.err } : {})} />
+
+      <Card
+        title="Revenue action center"
+        sub={`${dash.scope} Every figure is counted from what is recorded here. Nothing is estimated.`}
+      >
+        <form
+          method="get"
+          style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}
+        >
+          <select name="pipeline" defaultValue={q.pipeline ?? ""} style={input}>
+            <option value="">All divisions</option>
+            {PIPELINES.map((p) => (
+              <option key={p} value={p}>
+                {p.replace(/_/g, " ")}
+              </option>
+            ))}
+          </select>
+          <select name="service" defaultValue={q.service ?? ""} style={input}>
+            <option value="">All products and services</option>
+            {SERVICES.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+          <select name="stage" defaultValue={q.stage ?? ""} style={input}>
+            <option value="">All stages</option>
+            {STAGES.map((x) => (
+              <option key={x} value={x}>
+                {STAGE_LABEL[x]}
+              </option>
+            ))}
+          </select>
+          <button style={btn}>Filter</button>
+        </form>
+        <div style={{ display: "flex", gap: 22, flexWrap: "wrap", fontSize: 13 }}>
+          {(
+            [
+              ["New prospects", dash.newProspects],
+              ["Qualified", dash.qualified],
+              ["Need research", dash.needsResearch],
+              ["Awaiting your approval", dash.awaitingApproval],
+              ["Follow-ups due", dash.followUpsDue],
+              ["Responded", dash.responses],
+              ["Meetings scheduled", dash.meetings],
+              ["Proposals outstanding", dash.proposalsOutstanding],
+            ] as [string, number][]
+          ).map(([k, v]) => (
+            <div key={k}>
+              <div style={{ fontSize: 20 }}>{v}</div>
+              <div style={{ color: C.muted }}>{k}</div>
+            </div>
+          ))}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            gap: 22,
+            flexWrap: "wrap",
+            fontSize: 13,
+            marginTop: 16,
+          }}
+        >
+          {(
+            [
+              ["Potential", dollars(f.potentialCents)],
+              ["Probability-weighted", dollars(f.weightedCents)],
+              ["Contracted", dollars(f.contractedCents)],
+              ["Earned", dollars(f.earnedCents)],
+              ["Collected", dollars(f.receivedCents)],
+              ["Monthly recurring", dollars(f.mrrCents)],
+              ["Placement fees (collected)", dollars(dash.placementFees.received)],
+              ["Commissions (collected)", dollars(dash.commissions.received)],
+            ] as [string, string][]
+          ).map(([k, v]) => (
+            <div key={k}>
+              <div style={{ fontSize: 20 }}>{v}</div>
+              <div style={{ color: C.muted }}>{k}</div>
+            </div>
+          ))}
+        </div>
+        <p style={{ margin: "12px 0 0", color: C.muted, fontSize: 12.5 }}>
+          {f.unestimated > 0
+            ? `${f.unestimated} open opportunit${f.unestimated === 1 ? "y has" : "ies have"} no value set and ${f.unestimated === 1 ? "is" : "are"} left out of potential. `
+            : ""}
+          Zero means nothing is recorded, not that nothing will come. Stage
+          probabilities are placeholders until you set them.
+        </p>
+      </Card>
 
       <Card title="Pipeline" sub="Counts of what is actually in the working file.">
         {fu.companies === 0 ? (
@@ -63,10 +183,6 @@ export default async function AgencyToday({
             ))}
           </div>
         )}
-        <p style={{ margin: "14px 0 0", color: C.muted, fontSize: 12.5 }}>
-          Revenue: no assessment has been sold or paid through this screen, so there is
-          no revenue figure to show. Payments are not connected yet.
-        </p>
       </Card>
 
       <Card

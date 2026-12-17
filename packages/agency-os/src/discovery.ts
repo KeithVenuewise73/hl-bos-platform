@@ -7,6 +7,7 @@ import {
   type ProspectRow,
 } from "./import.ts";
 import { createOpportunity } from "./pipeline.ts";
+import { SERVICES } from "./services.ts";
 import {
   PIPELINES,
   type AgencyState,
@@ -40,6 +41,22 @@ export const FACT_AREAS = [
   "other",
 ] as const;
 
+/** Kinds of source a discovery may come from. */
+export const SOURCE_TYPES = [
+  "fmcsa",
+  "website",
+  "job_posting",
+  "directory",
+  "linkedin",
+  "safety_compliance",
+  "government_contract",
+  "expansion_announcement",
+  "industry_publication",
+  "chatgpt_export",
+  "manual",
+  "other",
+] as const;
+
 export interface DiscoveryFact {
   area: string;
   statement: string;
@@ -54,6 +71,16 @@ export interface DiscoveryRecord {
   discoveredAt: string;
   /** Which commercial pipeline the opportunity belongs to. */
   pipeline: Pipeline;
+  /** Kind of source. Defaults to "other" when not given. */
+  sourceType: string;
+  /** Link to the source page, if it has one. */
+  sourceUrl?: string;
+  /** Date the source last checked these facts. */
+  verifiedAt?: string;
+  /** Needs the source says the company has. Stored as inferred claims. */
+  businessNeeds?: string[];
+  /** Catalog ids the source suggests. A suggestion never makes a service advertisable. */
+  suggestedProducts?: string[];
   /** What the source says about its own verification. Kept as a claim; a person verifies each fact in the app. */
   verification: "verified" | "inferred";
   company: {
@@ -102,6 +129,33 @@ export function validateDiscovery(
   const verification = str(r["verification"]);
   if (verification !== "verified" && verification !== "inferred")
     errors.push('verification must be "verified" or "inferred".');
+  const sourceType = str(r["sourceType"]) || "other";
+  if (!(SOURCE_TYPES as readonly string[]).includes(sourceType))
+    errors.push(`sourceType must be one of: ${SOURCE_TYPES.join(", ")}.`);
+  const recUrl = str(r["sourceUrl"]);
+  if (recUrl && !/^https:\/\//.test(recUrl))
+    errors.push("sourceUrl must start with https://.");
+  const verifiedAt = str(r["verifiedAt"]);
+  if (verifiedAt && (!DATE.test(verifiedAt) || Number.isNaN(Date.parse(verifiedAt))))
+    errors.push("verifiedAt must be a date like 2026-12-17.");
+  else if (verifiedAt > today) errors.push("verifiedAt is in the future.");
+  const needs = (
+    Array.isArray(r["businessNeeds"]) ? (r["businessNeeds"] as unknown[]) : []
+  )
+    .map((x) => str(x))
+    .filter(Boolean);
+  if (needs.length > 10 || needs.some((x) => x.length > 300))
+    errors.push("businessNeeds: 10 at most, 300 characters each.");
+  const suggested = (
+    Array.isArray(r["suggestedProducts"]) ? (r["suggestedProducts"] as unknown[]) : []
+  )
+    .map((x) => str(x))
+    .filter(Boolean);
+  const unknownProducts = suggested.filter((x) => !SERVICES.some((sv) => sv.id === x));
+  if (unknownProducts.length)
+    errors.push(
+      `suggestedProducts has ids not in the catalog: ${unknownProducts.slice(0, 3).join(", ")}.`,
+    );
   const legalName = str(co["legalName"]);
   if (!legalName) errors.push("company.legalName is required.");
 
@@ -128,7 +182,7 @@ export function validateDiscovery(
           : {}),
       });
   });
-  if (verification === "verified" && !facts.some((f) => f.sourceUrl))
+  if (verification === "verified" && !recUrl && !facts.some((f) => f.sourceUrl))
     errors.push(
       'verification "verified" needs at least one fact with a sourceUrl as evidence.',
     );
@@ -169,6 +223,11 @@ export function validateDiscovery(
     record: {
       source,
       discoveredAt,
+      sourceType,
+      ...(recUrl ? { sourceUrl: recUrl } : {}),
+      ...(verifiedAt ? { verifiedAt } : {}),
+      ...(needs.length ? { businessNeeds: needs } : {}),
+      ...(suggested.length ? { suggestedProducts: suggested } : {}),
       pipeline: pipeline as Pipeline,
       verification: verification as "verified" | "inferred",
       company: {
@@ -247,6 +306,11 @@ const COLS = [
   "evidence_area",
   "evidence_statement",
   "evidence_url",
+  "source_type",
+  "source_url",
+  "verified_at",
+  "business_need",
+  "suggested_products",
 ];
 
 /**
@@ -300,6 +364,11 @@ export function parseDiscoveryCsv(text: string, today: string): DiscoveryParse {
         discoveredAt: g("discovered_at"),
         pipeline: g("pipeline"),
         verification: g("verification").toLowerCase(),
+        sourceType: g("source_type"),
+        sourceUrl: g("source_url"),
+        verifiedAt: g("verified_at"),
+        businessNeeds: [],
+        suggestedProducts: [],
         company: {
           legalName: g("company"),
           website: g("website"),
@@ -321,6 +390,10 @@ export function parseDiscoveryCsv(text: string, today: string): DiscoveryParse {
         roleTitle: g("contact_title"),
         email: g("contact_email"),
       });
+    if (g("business_need")) (rec["businessNeeds"] as string[]).push(g("business_need"));
+    for (const p of g("suggested_products").split(/[;|]/))
+      if (p.trim() && !(rec["suggestedProducts"] as string[]).includes(p.trim()))
+        (rec["suggestedProducts"] as string[]).push(p.trim());
     if (g("evidence_statement"))
       (rec["facts"] as unknown[]).push({
         area: g("evidence_area") || "other",
@@ -363,11 +436,23 @@ export function importDiscoveries(
     opportunitiesExisting: 0,
   };
   for (const rec of records) {
+    const asFact = (area: string, statement: string, url?: string): Fact => ({
+      area,
+      statement,
+      kind: "inferred",
+      sourceDate: rec.verifiedAt ?? rec.discoveredAt,
+      source: rec.source,
+      claimed: rec.verification,
+      ...(url ? { sourceUrl: url } : {}),
+    });
+    const needFacts = (rec.businessNeeds ?? []).map((n) =>
+      asFact("pain", n, rec.sourceUrl),
+    );
     const facts: Fact[] = (rec.facts ?? []).map((f) => ({
       area: f.area,
       statement: f.statement,
       kind: "inferred",
-      sourceDate: rec.discoveredAt,
+      sourceDate: rec.verifiedAt ?? rec.discoveredAt,
       source: rec.source,
       claimed: rec.verification,
       ...(f.sourceUrl ? { sourceUrl: f.sourceUrl } : {}),
@@ -376,7 +461,7 @@ export function importDiscoveries(
     const row: ProspectRow = {
       legalName: rec.company.legalName,
       identifiers: rec.company.identifiers ?? [],
-      facts,
+      facts: [...facts, ...needFacts],
       ...(rec.company.website ? { website: rec.company.website } : {}),
       ...(rec.company.city ? { city: rec.company.city } : {}),
       ...(rec.company.region ? { region: rec.company.region } : {}),
@@ -407,6 +492,12 @@ export function importDiscoveries(
       discoveredAt: rec.discoveredAt,
       claimedVerification: rec.verification,
       pipeline: rec.pipeline,
+      sourceType: rec.sourceType,
+      ...(rec.verifiedAt ? { verifiedAt: rec.verifiedAt } : {}),
+      ...(rec.businessNeeds?.length ? { businessNeeds: rec.businessNeeds } : {}),
+      ...(rec.suggestedProducts?.length
+        ? { suggestedProducts: rec.suggestedProducts }
+        : {}),
     });
     try {
       createOpportunity(state, { companyId: co.id, pipeline: rec.pipeline }, ctx);

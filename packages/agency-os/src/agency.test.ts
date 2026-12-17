@@ -219,26 +219,29 @@ describe("H2 FMCSA", () => {
 
 describe("H3 score (qualification model 0.2)", () => {
   const T = new Date(clock.t);
-  it("scores the six weighted components, separates fit, intent and evidence, and gates on a verified signal", () => {
+  it("scores the seven weighted components, separates fit, intent and evidence, and gates on a verified signal", () => {
     const { s, ids } = loaded();
     const acme = s.companies.find((c) => c.id === ids["acme"])!;
     const sc = scoreCompany(acme, s.contacts, T);
     expect(sc.parts.map((p) => [p.points, p.max])).toEqual([
-      [7.5, 30],
+      [5, 20],
       [15, 15],
       [15, 15],
       [10, 10],
       [5, 5],
     ]);
     expect(sc).toMatchObject({
-      value: 70,
+      value: 77,
       fit: 100,
       intent: 25,
-      completeness: 75,
+      completeness: 65,
       priority: "needs_research",
+      eligibility: { status: "eligible" },
     });
+    expect(sc.confidence).toBeLessThanOrEqual(100);
     expect(sc.unknown).toEqual([
-      "Operational pain point (inferred pain is a hypothesis, not a finding)",
+      "Operational pain and business needs (inferred pain is a hypothesis, not a finding)",
+      "Revenue potential: number of services HLG could provide",
     ]);
     expect(explainScore(sc)).toMatch(
       /Needs research before outreach.*Not yet researched/,
@@ -250,7 +253,7 @@ describe("H3 score (qualification model 0.2)", () => {
       s.contacts,
       T,
     );
-    expect(after).toMatchObject({ value: 80, priority: "high" });
+    expect(after).toMatchObject({ value: 85, priority: "high" });
   });
 
   it("never scores unknown as zero, and a thin record can never be high", () => {
@@ -267,7 +270,9 @@ describe("H3 score (qualification model 0.2)", () => {
       completeness: 0,
       priority: "needs_research",
     });
-    expect(sc.unknown).toHaveLength(6);
+    expect(sc.unknown).toHaveLength(7);
+    expect(sc.eligibility?.status).toBe("unknown");
+    expect(sc.confidence).toBeNull();
     const fm = mapFmcsa(
       {
         dot_number: "7",
@@ -316,17 +321,41 @@ describe("H3 score (qualification model 0.2)", () => {
     const { s, ids } = loaded();
     const acme = s.companies.find((c) => c.id === ids["acme"])!;
     const geoHeavy = scoreCompany(acme, s.contacts, T, {
-      weights: { need: 0, pain: 0, alignment: 0, revenue: 0, access: 0, geo: 1 },
+      weights: {
+        need: 0,
+        pain: 0,
+        alignment: 0,
+        profile: 0,
+        revenue: 0,
+        access: 0,
+        geo: 1,
+      },
     });
     expect(geoHeavy.value).toBe(100);
     expect(() =>
       resolveConfig({
-        weights: { need: -1, pain: 0, alignment: 0, revenue: 0, access: 0, geo: 0 },
+        weights: {
+          need: -1,
+          pain: 0,
+          alignment: 0,
+          profile: 0,
+          revenue: 0,
+          access: 0,
+          geo: 0,
+        },
       }),
     ).toThrow(/zero or more/);
     expect(() =>
       resolveConfig({
-        weights: { need: 0, pain: 0, alignment: 0, revenue: 0, access: 0, geo: 0 },
+        weights: {
+          need: 0,
+          pain: 0,
+          alignment: 0,
+          profile: 0,
+          revenue: 0,
+          access: 0,
+          geo: 0,
+        },
       }),
     ).toThrow(/above zero/);
     expect(() => resolveConfig({ highPriority: 40, mediumPriority: 60 })).toThrow(
@@ -339,6 +368,7 @@ describe("H3 score (qualification model 0.2)", () => {
             need: 60,
             pain: 50,
             alignment: 30,
+            profile: 30,
             revenue: 30,
             access: 20,
             geo: 10,

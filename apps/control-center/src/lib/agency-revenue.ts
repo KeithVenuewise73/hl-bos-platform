@@ -445,6 +445,7 @@ export const revenue = {
           need: n("w_need"),
           pain: n("w_pain"),
           alignment: n("w_alignment"),
+          profile: n("w_profile"),
           revenue: n("w_revenue"),
           access: n("w_access"),
           geo: n("w_geo"),

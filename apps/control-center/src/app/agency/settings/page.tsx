@@ -39,21 +39,21 @@ export default async function Settings({
       <form action={revenueSettingsAction}>
         <Card
           title="Qualification weights"
-          sub="Initial model: need 30, pain 25, alignment 15, revenue 15, access 10, geography 5. Any numbers work; they are scaled to total 100."
+          sub="Provisional model: pain and business needs 25, purchase intent and triggers 20, service alignment 15, company and fleet profile 15, revenue potential 10, decision-maker access 10, geography 5. Any numbers work; they are scaled to total 100."
         >
           <div
             style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}
           >
             <Field
               name="w_need"
-              text="Active need and buying signals"
+              text="Purchase intent and trigger events"
               type="number"
               step="any"
               defaultValue={r(w.need)}
             />
             <Field
               name="w_pain"
-              text="Operational pain points"
+              text="Operational pain and business needs"
               type="number"
               step="any"
               defaultValue={r(w.pain)}
@@ -64,6 +64,13 @@ export default async function Settings({
               type="number"
               step="any"
               defaultValue={r(w.alignment)}
+            />
+            <Field
+              name="w_profile"
+              text="Company and fleet profile"
+              type="number"
+              step="any"
+              defaultValue={r(w.profile)}
             />
             <Field
               name="w_revenue"

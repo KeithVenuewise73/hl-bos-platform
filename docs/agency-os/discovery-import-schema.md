@@ -34,6 +34,7 @@ Evidence areas: website, locations, services, fleet, recruiting, vacancies, expa
 - An inferred weakness is never shown as a fact.
 - A company already on file is matched, not duplicated. Re-importing creates 0 duplicates.
 - Each import opens one opportunity per company and pipeline at **Discovered**.
+- A contact whose email is on the suppression list is not added.
 - Nothing is sent to anyone. Importing starts no outreach.
 
 Samples: `samples/discovery-sample.csv`, `samples/discovery-sample.json`.

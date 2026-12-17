@@ -62,3 +62,21 @@ Order of work once approved:
 3. Replay 0001–0067, run pgTAP, rehearse rollback.
 4. Build the database repository and run the same scenarios against both implementations.
 5. Only then ask for production approval.
+
+## Addendum: read-only checks against HL-BOS Core (this phase)
+
+One read-only query, no writes:
+
+- Schemas present: `audit`, `comms`, `identity`, `platform`. `agency` is absent, as intended.
+- `comms.suppression` **exists**. Migrations 0062 and 0066 call it, so the communications dependency is met in the proposed target.
+- 126 migrations are recorded; the latest is `20261203092251`.
+
+Still open from your checklist, and not done:
+
+| Item                                           | State                                                                                                                                                                 |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tenant isolation and permissions               | Every agency table carries `tenant_id` referencing `platform.tenants`; pgTAP files 62–66 test RLS and passed in CI. No cross-tenant test was run against a live copy. |
+| Replay failure at 0019                         | Cause is the placeholder SQL recorded for 0009–0017 in production history. Worked around on a branch only. Not fixed in production.                                   |
+| Compatibility with Professional Revenue Center | Separate `revenue` schema on its own branch; no shared tables with `agency`. No cross-schema test exists.                                                             |
+| Local engine and database behaving the same    | **Not achieved.** No database repository. See "The gap" above.                                                                                                        |
+| Data migration                                 | Nothing to migrate: the local file holds no real prospects. When the database repository exists, import is by the same `hlg-discovery-v1` files.                      |

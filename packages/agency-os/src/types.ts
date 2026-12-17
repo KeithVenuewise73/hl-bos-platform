@@ -51,6 +51,14 @@ export interface Company {
     discoveredAt: string;
     claimedVerification: string;
     pipeline: Pipeline;
+    /** Kind of source: fmcsa, website, job_posting, directory, linkedin, safety_compliance, government_contract, expansion_announcement, industry_publication, chatgpt_export, manual, other. */
+    sourceType?: string;
+    /** Date the source last checked the facts. */
+    verifiedAt?: string;
+    /** Needs the source claims the company has. Claims, not findings. */
+    businessNeeds?: string[];
+    /** Catalog ids the source suggests. A suggestion is never an approval to advertise. */
+    suggestedProducts?: string[];
   }[];
 }
 
@@ -136,6 +144,10 @@ export interface Score {
   fit?: number | null;
   intent?: number | null;
   completeness?: number;
+  /** How well the facts behind the score are proven: 100 = all verified, 50 = all inferred, null = no facts used. */
+  confidence?: number | null;
+  /** Basic eligibility, judged apart from commercial opportunity. */
+  eligibility?: { status: "eligible" | "ineligible" | "unknown"; reason: string };
   priority?: Priority;
   /** A person's override of the computed priority, with a reason. */
   override?: { priority: Priority; reason: string; by: string; at: string };
@@ -213,6 +225,8 @@ export interface ScoringConfig {
     need: number;
     pain: number;
     alignment: number;
+    /** Company and fleet profile. */
+    profile: number;
     revenue: number;
     access: number;
     geo: number;

@@ -9,10 +9,18 @@ import type {
   ScoringConfig,
 } from "./types.ts";
 
-export const SCORE_VERSION = "hscs-qualification-0.2.0";
+export const SCORE_VERSION = "hscs-qualification-0.3.0";
 
 export const DEFAULT_SCORING: ScoringConfig = {
-  weights: { need: 30, pain: 25, alignment: 15, revenue: 15, access: 10, geo: 5 },
+  weights: {
+    need: 20,
+    pain: 25,
+    alignment: 15,
+    profile: 15,
+    revenue: 10,
+    access: 10,
+    geo: 5,
+  },
   highPriority: 70,
   mediumPriority: 50,
   minCompleteness: 60,
@@ -57,13 +65,42 @@ const DECISION_ROLES = [
   /\bcompany officer\b/i,
 ];
 
+/**
+ * Basic eligibility, kept apart from the commercial score: is this the kind of business HLG can serve at all?
+ * Unknown is not ineligible.
+ */
+export function eligibilityOf(
+  company: Company,
+  vertical?: Fact,
+): NonNullable<Score["eligibility"]> {
+  if (company.disqualified)
+    return {
+      status: "ineligible",
+      reason: `Marked not a fit: ${company.disqualified}`,
+    };
+  if (!vertical)
+    return { status: "unknown", reason: "Business type not yet established." };
+  const passenger = /passenger|school|bus\b/.test(
+    String(vertical.data?.["classdef"] ?? "").toLowerCase(),
+  );
+  if (passenger)
+    return { status: "ineligible", reason: "Passenger or school-bus carrier." };
+  return { status: "eligible", reason: vertical.statement };
+}
+
 /** Validate and normalise a config; throws a plain-English reason when it cannot be used. */
 export function resolveConfig(partial?: Partial<ScoringConfig>): ScoringConfig {
   const c: ScoringConfig = {
     ...DEFAULT_SCORING,
     ...partial,
-    weights: { ...DEFAULT_SCORING.weights, ...(partial?.weights ?? {}) },
+    weights: { ...DEFAULT_SCORING.weights },
   };
+  for (const k of Object.keys(
+    DEFAULT_SCORING.weights,
+  ) as (keyof ScoringConfig["weights"])[]) {
+    const v = partial?.weights?.[k];
+    if (v !== undefined) c.weights[k] = v;
+  }
   const w = Object.values(c.weights);
   if (w.some((x) => !Number.isFinite(x) || x < 0))
     throw new Error("Scoring weights must be numbers of zero or more.");
@@ -97,8 +134,9 @@ interface Comp {
 }
 
 /**
- * Qualification, from the owner's weighted model: active need 30, operational pain 25, service alignment 15, revenue
- * potential 15, decision-maker access 10, geography 5 (configurable). Every point names its evidence. A component whose
+ * Opportunity score, from the owner's weighted model: operational pain and business needs 25, purchase intent and trigger
+ * events 20, service alignment 15, company and fleet profile 15, revenue potential 10, decision-maker access 10, geography
+ * 5 (configurable). Basic eligibility is judged separately and an evidence-confidence figure is reported beside the score. Every point names its evidence. A component whose
  * input is unknown is "not checked" and is never counted as zero. Three separate measures come out:
  * company fit (alignment, revenue, access, geography), purchasing intent (need, pain) and evidence completeness (the
  * share of the model that could be checked). A company with too little evidence is "needs research" however high it
@@ -123,7 +161,7 @@ export function scoreCompany(
   const comps: Comp[] = [
     {
       key: "need",
-      rule: "Active need or buying signal",
+      rule: "Purchase intent and trigger events",
       ratio: need.length ? signalStrength(need) : null,
       evidence: need
         .map((f) => `${f.kind}: ${f.statement}`)
@@ -132,7 +170,7 @@ export function scoreCompany(
     },
     {
       key: "pain",
-      rule: "Operational pain point (inferred pain is a hypothesis, not a finding)",
+      rule: "Operational pain and business needs (inferred pain is a hypothesis, not a finding)",
       ratio: pain.length ? signalStrength(pain) : null,
       evidence: pain
         .map((f) => `${f.kind}: ${f.statement}`)
@@ -159,19 +197,27 @@ export function scoreCompany(
       };
     })(),
     (() => {
-      if (!fleet)
-        return {
-          key: "revenue" as const,
-          rule: "Revenue potential: fleet size (mid-market 20-500 power units)",
-          ratio: null,
-          evidence: "",
-        };
+      const rule =
+        "Company and fleet profile: fleet size (mid-market 20-500 power units)";
+      if (!fleet) return { key: "profile" as const, rule, ratio: null, evidence: "" };
       const n = fleet.data!["powerUnits"] as number;
       return {
-        key: "revenue" as const,
-        rule: "Revenue potential: fleet size (mid-market 20-500 power units)",
+        key: "profile" as const,
+        rule,
         ratio: n >= 20 && n <= 500 ? 1 : n > 500 ? 0.6 : 0.3,
         evidence: fleet.statement,
+      };
+    })(),
+    (() => {
+      const rule = "Revenue potential: number of services HLG could provide";
+      const recs = (company.recommendations ?? []).length;
+      return {
+        key: "revenue" as const,
+        rule,
+        ratio: recs ? (recs >= 3 ? 1 : recs === 2 ? 0.7 : 0.4) : null,
+        evidence: recs
+          ? (company.recommendations ?? []).map((r) => r.serviceId).join(", ")
+          : "",
       };
     })(),
     {
@@ -225,10 +271,19 @@ export function scoreCompany(
   const checkedMax = Math.round(parts.reduce((a, p) => a + p.max, 0) * 10) / 10;
   const completeness = Math.round(checkedMax);
   const overall = checkedMax > 0 ? Math.round((100 * points) / checkedMax) : null;
+  const used = [...need, ...pain, ...(v ? [v] : []), ...(fleet ? [fleet] : [])];
+  const confidence = used.length
+    ? Math.round(
+        (100 * used.reduce((a, f) => a + (f.kind === "verified" ? 1 : 0.5), 0)) /
+          used.length,
+      )
+    : null;
+  const eligibility = eligibilityOf(company, v);
   const verifiedSignal = [...need, ...pain].some((f) => f.kind === "verified");
 
   let priority: Priority;
-  if (company.disqualified) priority = "excluded";
+  if (company.disqualified || eligibility.status === "ineligible")
+    priority = "excluded";
   else if (overall === null || completeness < cfg.minCompleteness)
     priority = "needs_research";
   else if (overall >= cfg.highPriority)
@@ -239,9 +294,11 @@ export function scoreCompany(
   return {
     companyId: company.id,
     version: SCORE_VERSION,
-    fit: norm(["alignment", "revenue", "access", "geo"]),
+    fit: norm(["alignment", "profile", "revenue", "access", "geo"]),
     intent: norm(["need", "pain"]),
     completeness,
+    confidence,
+    eligibility,
     priority,
     value: company.disqualified ? null : overall,
     points,
@@ -309,7 +366,7 @@ const LABEL: Record<Priority, string> = {
 /** Plain-English reason a person can read next to the numbers. */
 export function explainScore(s: Score, disqualified?: string): string {
   if (disqualified) return `Marked not a fit: ${disqualified}`;
-  const head = `${LABEL[priorityOf(s)]}${s.override ? ` (set by ${s.override.by}: ${s.override.reason})` : ""}. Fit ${s.fit ?? "unknown"}, purchasing intent ${s.intent ?? "unknown"}, evidence ${s.completeness ?? 0}% complete.`;
+  const head = `${LABEL[priorityOf(s)]}${s.override ? ` (set by ${s.override.by}: ${s.override.reason})` : ""}. Fit ${s.fit ?? "unknown"}, purchasing intent ${s.intent ?? "unknown"}, evidence ${s.completeness ?? 0}% complete, evidence confidence ${s.confidence ?? "unknown"}.${s.eligibility && s.eligibility.status !== "eligible" ? ` Eligibility: ${s.eligibility.status} (${s.eligibility.reason}).` : ""}`;
   const lines = s.parts.map(
     (p) => `${p.points}/${p.max} ${p.rule}${p.evidence ? ` (${p.evidence})` : ""}`,
   );

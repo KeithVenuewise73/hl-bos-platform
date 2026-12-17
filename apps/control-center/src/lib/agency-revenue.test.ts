@@ -162,6 +162,7 @@ describe("settings", () => {
       w_need: "10",
       w_pain: "10",
       w_alignment: "10",
+      w_profile: "10",
       w_revenue: "10",
       w_access: "10",
       w_geo: "50",
@@ -180,7 +181,7 @@ describe("settings", () => {
     });
     expect(r.ok).toBe(true);
     const s = await repo.load();
-    expect(s.settings!.scoring!.weights!.geo).toBeCloseTo(50);
+    expect(s.settings!.scoring!.weights!.geo).toBeCloseTo(45.4545, 3);
     expect(s.settings).toMatchObject({
       dailySendLimit: 3,
       outreachServices: ["hscs_assessment"],

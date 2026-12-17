@@ -3,7 +3,10 @@ import {
   KIND_LABEL,
   OUTREACH_KINDS,
   PIPELINES,
+  buildPlaybook,
   explainScore,
+  meetingBrief,
+  talkingPoints,
   priorityOf,
   rankContacts,
   researchChecklist,
@@ -143,6 +146,78 @@ export default async function Prospects({
                   ))}
                 </ul>
               </details>
+
+              {(() => {
+                const pb = buildPlaybook(s, c.id, new Date());
+                const col = (k: string) =>
+                  k === "verified" ? C.green : k === "inferred" ? C.yellow : C.red;
+                return (
+                  <details style={{ marginBottom: 10 }}>
+                    <summary style={{ cursor: "pointer", fontSize: 13 }}>
+                      Business review (what we know, what we infer, what we do not know)
+                    </summary>
+                    <ul
+                      style={{
+                        margin: "6px 0 0",
+                        paddingLeft: 18,
+                        fontSize: 12.5,
+                        lineHeight: 1.7,
+                      }}
+                    >
+                      {pb.answers.map((a) => (
+                        <li key={a.question}>
+                          <b>{a.question}</b>{" "}
+                          <span style={{ color: col(a.known) }}>{a.known}</span>
+                          {a.findings.map((x, i) => (
+                            <div key={i} style={{ color: C.muted }}>
+                              <span style={{ color: col(x.known) }}>{x.known}</span> ·{" "}
+                              {x.text}
+                              {x.url ? ` (${x.url})` : ""}
+                            </div>
+                          ))}
+                          {a.gap ? (
+                            <div style={{ color: C.muted }}>To do: {a.gap}</div>
+                          ) : null}
+                        </li>
+                      ))}
+                      <li>
+                        <b>Every service category</b>
+                        {pb.serviceReview.map((r) => (
+                          <div key={r.serviceId} style={{ color: C.muted }}>
+                            <span style={{ color: col(r.known) }}>{r.known}</span> ·{" "}
+                            {r.name}
+                            {r.advertisable ? "" : " (internal only)"} · {r.reason}
+                          </div>
+                        ))}
+                      </li>
+                      <li>
+                        <b>First conversation</b>
+                        {pb.conversationFocus.map((x) => (
+                          <div key={x} style={{ color: C.muted }}>
+                            {x}
+                          </div>
+                        ))}
+                      </li>
+                    </ul>
+                    <details style={{ marginTop: 6 }}>
+                      <summary style={{ cursor: "pointer", fontSize: 12.5 }}>
+                        Discovery call talking points and meeting brief (not for
+                        sending)
+                      </summary>
+                      <ul style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+                        {talkingPoints(pb).map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                      <pre
+                        style={{ whiteSpace: "pre-wrap", fontSize: 12, color: C.muted }}
+                      >
+                        {meetingBrief(pb)}
+                      </pre>
+                    </details>
+                  </details>
+                );
+              })()}
 
               <ul
                 style={{

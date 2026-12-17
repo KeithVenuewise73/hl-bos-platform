@@ -13,3 +13,5 @@ export * from "./people.ts";
 export * from "./research.ts";
 export * from "./proposal.ts";
 export * from "./gmail.ts";
+export * from "./playbook.ts";
+export * from "./dashboard.ts";

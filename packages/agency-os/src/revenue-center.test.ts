@@ -386,6 +386,7 @@ describe("H14 discovery import", () => {
         discoveredAt: "2026-12-02",
         claimedVerification: "verified",
         pipeline: "hscs_driver_recruitment",
+        sourceType: "other",
       },
     ]);
     expect(haulers.facts[0]).toMatchObject({
