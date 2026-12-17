@@ -1,0 +1,4 @@
+source,discovered_at,pipeline,verification,company,website,city,state,dot_number,contact_name,contact_title,contact_email,evidence_area,evidence_statement,evidence_url
+SAMPLE_not_real,2026-12-01,hscs_consulting,inferred,Sample Freight Example LLC,samplefreight.example,Buffalo,NY,,Pat Sample,Operations Director,pat@samplefreight.example,trigger,Sample row: new operations director started this quarter,https://news.example/sample-1
+SAMPLE_not_real,2026-12-01,hscs_consulting,inferred,Sample Freight Example LLC,samplefreight.example,Buffalo,NY,,,,,fleet,Sample row: about 40 trucks,https://samplefreight.example/about
+SAMPLE_not_real,2026-12-02,hscs_driver_recruitment,verified,Sample Haulers Example Inc,samplehaulers.example,Rochester,NY,9990003,,,,hiring,Sample row: careers page lists CDL driver openings,https://samplehaulers.example/careers

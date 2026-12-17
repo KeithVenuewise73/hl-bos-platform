@@ -1,10 +1,37 @@
-import type { AgencyState, Company, Contact, Score, ScorePart } from "./types.ts";
+import type {
+  AgencyState,
+  Company,
+  Contact,
+  Fact,
+  Priority,
+  Score,
+  ScorePart,
+  ScoringConfig,
+} from "./types.ts";
 
-export const SCORE_VERSION = "hscs-fit-0.1.0";
-/** Below this share of the rubric being checkable, no number is given: "not enough known". */
-export const MIN_CHECKED = 40;
+export const SCORE_VERSION = "hscs-qualification-0.2.0";
 
-const TARGET_STATES = ["NY"];
+export const DEFAULT_SCORING: ScoringConfig = {
+  weights: { need: 30, pain: 25, alignment: 15, revenue: 15, access: 10, geo: 5 },
+  highPriority: 70,
+  mediumPriority: 50,
+  minCompleteness: 60,
+  targetStates: ["NY"],
+};
+
+/** Fact areas that count as active need or buying signals. */
+export const NEED_AREAS = [
+  "trigger",
+  "vacancy",
+  "expansion",
+  "announcement",
+  "contract",
+  "hiring",
+  "technology_change",
+];
+/** Fact areas for operational pain points. Inferred pain is a hypothesis, never an established fact. */
+export const PAIN_AREAS = ["pain", "review", "inefficiency"];
+
 const VERTICAL_WORDS = [
   "transport",
   "logistic",
@@ -30,102 +57,193 @@ const DECISION_ROLES = [
   /\bcompany officer\b/i,
 ];
 
-const bestContact = (cs: Contact[]) =>
-  cs.find((c) => c.roleTitle && DECISION_ROLES.some((r) => r.test(c.roleTitle!)));
+/** Validate and normalise a config; throws a plain-English reason when it cannot be used. */
+export function resolveConfig(partial?: Partial<ScoringConfig>): ScoringConfig {
+  const c: ScoringConfig = {
+    ...DEFAULT_SCORING,
+    ...partial,
+    weights: { ...DEFAULT_SCORING.weights, ...(partial?.weights ?? {}) },
+  };
+  const w = Object.values(c.weights);
+  if (w.some((x) => !Number.isFinite(x) || x < 0))
+    throw new Error("Scoring weights must be numbers of zero or more.");
+  const total = w.reduce((a, b) => a + b, 0);
+  if (total <= 0) throw new Error("At least one scoring weight must be above zero.");
+  for (const k of Object.keys(c.weights) as (keyof ScoringConfig["weights"])[])
+    c.weights[k] = (c.weights[k] * 100) / total;
+  for (const k of ["highPriority", "mediumPriority", "minCompleteness"] as const)
+    if (!Number.isFinite(c[k]) || c[k] < 0 || c[k] > 100)
+      throw new Error("Thresholds must be between 0 and 100.");
+  if (c.mediumPriority > c.highPriority)
+    throw new Error("The medium threshold cannot be above the high threshold.");
+  c.targetStates = c.targetStates
+    .map((s) => s.trim().toUpperCase())
+    .filter((s) => /^[A-Z]{2}$/.test(s));
+  return c;
+}
+
+const signalStrength = (fs: Fact[]) =>
+  Math.min(1, fs.reduce((a, f) => a + (f.kind === "verified" ? 1 : 0.5), 0) / 2);
+const isDm = (c: Contact) =>
+  !!c.roleTitle && DECISION_ROLES.some((r) => r.test(c.roleTitle!));
+
+type CompKey = keyof ScoringConfig["weights"];
+interface Comp {
+  key: CompKey;
+  rule: string;
+  /** 0-1, or null when it cannot be checked. */
+  ratio: number | null;
+  evidence: string;
+}
 
 /**
- * HSCS fit, from the approved ideal customer profile (docs/products/hscs-commercial-foundation §5.2).
- * Rule based and explainable: every point names its evidence. A rule whose input is unknown is listed as unknown and
- * is NOT scored as zero; the value is points over the rules that could be checked. Too little known gives no number.
- * No AI is involved. Weights are the first draft and need Keith's review.
+ * Qualification, from the owner's weighted model: active need 30, operational pain 25, service alignment 15, revenue
+ * potential 15, decision-maker access 10, geography 5 (configurable). Every point names its evidence. A component whose
+ * input is unknown is "not checked" and is never counted as zero. Three separate measures come out:
+ * company fit (alignment, revenue, access, geography), purchasing intent (need, pain) and evidence completeness (the
+ * share of the model that could be checked). A company with too little evidence is "needs research" however high it
+ * scores, and "high" additionally needs at least one verified buying signal. No AI is involved.
  */
-export function scoreCompany(company: Company, contacts: Contact[], now: Date): Score {
-  const parts: ScorePart[] = [];
-  const unknown: string[] = [];
+export function scoreCompany(
+  company: Company,
+  contacts: Contact[],
+  now: Date,
+  cfgIn?: Partial<ScoringConfig>,
+): Score {
+  const cfg = resolveConfig(cfgIn);
   const mine = contacts.filter((c) => c.companyId === company.id);
-
-  // 1. Location: where Keith's operating proof is strongest.
-  if (company.region) {
-    const ok = TARGET_STATES.includes(company.region);
-    parts.push({
-      rule: "Located in a target state",
-      points: ok ? 15 : 0,
-      max: 15,
-      evidence: `State: ${company.region}`,
-    });
-  } else unknown.push("Located in a target state");
-
-  // 2. Vertical.
+  const need = company.facts.filter((f) => NEED_AREAS.includes(f.area));
+  const pain = company.facts.filter((f) => PAIN_AREAS.includes(f.area));
   const v = company.facts.find((f) => f.area === "vertical");
-  if (v) {
-    const text = `${String(v.data?.["vertical"] ?? "")} ${v.statement}`.toLowerCase();
-    const passenger = /passenger|school|bus\b/.test(
-      String(v.data?.["classdef"] ?? "").toLowerCase(),
-    );
-    const hit = !passenger && VERTICAL_WORDS.some((w) => text.includes(w));
-    parts.push({
-      rule: "Transportation, logistics or distribution operator",
-      points: hit ? 25 : 0,
-      max: 25,
-      evidence: v.statement,
-    });
-  } else unknown.push("Transportation, logistics or distribution operator");
-
-  // 3. Size: mid-market proxy via fleet size (the profile's revenue band cannot be read from public data).
   const fleet = company.facts.find(
     (f) => f.area === "fleet" && typeof f.data?.["powerUnits"] === "number",
   );
-  if (fleet) {
-    const n = fleet.data!["powerUnits"] as number;
-    const pts = n >= 20 && n <= 500 ? 20 : n > 500 ? 10 : 0;
-    parts.push({
-      rule: "Fleet size in the mid-market band (20-500 power units)",
-      points: pts,
-      max: 20,
-      evidence: fleet.statement,
-    });
-  } else unknown.push("Fleet size in the mid-market band (20-500 power units)");
+  const dm = mine.find(isDm);
 
-  // 4. Someone who can buy.
-  if (mine.length) {
-    const dm = bestContact(mine);
-    parts.push({
-      rule: "A decision-maker is on file",
-      points: dm ? 20 : mine.some((c) => c.email) ? 5 : 0,
-      max: 20,
-      evidence: dm
-        ? `${dm.fullName ?? "Contact"}, ${dm.roleTitle}`
-        : "Contact on file, but no buying role recorded",
-    });
-  } else unknown.push("A decision-maker is on file");
-
-  // 5. Trigger events (verified counts double an inference). Absence of a recorded trigger is unknown, not zero.
-  const triggers = company.facts.filter((f) => f.area === "trigger");
-  if (triggers.length) {
-    const pts = Math.min(
-      20,
-      triggers.reduce((a, f) => a + (f.kind === "verified" ? 10 : 5), 0),
-    );
-    parts.push({
-      rule: "A trigger event is recorded",
-      points: pts,
-      max: 20,
-      evidence: triggers
-        .map((f) => f.statement)
+  const comps: Comp[] = [
+    {
+      key: "need",
+      rule: "Active need or buying signal",
+      ratio: need.length ? signalStrength(need) : null,
+      evidence: need
+        .map((f) => `${f.kind}: ${f.statement}`)
         .join(" | ")
         .slice(0, 300),
-    });
-  } else unknown.push("A trigger event is recorded");
+    },
+    {
+      key: "pain",
+      rule: "Operational pain point (inferred pain is a hypothesis, not a finding)",
+      ratio: pain.length ? signalStrength(pain) : null,
+      evidence: pain
+        .map((f) => `${f.kind}: ${f.statement}`)
+        .join(" | ")
+        .slice(0, 300),
+    },
+    (() => {
+      if (!v)
+        return {
+          key: "alignment" as const,
+          rule: "Service alignment: freight, logistics or distribution operator",
+          ratio: null,
+          evidence: "",
+        };
+      const text = `${String(v.data?.["vertical"] ?? "")} ${v.statement}`.toLowerCase();
+      const passenger = /passenger|school|bus\b/.test(
+        String(v.data?.["classdef"] ?? "").toLowerCase(),
+      );
+      return {
+        key: "alignment" as const,
+        rule: "Service alignment: freight, logistics or distribution operator",
+        ratio: !passenger && VERTICAL_WORDS.some((w) => text.includes(w)) ? 1 : 0,
+        evidence: v.statement,
+      };
+    })(),
+    (() => {
+      if (!fleet)
+        return {
+          key: "revenue" as const,
+          rule: "Revenue potential: fleet size (mid-market 20-500 power units)",
+          ratio: null,
+          evidence: "",
+        };
+      const n = fleet.data!["powerUnits"] as number;
+      return {
+        key: "revenue" as const,
+        rule: "Revenue potential: fleet size (mid-market 20-500 power units)",
+        ratio: n >= 20 && n <= 500 ? 1 : n > 500 ? 0.6 : 0.3,
+        evidence: fleet.statement,
+      };
+    })(),
+    {
+      key: "access",
+      rule: "Decision-maker accessibility",
+      ratio: mine.length ? (dm ? 1 : mine.some((c) => c.email) ? 0.3 : 0) : null,
+      evidence: dm
+        ? `${dm.fullName ?? "Contact"}, ${dm.roleTitle}${dm.roleVerified ? " (role verified)" : " (role not verified)"}`
+        : mine.length
+          ? "Contact on file, no buying role recorded"
+          : "",
+    },
+    {
+      key: "geo",
+      rule: "Geographic alignment",
+      ratio: company.region
+        ? cfg.targetStates.includes(company.region)
+          ? 1
+          : 0
+        : null,
+      evidence: company.region ? `State: ${company.region}` : "",
+    },
+  ];
 
-  const points = parts.reduce((a, p) => a + p.points, 0);
-  const checkedMax = parts.reduce((a, p) => a + p.max, 0);
+  const parts: ScorePart[] = [];
+  const unknown: string[] = [];
+  for (const c of comps) {
+    const max = cfg.weights[c.key];
+    if (c.ratio === null) unknown.push(c.rule);
+    else
+      parts.push({
+        rule: c.rule,
+        points: Math.round(max * c.ratio * 10) / 10,
+        max: Math.round(max * 10) / 10,
+        evidence: c.evidence,
+      });
+  }
+  const sum = (keys: CompKey[], pick: "points" | "max") =>
+    comps
+      .filter((c) => keys.includes(c.key) && c.ratio !== null)
+      .reduce(
+        (a, c) =>
+          a + (pick === "max" ? cfg.weights[c.key] : cfg.weights[c.key] * c.ratio!),
+        0,
+      );
+  const norm = (keys: CompKey[]) => {
+    const m = sum(keys, "max");
+    return m > 0 ? Math.round((100 * sum(keys, "points")) / m) : null;
+  };
+  const points = Math.round(parts.reduce((a, p) => a + p.points, 0) * 10) / 10;
+  const checkedMax = Math.round(parts.reduce((a, p) => a + p.max, 0) * 10) / 10;
+  const completeness = Math.round(checkedMax);
+  const overall = checkedMax > 0 ? Math.round((100 * points) / checkedMax) : null;
+  const verifiedSignal = [...need, ...pain].some((f) => f.kind === "verified");
+
+  let priority: Priority;
+  if (company.disqualified) priority = "excluded";
+  else if (overall === null || completeness < cfg.minCompleteness)
+    priority = "needs_research";
+  else if (overall >= cfg.highPriority)
+    priority = verifiedSignal ? "high" : "needs_research";
+  else if (overall >= cfg.mediumPriority) priority = "medium";
+  else priority = "low";
+
   return {
     companyId: company.id,
     version: SCORE_VERSION,
-    value:
-      checkedMax >= MIN_CHECKED && !company.disqualified
-        ? Math.round((100 * points) / checkedMax)
-        : null,
+    fit: norm(["alignment", "revenue", "access", "geo"]),
+    intent: norm(["need", "pain"]),
+    completeness,
+    priority,
+    value: company.disqualified ? null : overall,
     points,
     checkedMax,
     parts,
@@ -134,16 +252,66 @@ export function scoreCompany(company: Company, contacts: Contact[], now: Date): 
   };
 }
 
+/** Effective priority: a person's override (with a reason) wins over the computed one. */
+export const priorityOf = (s: Score): Priority =>
+  s.override?.priority ?? s.priority ?? "needs_research";
+
 export function scoreAll(state: AgencyState, now: Date): number {
-  state.scores = state.companies.map((c) => scoreCompany(c, state.contacts, now));
+  const prev = new Map(state.scores.map((s) => [s.companyId, s.override]));
+  const cfg = resolveConfig(state.settings?.scoring);
+  state.scores = state.companies.map((c) => {
+    const s = scoreCompany(c, state.contacts, now, cfg);
+    const o = prev.get(c.id);
+    if (o) s.override = o;
+    return s;
+  });
   return state.scores.length;
 }
 
-/** Plain-English reason a person can read next to the number. */
+/** A person sets or clears a priority, with a reason. This is the manual review capability. */
+export function overridePriority(
+  state: AgencyState,
+  companyId: string,
+  priority: Priority | null,
+  reason: string,
+  by: string,
+  now: Date,
+): void {
+  const s = state.scores.find((x) => x.companyId === companyId);
+  if (!s) throw new Error("Score this company first.");
+  if (priority === null) delete s.override;
+  else {
+    if (!reason.trim()) throw new Error("Say why you are changing the priority.");
+    s.override = {
+      priority,
+      reason: reason.trim().slice(0, 300),
+      by,
+      at: now.toISOString(),
+    };
+  }
+  state.events.push({
+    at: now.toISOString(),
+    actor: by,
+    type: priority ? "priority_override" : "priority_override_cleared",
+    refId: companyId,
+    ...(priority ? { detail: `${priority}: ${reason.trim().slice(0, 200)}` } : {}),
+  });
+}
+
+const LABEL: Record<Priority, string> = {
+  high: "High priority",
+  medium: "Medium priority",
+  low: "Low priority",
+  needs_research: "Needs research before outreach",
+  excluded: "Not a fit",
+};
+
+/** Plain-English reason a person can read next to the numbers. */
 export function explainScore(s: Score, disqualified?: string): string {
   if (disqualified) return `Marked not a fit: ${disqualified}`;
-  if (s.value === null)
-    return `Not enough is known to give a score (${s.checkedMax} of 100 points could be checked; ${MIN_CHECKED} needed). Unknown: ${s.unknown.join("; ") || "none"}.`;
-  const lines = s.parts.map((p) => `${p.points}/${p.max} ${p.rule} (${p.evidence})`);
-  return `${s.value}/100 from ${s.checkedMax} checkable points. ${lines.join(". ")}.${s.unknown.length ? ` Not checked, not counted against it: ${s.unknown.join("; ")}.` : ""}`;
+  const head = `${LABEL[priorityOf(s)]}${s.override ? ` (set by ${s.override.by}: ${s.override.reason})` : ""}. Fit ${s.fit ?? "unknown"}, purchasing intent ${s.intent ?? "unknown"}, evidence ${s.completeness ?? 0}% complete.`;
+  const lines = s.parts.map(
+    (p) => `${p.points}/${p.max} ${p.rule}${p.evidence ? ` (${p.evidence})` : ""}`,
+  );
+  return `${head} ${lines.join(". ")}.${s.unknown.length ? ` Not yet researched, not counted against it: ${s.unknown.join("; ")}.` : ""}`;
 }

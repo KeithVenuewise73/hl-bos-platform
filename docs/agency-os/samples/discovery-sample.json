@@ -1,0 +1,57 @@
+{
+  "schema": "hlg-discovery-v1",
+  "records": [
+    {
+      "source": "SAMPLE_not_real",
+      "discoveredAt": "2026-12-01",
+      "pipeline": "hscs_consulting",
+      "verification": "inferred",
+      "company": {
+        "legalName": "Sample Freight Example LLC",
+        "website": "samplefreight.example",
+        "city": "Buffalo",
+        "region": "NY"
+      },
+      "contacts": [
+        {
+          "fullName": "Pat Sample",
+          "roleTitle": "Operations Director",
+          "email": "pat@samplefreight.example"
+        }
+      ],
+      "facts": [
+        {
+          "area": "trigger",
+          "statement": "Sample row: new operations director started this quarter",
+          "sourceUrl": "https://news.example/sample-1"
+        },
+        {
+          "area": "fleet",
+          "statement": "Sample row: about 40 trucks",
+          "sourceUrl": "https://samplefreight.example/about",
+          "data": { "powerUnits": 40 }
+        }
+      ]
+    },
+    {
+      "source": "SAMPLE_not_real",
+      "discoveredAt": "2026-12-02",
+      "pipeline": "hscs_driver_recruitment",
+      "verification": "verified",
+      "company": {
+        "legalName": "Sample Haulers Example Inc",
+        "website": "samplehaulers.example",
+        "city": "Rochester",
+        "region": "NY",
+        "identifiers": [{ "kind": "dot_number", "value": "9990003" }]
+      },
+      "facts": [
+        {
+          "area": "hiring",
+          "statement": "Sample row: careers page lists CDL driver openings",
+          "sourceUrl": "https://samplehaulers.example/careers"
+        }
+      ]
+    }
+  ]
+}

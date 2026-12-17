@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   applyImport,
+  overridePriority,
+  priorityOf,
+  resolveConfig,
   checkDraft,
   claimCompany,
   completeFollowUp,
-  composeIntro,
+  composeOutreach,
   createDraft,
   dailyActions,
   decideDraft,
@@ -214,17 +217,43 @@ describe("H2 FMCSA", () => {
   });
 });
 
-describe("H3 score", () => {
-  it("explains every point and scores only what is known", () => {
+describe("H3 score (qualification model 0.2)", () => {
+  const T = new Date(clock.t);
+  it("scores the six weighted components, separates fit, intent and evidence, and gates on a verified signal", () => {
     const { s, ids } = loaded();
     const acme = s.companies.find((c) => c.id === ids["acme"])!;
-    const sc = scoreCompany(acme, s.contacts, new Date(clock.t));
-    expect(sc.value).toBe(85);
-    expect(sc.parts.map((p) => p.points)).toEqual([15, 25, 20, 20, 5]);
-    expect(explainScore(sc)).toContain("85/100");
+    const sc = scoreCompany(acme, s.contacts, T);
+    expect(sc.parts.map((p) => [p.points, p.max])).toEqual([
+      [7.5, 30],
+      [15, 15],
+      [15, 15],
+      [10, 10],
+      [5, 5],
+    ]);
+    expect(sc).toMatchObject({
+      value: 70,
+      fit: 100,
+      intent: 25,
+      completeness: 75,
+      priority: "needs_research",
+    });
+    expect(sc.unknown).toEqual([
+      "Operational pain point (inferred pain is a hypothesis, not a finding)",
+    ]);
+    expect(explainScore(sc)).toMatch(
+      /Needs research before outreach.*Not yet researched/,
+    );
+    // One verified buying signal makes it eligible for high priority.
+    verifyFact(s, ids["acme"]!, 2, "https://example.test/new-coo", ctx());
+    const after = scoreCompany(
+      s.companies.find((c) => c.id === ids["acme"])!,
+      s.contacts,
+      T,
+    );
+    expect(after).toMatchObject({ value: 80, priority: "high" });
   });
 
-  it("never scores unknown as zero, and gives no number when too little is known", () => {
+  it("never scores unknown as zero, and a thin record can never be high", () => {
     const s = emptyState();
     applyImport(
       s,
@@ -232,20 +261,32 @@ describe("H3 score", () => {
       "x",
       ctx(),
     );
-    const sc = scoreCompany(s.companies[0]!, s.contacts, new Date(clock.t));
-    expect(sc.value).toBeNull();
-    expect(sc.unknown).toHaveLength(5);
-    expect(explainScore(sc)).toMatch(/Not enough is known/);
-    // Adding facts raises coverage, it never lowers an already-known part.
-    const known = scoreCompany(
-      { ...s.companies[0]!, region: "NY" },
-      [],
-      new Date(clock.t),
-    );
-    expect(known.value).toBeNull();
+    const sc = scoreCompany(s.companies[0]!, s.contacts, T);
+    expect(sc).toMatchObject({
+      value: null,
+      completeness: 0,
+      priority: "needs_research",
+    });
+    expect(sc.unknown).toHaveLength(6);
+    const fm = mapFmcsa(
+      {
+        dot_number: "7",
+        legal_name: "FLEET CO",
+        phy_state: "NY",
+        power_units: "50",
+        email_address: "a@fleet.example",
+        classdef: "AUTHORIZED FOR HIRE",
+        company_officer_1: "A B",
+      },
+      "2026-12-17",
+    )!;
+    applyImport(s, [fm], "fmcsa", ctx());
+    const f = scoreCompany(s.companies[1]!, s.contacts, T);
+    // Census data alone scores well on fit but is only 45% evidenced, so it stays "needs research".
+    expect(f).toMatchObject({ completeness: 45, fit: 100, priority: "needs_research" });
   });
 
-  it("scores a passenger carrier and an out-of-state firm low, and a disqualified one not at all", () => {
+  it("scores a passenger carrier and an out-of-state firm low, and excludes a disqualified one", () => {
     const s = emptyState();
     const r = mapFmcsa(
       {
@@ -259,13 +300,83 @@ describe("H3 score", () => {
       "2026-12-17",
     )!;
     applyImport(s, [r], "fmcsa", ctx());
-    const sc = scoreCompany(s.companies[0]!, s.contacts, new Date(clock.t));
-    expect(sc.parts.find((p) => p.rule.startsWith("Located"))!.points).toBe(0);
-    expect(sc.parts.find((p) => p.rule.startsWith("Transportation"))!.points).toBe(0);
+    const sc = scoreCompany(s.companies[0]!, s.contacts, T);
+    expect(sc.parts.find((p) => p.rule === "Geographic alignment")!.points).toBe(0);
+    expect(sc.parts.find((p) => p.rule.startsWith("Service alignment"))!.points).toBe(
+      0,
+    );
     disqualify(s, s.companies[0]!.id, "Passenger carrier", ctx());
+    expect(scoreCompany(s.companies[0]!, s.contacts, T)).toMatchObject({
+      value: null,
+      priority: "excluded",
+    });
+  });
+
+  it("weights are configurable without code changes, are normalised, and are validated", () => {
+    const { s, ids } = loaded();
+    const acme = s.companies.find((c) => c.id === ids["acme"])!;
+    const geoHeavy = scoreCompany(acme, s.contacts, T, {
+      weights: { need: 0, pain: 0, alignment: 0, revenue: 0, access: 0, geo: 1 },
+    });
+    expect(geoHeavy.value).toBe(100);
+    expect(() =>
+      resolveConfig({
+        weights: { need: -1, pain: 0, alignment: 0, revenue: 0, access: 0, geo: 0 },
+      }),
+    ).toThrow(/zero or more/);
+    expect(() =>
+      resolveConfig({
+        weights: { need: 0, pain: 0, alignment: 0, revenue: 0, access: 0, geo: 0 },
+      }),
+    ).toThrow(/above zero/);
+    expect(() => resolveConfig({ highPriority: 40, mediumPriority: 60 })).toThrow(
+      /medium threshold/,
+    );
     expect(
-      scoreCompany(s.companies[0]!, s.contacts, new Date(clock.t)).value,
-    ).toBeNull();
+      Object.values(
+        resolveConfig({
+          weights: {
+            need: 60,
+            pain: 50,
+            alignment: 30,
+            revenue: 30,
+            access: 20,
+            geo: 10,
+          },
+        }).weights,
+      ).reduce((a, b) => a + b, 0),
+    ).toBeCloseTo(100);
+    s.settings = { scoring: { targetStates: ["TX"] } };
+    scoreAll(s, T);
+    expect(
+      s.scores
+        .find((x) => x.companyId === ids["acme"])!
+        .parts.find((p) => p.rule === "Geographic alignment")!.points,
+    ).toBe(0);
+  });
+
+  it("a manual override needs a reason, is recorded, and survives a re-score", () => {
+    const { s, ids } = loaded();
+    scoreAll(s, T);
+    expect(() => overridePriority(s, ids["acme"]!, "high", " ", "keith", T)).toThrow(
+      /why/,
+    );
+    overridePriority(
+      s,
+      ids["acme"]!,
+      "high",
+      "Met the owner at a trade show",
+      "keith",
+      T,
+    );
+    scoreAll(s, T);
+    const sc = s.scores.find((x) => x.companyId === ids["acme"])!;
+    expect(priorityOf(sc)).toBe("high");
+    expect(explainScore(sc)).toMatch(/set by keith: Met the owner/);
+    overridePriority(s, ids["acme"]!, null, "", "keith", T);
+    expect(priorityOf(s.scores.find((x) => x.companyId === ids["acme"])!)).toBe(
+      "needs_research",
+    );
   });
 });
 
@@ -279,7 +390,9 @@ describe("H4/H5 drafts and workflow", () => {
 
   it("composes a general first message with no unverified claim, and includes the CAN-SPAM placeholders", () => {
     const { s, ids, ct } = ready();
-    const d = composeIntro({
+    const d = composeOutreach({
+      kind: "initial_intro",
+      allowed: [],
       company: s.companies.find((c) => c.id === ids["acme"])!,
       contact: ct,
       senderName: "Keith Herman",
@@ -320,7 +433,7 @@ describe("H4/H5 drafts and workflow", () => {
       createDraft(s, { ...a, subject: "Hi", body: "no placeholders" }, ctx()),
     ).toThrow(/CAN-SPAM/);
     const id = createDraft(s, a, ctx());
-    expect(() => createDraft(s, a, ctx())).toThrow(/last 30 days/);
+    expect(() => createDraft(s, a, ctx())).toThrow(/waiting/);
     decideDraft(s, id, false, ctx(), "wrong person");
     // A rejected draft does not block a better one.
     expect(() => createDraft(s, a, ctx())).not.toThrow();
@@ -370,12 +483,19 @@ describe("H4/H5 drafts and workflow", () => {
     clock.t -= 6 * DAY;
   });
 
-  it("the daily list holds only real items, highest fit first, and never a contacted or disqualified company", () => {
+  it("the daily list holds only real items: research is separate from outreach-ready, contacted and excluded firms drop out", () => {
     const { s, ids } = ready();
     expect(dailyActions(s, "2026-12-17")).toEqual([]);
     scoreAll(s, new Date(clock.t));
+    expect(dailyActions(s, "2026-12-17").every((x) => x.kind === "research")).toBe(
+      true,
+    );
+    verifyFact(s, ids["acme"]!, 2, "https://example.test/x", ctx());
+    scoreAll(s, new Date(clock.t));
     const a = dailyActions(s, "2026-12-17");
-    expect(a.every((x) => x.kind === "top_prospect")).toBe(true);
+    expect(a.find((x) => x.kind === "top_prospect")).toMatchObject({
+      companyId: ids["acme"],
+    });
     disqualify(s, ids["acme"]!, "Not freight", ctx());
     expect(dailyActions(s, "2026-12-17").some((x) => x.companyId === ids["acme"])).toBe(
       false,

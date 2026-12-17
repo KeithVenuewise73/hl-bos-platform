@@ -11,6 +11,10 @@ export interface Fact {
   sourceDate?: string;
   /** Structured value the scorer reads (e.g. powerUnits, vertical), kept next to the readable statement. */
   data?: Record<string, string | number | boolean>;
+  /** Which discovery source supplied it (e.g. "fmcsa_census", "chatgpt_discovery"). */
+  source?: string;
+  /** What the source CLAIMED about its own verification. Never trusted: kind stays inferred until a person verifies. */
+  claimed?: "verified" | "inferred";
 }
 
 export interface Identifier {
@@ -32,7 +36,22 @@ export interface Company {
   claimedBy?: string;
   /** Set by a person: not a fit, with a reason. */
   disqualified?: string;
+  /** Every discovery record that mentioned this company, kept as received. */
+  discoveries?: {
+    source: string;
+    discoveredAt: string;
+    claimedVerification: string;
+    pipeline: Pipeline;
+  }[];
 }
+
+export type Pipeline =
+  "hscs_consulting" | "hscs_driver_recruitment" | "herman_legacy_digital";
+export const PIPELINES: Pipeline[] = [
+  "hscs_consulting",
+  "hscs_driver_recruitment",
+  "herman_legacy_digital",
+];
 
 export interface Contact {
   id: string;
@@ -42,6 +61,8 @@ export interface Contact {
   email?: string;
   /** Where the contact came from, e.g. "FMCSA census filing". */
   source?: string;
+  /** A person confirmed this contact's role from a public source. */
+  roleVerified?: boolean;
 }
 
 export type DraftStatus = "draft" | "approved" | "rejected" | "sent";
@@ -55,6 +76,10 @@ export interface Draft {
   body: string;
   /** Which approved wording this draft came from. */
   template?: string;
+  /** What kind of message this is. */
+  kind?: string;
+  /** "template" or the AI provider that wrote it. */
+  writer?: string;
   status: DraftStatus;
   createdAt: string;
   decidedBy?: string;
@@ -93,9 +118,18 @@ export interface ScorePart {
   evidence: string;
 }
 
+export type Priority = "high" | "medium" | "low" | "needs_research" | "excluded";
+
 export interface Score {
   companyId: string;
   version: string;
+  /** Company fit, purchasing intent and evidence completeness, each 0-100 or null when nothing behind them is known. */
+  fit?: number | null;
+  intent?: number | null;
+  completeness?: number;
+  priority?: Priority;
+  /** A person's override of the computed priority, with a reason. */
+  override?: { priority: Priority; reason: string; by: string; at: string };
   /** 0-100 over the rules that could be checked; null when too little is known. */
   value: number | null;
   points: number;
@@ -114,8 +148,25 @@ export interface AgencyState {
   suppressions: Suppression[];
   scores: Score[];
   events: AuditEvent[];
+  opportunities?: Opportunity[];
+  revenue?: RevenueEntry[];
+  aiUsage?: AiUsage[];
+  proposals?: Proposal[];
   /** Sender details a person has set. Without a postal address nothing can be prepared for sending. */
-  settings?: { senderName?: string; senderTitle?: string; postalAddress?: string };
+  settings?: {
+    senderName?: string;
+    senderTitle?: string;
+    postalAddress?: string;
+    /** Scoring weights and thresholds, edited in the console. Missing values use the defaults. */
+    scoring?: Partial<ScoringConfig>;
+    /** Messages a person may mark sent per day. */
+    dailySendLimit?: number;
+    /** Days after a send for each follow-up step. */
+    followUpDays?: number[];
+    /** Services a person has cleared for mention in outreach (by catalog id). */
+    outreachServices?: string[];
+    ai?: Partial<AiBudget>;
+  };
 }
 
 export const emptyState = (): AgencyState => ({
@@ -146,4 +197,114 @@ export class MemoryRepository implements AgencyRepository {
     this.s = structuredClone(state);
     return Promise.resolve();
   }
+}
+
+export interface ScoringConfig {
+  weights: {
+    need: number;
+    pain: number;
+    alignment: number;
+    revenue: number;
+    access: number;
+    geo: number;
+  };
+  /** Overall score needed for "high". */
+  highPriority: number;
+  mediumPriority: number;
+  /** Evidence completeness (0-100) below which a company is "needs research", whatever its score. */
+  minCompleteness: number;
+  targetStates: string[];
+}
+
+export const STAGES = [
+  "discovered",
+  "researching",
+  "qualified",
+  "outreach_approved",
+  "contacted",
+  "responded",
+  "meeting_scheduled",
+  "proposal_submitted",
+  "negotiation",
+  "closed_won",
+  "closed_lost",
+  "nurture",
+] as const;
+export type Stage = (typeof STAGES)[number];
+
+export interface Opportunity {
+  id: string;
+  companyId: string;
+  pipeline: Pipeline;
+  /** Service catalog id this opportunity is for, if known. */
+  service?: string;
+  stage: Stage;
+  /** Expected revenue in cents over the first year. Unset means not estimated, never zero. */
+  valueCents?: number;
+  /** Probability 0-1 set by a person; otherwise the stage default applies. */
+  probability?: number;
+  createdAt: string;
+  updatedAt: string;
+  closedReason?: string;
+}
+
+export type BillingKind =
+  "one_time" | "setup" | "subscription" | "retainer" | "commission" | "placement_fee";
+export type RevenueKind = "contracted" | "earned" | "received";
+
+export interface RevenueEntry {
+  id: string;
+  opportunityId: string;
+  kind: RevenueKind;
+  billing: BillingKind;
+  amountCents: number;
+  /** Where the money was recognised: "agency_os", "driver_recruitment", etc. */
+  platform: string;
+  /** Invoice, payment or placement reference. A reference can be recognised once, whatever the platform. */
+  ref: string;
+  at: string;
+  recordedBy: string;
+}
+
+export interface AiBudget {
+  enabled: boolean;
+  dailyCalls: number;
+  dailyCostCents: number;
+  maxOutputTokens: number;
+  model: string;
+  /** What the provider charges, in cents per million tokens. Set by a person; AI stays off until both are set so cost can be tracked. */
+  inputCentsPerMTok: number;
+  outputCentsPerMTok: number;
+}
+
+export interface AiUsage {
+  at: string;
+  purpose: string;
+  provider: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  costCents: number;
+  /** True when the template or rules answered instead, with the reason. */
+  fellBack?: string;
+}
+
+export type ProposalStatus = "draft" | "approved" | "sent" | "accepted" | "declined";
+export interface Proposal {
+  id: string;
+  opportunityId: string;
+  title: string;
+  body: string;
+  lines: {
+    serviceId: string;
+    description: string;
+    amountCents: number;
+    billing: BillingKind;
+  }[];
+  /** True when it prices anything not yet approved for use. Such a proposal cannot be approved. */
+  provisionalPricing: boolean;
+  totalCents: number;
+  status: ProposalStatus;
+  createdAt: string;
+  approvedBy?: string;
 }
