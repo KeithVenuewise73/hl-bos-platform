@@ -95,4 +95,4 @@ Workflow `.github/workflows/ci.yml` runs on pull requests to `main`: `supabase d
 - No sending channel, reply detection, public unsubscribe endpoint or screens yet. The database rules exist; the surrounding product does not.
 - Domains lack DMARC; two lack SPF. Outreach must not start until fixed.
 - Driver Recruitment independence rule 3 forbids a shared carrier prospect CRM. Carrier prospecting from FMCSA public data must live in Agency OS, which needs Keith's decision.
-- Sixty-nine other stale-branch ordinal reuses elsewhere are unrelated but will bite later.
+- Other stale branches reuse ordinals already used on main (section 5). That is unrelated to Agency OS but will cause collisions when they are merged.
