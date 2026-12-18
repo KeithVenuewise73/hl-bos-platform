@@ -4,14 +4,24 @@ import type { AgencyState, AiBudget, AiUsage } from "./types.ts";
 export const DEFAULT_AI_BUDGET: AiBudget = {
   enabled: false,
   dailyCalls: 40,
-  dailyCostCents: 300,
+  dailyCostCents: 200,
+  monthlyCostCents: 5_000,
+  alertAtPercent: 80,
   maxOutputTokens: 900,
   model: "claude-haiku-5-5",
   inputCentsPerMTok: 0,
   outputCentsPerMTok: 0,
 };
 
+/**
+ * The most the monthly AI limit may ever be, in cents ($50). Set by the owner on 2026-12-18. Raising it is a code change
+ * that goes through a pull request, which is the owner's approval step: a setting cannot quietly lift it.
+ */
+export const APPROVED_MONTHLY_CEILING_CENTS = 5_000;
+
 export interface AiRequest {
+  /** The AI employee making the request, for cost attribution. */
+  agent?: string;
   purpose: string;
   system: string;
   prompt: string;
@@ -29,10 +39,56 @@ export interface AiProvider {
   ): Promise<AiResult>;
 }
 
-export const budgetOf = (s: AgencyState): AiBudget => ({
-  ...DEFAULT_AI_BUDGET,
-  ...(s.settings?.ai ?? {}),
-});
+export const budgetOf = (s: AgencyState): AiBudget => {
+  const b = { ...DEFAULT_AI_BUDGET, ...(s.settings?.ai ?? {}) };
+  b.monthlyCostCents = Math.min(b.monthlyCostCents, APPROVED_MONTHLY_CEILING_CENTS);
+  return b;
+};
+
+const sameMonth = (a: string, now: Date) =>
+  a.slice(0, 7) === now.toISOString().slice(0, 7);
+
+export const usageMonth = (s: AgencyState, now: Date) =>
+  (s.aiUsage ?? []).filter((x) => sameMonth(x.at, now) && !x.fellBack);
+
+/** This month's AI spend by employee, largest first. Spend with no employee named is "unassigned". */
+export function costByAgent(
+  s: AgencyState,
+  now: Date,
+): { agent: string; calls: number; costCents: number }[] {
+  const m = new Map<string, { calls: number; costCents: number }>();
+  for (const u of usageMonth(s, now)) {
+    const k = u.agent ?? "unassigned";
+    const e = m.get(k) ?? { calls: 0, costCents: 0 };
+    e.calls++;
+    e.costCents += u.costCents;
+    m.set(k, e);
+  }
+  return [...m]
+    .map(([agent, v]) => ({ agent, ...v }))
+    .sort((a, b) => b.costCents - a.costCents);
+}
+
+export interface BudgetStatus {
+  spentCents: number;
+  limitCents: number;
+  percent: number;
+  level: "ok" | "warning" | "limit";
+}
+
+/** Month-to-date spend against the monthly limit. "warning" at the alert percent, "limit" at 100%: AI then stops. */
+export function budgetStatus(s: AgencyState, now: Date): BudgetStatus {
+  const b = budgetOf(s);
+  const spentCents = usageMonth(s, now).reduce((a, x) => a + x.costCents, 0);
+  const percent =
+    b.monthlyCostCents > 0 ? (spentCents / b.monthlyCostCents) * 100 : 100;
+  return {
+    spentCents,
+    limitCents: b.monthlyCostCents,
+    percent,
+    level: percent >= 100 ? "limit" : percent >= b.alertAtPercent ? "warning" : "ok",
+  };
+}
 
 const sameDay = (a: string, now: Date) =>
   a.slice(0, 10) === now.toISOString().slice(0, 10);
@@ -65,6 +121,7 @@ function noteFallback(
   (s.aiUsage ??= []).push({
     at: now.toISOString(),
     purpose: req.purpose,
+    ...(req.agent ? { agent: req.agent } : {}),
     provider: "none",
     model: b.model,
     inputTokens: 0,
@@ -99,6 +156,10 @@ export async function runAi<T>(
   const u = usageToday(s, now);
   if (u.calls >= b.dailyCalls) return fb("today's AI call limit is reached");
   if (u.costCents >= b.dailyCostCents) return fb("today's AI cost limit is reached");
+  if (budgetStatus(s, now).level === "limit")
+    return fb(
+      "this month's AI spending limit is reached; raising it needs the owner's approval",
+    );
   let res: AiResult;
   try {
     res = await provider.complete(req, {
@@ -113,6 +174,7 @@ export async function runAi<T>(
   const usage: AiUsage = {
     at: now.toISOString(),
     purpose: req.purpose,
+    ...(req.agent ? { agent: req.agent } : {}),
     provider: provider.name,
     model: b.model,
     inputTokens: res.inputTokens,

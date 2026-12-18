@@ -3,6 +3,8 @@ import {
   DEFAULT_SCORING,
   SERVICES,
   budgetOf,
+  budgetStatus,
+  costByAgent,
   resolveConfig,
   usageToday,
 } from "@hl-bos/agency-os";
@@ -27,6 +29,8 @@ export default async function Settings({
   const cfg = resolveConfig({ ...DEFAULT_SCORING, ...(s.settings?.scoring ?? {}) });
   const ai = budgetOf(s);
   const used = usageToday(s, new Date());
+  const month = budgetStatus(s, new Date());
+  const byAgent = costByAgent(s, new Date());
   const cleared = s.settings?.outreachServices ?? [];
   const w = cfg.weights;
   const r = (n: number) => Math.round(n * 10) / 10;
@@ -173,6 +177,22 @@ export default async function Settings({
             )}
             {" · "}Today: {used.calls} call(s), about{" "}
             {(used.costCents / 100).toFixed(2)} dollars.
+            <br />
+            This month: ${(month.spentCents / 100).toFixed(2)} of $
+            {(month.limitCents / 100).toFixed(2)} ({Math.round(month.percent)}%).{" "}
+            {month.level === "warning"
+              ? "Warning: close to the monthly limit."
+              : month.level === "limit"
+                ? "Limit reached: AI is stopped and templates answer instead. Raising the limit needs your approval."
+                : ""}
+            <br />
+            By AI employee this month:{" "}
+            {byAgent.length
+              ? byAgent
+                  .map((a) => `${a.agent} $${(a.costCents / 100).toFixed(2)}`)
+                  .join(", ")
+              : "no spend yet"}
+            .
           </p>
           <label style={{ fontSize: 13, display: "block", marginBottom: 10 }}>
             <input type="checkbox" name="aiEnabled" defaultChecked={ai.enabled} />{" "}

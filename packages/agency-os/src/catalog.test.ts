@@ -26,7 +26,7 @@ const ctx = (): Ctx => ({
 describe("launch catalog review", () => {
   it("starts with every launch offer provisional and none advertisable", () => {
     const s = emptyState();
-    expect(offers(s)).toHaveLength(6);
+    expect(offers(s)).toHaveLength(7);
     expect(offers(s).every((o) => o.status === "provisional")).toBe(true);
     expect(LAUNCH_OFFERS.every((o) => !advertisable(s, o.serviceId))).toBe(true);
     expect(offers(s).find((o) => o.id === "hscs_assessment")!.paymentTerms).toMatch(

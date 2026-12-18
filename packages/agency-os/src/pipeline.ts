@@ -13,23 +13,39 @@ import {
 } from "./types.ts";
 
 /**
- * First-draft close probabilities by stage. These are placeholders, not measured conversion rates: there is no sales
- * history yet. A person sets a probability on each opportunity; these apply only where none is set. Needs calibration.
+ * Initial planning probabilities, set by the owner on 2026-12-18. They are planning assumptions, NOT measured conversion
+ * rates: there is no sales history yet. Stages the owner's list does not name take the nearest named stage's value.
+ * Editable per environment through `setStageProbability`; a person can still set a probability on each opportunity.
  */
 export const DEFAULT_STAGE_PROBABILITY: Record<Stage, number> = {
-  discovered: 0.02,
-  researching: 0.05,
-  qualified: 0.1,
-  outreach_approved: 0.1,
-  contacted: 0.12,
-  responded: 0.25,
-  meeting_scheduled: 0.4,
-  proposal_submitted: 0.55,
-  negotiation: 0.75,
+  discovered: 0.05,
+  researching: 0.05, // not on the owner's list: same as Discovered
+  qualified: 0.15,
+  outreach_approved: 0.15, // not on the owner's list: nothing sent yet, same as Qualified
+  contacted: 0.25,
+  responded: 0.4, // owner's "Engaged"
+  meeting_scheduled: 0.5, // owner's "Discovery meeting"
+  proposal_submitted: 0.65,
+  negotiation: 0.8,
+  verbal_agreement: 0.9,
   closed_won: 1,
   closed_lost: 0,
-  nurture: 0.05,
+  nurture: 0.05, // not on the owner's list: same as Discovered
 };
+
+/** The probabilities in force: defaults with the owner's edits applied. */
+export const stageProbabilities = (s: AgencyState): Record<Stage, number> => ({
+  ...DEFAULT_STAGE_PROBABILITY,
+  ...(s.settings?.stageProbability ?? {}),
+});
+
+export function setStageProbability(s: AgencyState, stage: Stage, p: number): void {
+  if (!STAGES.includes(stage)) throw new Error("Unknown stage.");
+  if (stage === "closed_won" || stage === "closed_lost")
+    throw new Error("A closed stage is always 100% or 0%.");
+  if (!(p >= 0 && p <= 1)) throw new Error("Probability must be between 0 and 1.");
+  ((s.settings ??= {}).stageProbability ??= {})[stage] = p;
+}
 
 export const STAGE_LABEL: Record<Stage, string> = {
   discovered: "Discovered",
@@ -41,6 +57,7 @@ export const STAGE_LABEL: Record<Stage, string> = {
   meeting_scheduled: "Meeting scheduled",
   proposal_submitted: "Proposal submitted",
   negotiation: "Negotiation",
+  verbal_agreement: "Verbal agreement",
   closed_won: "Closed won",
   closed_lost: "Closed lost",
   nurture: "Nurture",
@@ -255,7 +272,7 @@ export interface Forecast {
 
 export function forecast(
   s: AgencyState,
-  probs: Record<Stage, number> = DEFAULT_STAGE_PROBABILITY,
+  probs: Record<Stage, number> = stageProbabilities(s),
 ): Forecast {
   const f: Forecast = {
     potentialCents: 0,

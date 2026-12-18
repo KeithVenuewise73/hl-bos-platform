@@ -191,6 +191,8 @@ export interface AgencyState {
     /** Services a person has cleared for mention in outreach (by catalog id). */
     outreachServices?: string[];
     ai?: Partial<AiBudget>;
+    /** Owner-edited close probabilities by stage (0 to 1). Missing stages use the planning defaults. */
+    stageProbability?: Partial<Record<Stage, number>>;
   };
 }
 
@@ -255,6 +257,7 @@ export const STAGES = [
   "meeting_scheduled",
   "proposal_submitted",
   "negotiation",
+  "verbal_agreement",
   "closed_won",
   "closed_lost",
   "nurture",
@@ -329,6 +332,10 @@ export interface AiBudget {
   enabled: boolean;
   dailyCalls: number;
   dailyCostCents: number;
+  /** Hard monthly spend limit in cents. Never above APPROVED_MONTHLY_CEILING_CENTS. */
+  monthlyCostCents: number;
+  /** Percent of the monthly limit at which a warning shows. */
+  alertAtPercent: number;
   maxOutputTokens: number;
   model: string;
   /** What the provider charges, in cents per million tokens. Set by a person; AI stays off until both are set so cost can be tracked. */
@@ -339,6 +346,8 @@ export interface AiBudget {
 export interface AiUsage {
   at: string;
   purpose: string;
+  /** Which AI employee (or tool) caused this spend. Unattributed spend shows as "unassigned". */
+  agent?: string;
   provider: string;
   model: string;
   inputTokens: number;
