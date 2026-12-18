@@ -65,11 +65,19 @@ export interface Company {
 }
 
 export type Pipeline =
-  "hscs_consulting" | "hscs_driver_recruitment" | "herman_legacy_digital";
+  | "hscs_consulting"
+  | "hscs_driver_recruitment"
+  | "herman_legacy_digital"
+  | "hlg_bti"
+  | "venuewise_sports_intelligence"
+  | "five_star_sports_media";
 export const PIPELINES: Pipeline[] = [
   "hscs_consulting",
   "hscs_driver_recruitment",
   "herman_legacy_digital",
+  "hlg_bti",
+  "venuewise_sports_intelligence",
+  "five_star_sports_media",
 ];
 
 export interface Contact {
@@ -355,6 +363,17 @@ export interface AiUsage {
   costCents: number;
   /** True when the template or rules answered instead, with the reason. */
   fellBack?: string;
+  /** Unique id so a person can resolve an unsettled entry. */
+  id?: string;
+  /**
+   * reserved: the worst-case cost is held before the request is made. settled: actual tokens recorded.
+   * unsettled: the request failed in a way where billing is unknown; the reservation stays counted until a person
+   * resolves it. released: the provider confirmed it did not process the request; nothing is counted.
+   * Entries from before this field existed have no status and count their recorded cost.
+   */
+  status?: "reserved" | "settled" | "unsettled" | "released";
+  /** The worst-case cost held for this request, in cents. */
+  reservedCents?: number;
 }
 
 export type ProposalStatus = "draft" | "approved" | "sent" | "accepted" | "declined";

@@ -48,8 +48,14 @@ export const budgetOf = (s: AgencyState): AiBudget => {
 const sameMonth = (a: string, now: Date) =>
   a.slice(0, 7) === now.toISOString().slice(0, 7);
 
+/**
+ * Entries that cost or may cost money: every request actually made or held, including answers the checks later
+ * rejected and failures whose billing is unknown. Released reservations and template fallbacks cost nothing.
+ */
+const spends = (x: AiUsage) => x.provider !== "none" && x.status !== "released";
+
 export const usageMonth = (s: AgencyState, now: Date) =>
-  (s.aiUsage ?? []).filter((x) => sameMonth(x.at, now) && !x.fellBack);
+  (s.aiUsage ?? []).filter((x) => sameMonth(x.at, now) && spends(x));
 
 /** This month's AI spend by employee, largest first. Spend with no employee named is "unassigned". */
 export function costByAgent(
@@ -97,12 +103,62 @@ export function usageToday(
   s: AgencyState,
   now: Date,
 ): { calls: number; costCents: number } {
-  const u = (s.aiUsage ?? []).filter((x) => sameDay(x.at, now) && !x.fellBack);
+  const u = (s.aiUsage ?? []).filter((x) => sameDay(x.at, now) && spends(x));
   return { calls: u.length, costCents: u.reduce((a, x) => a + x.costCents, 0) };
 }
 
 export const costCents = (b: AiBudget, inTok: number, outTok: number) =>
   (inTok * b.inputCentsPerMTok + outTok * b.outputCentsPerMTok) / 1_000_000;
+
+/**
+ * A provider failure that says whether the request was billed. `false`: the provider confirmed it did not process the
+ * request (the reservation is released). A token count: it was billed for that usage (recorded as spend). `"unknown"`:
+ * a timeout or server error where billing cannot be known (the reservation stays counted until a person resolves it).
+ */
+export class AiProviderError extends Error {
+  constructor(
+    message: string,
+    readonly billed: false | "unknown" | { inputTokens: number; outputTokens: number },
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Prices read from Anthropic's published pricing page on 2026-12-18, in cents per million tokens. Documentation only:
+ * nothing applies them, because AI stays off until a person sets the prices in Settings. Re-check the page before
+ * enabling live AI, because prices change. Haiku 5.5 is priced by prompt length: a prompt over 100,000 tokens costs
+ * input 50 / output 250 instead. The published page does not say how failed or interrupted requests are billed.
+ */
+export const VERIFIED_MODEL_PRICES_2026_12_18 = {
+  "claude-haiku-5-5": {
+    inputCentsPerMTok: 10,
+    outputCentsPerMTok: 50,
+    longPromptOver: 100_000,
+  },
+  "claude-sonnet-5-5": { inputCentsPerMTok: 200, outputCentsPerMTok: 1_000 },
+  "claude-opus-5-5": { inputCentsPerMTok: 400, outputCentsPerMTok: 2_000 },
+  "claude-fable-5-2": { inputCentsPerMTok: 800, outputCentsPerMTok: 4_000 },
+} as const;
+
+/** The largest prompt, in estimated tokens, that the configured prices are valid for. Longer prompts are refused, not guessed. */
+export const MAX_PRICED_PROMPT_TOKENS = 100_000;
+
+/** Worst-case cost of a request, in cents: a deliberately high input estimate (1 token per 2 characters) plus the full output allowance. */
+export const maxPotentialCents = (b: AiBudget, req: AiRequest): number =>
+  costCents(
+    b,
+    Math.ceil((req.system.length + req.prompt.length) / 2),
+    b.maxOutputTokens,
+  );
+
+export interface AiRunOptions {
+  /**
+   * Saves the state. Called after the reservation is made and BEFORE the provider is called, so the hold is durable and,
+   * with the database repository, a concurrent writer is refused (stale version) and the call is not made.
+   */
+  persist?: (s: AgencyState) => Promise<void>;
+}
 
 export interface AiOutcome<T> {
   value: T;
@@ -143,6 +199,7 @@ export async function runAi<T>(
   parse: (text: string) => T,
   fallback: () => T,
   now: Date,
+  opts: AiRunOptions = {},
 ): Promise<AiOutcome<T>> {
   const b = budgetOf(s);
   const fb = (why: string): AiOutcome<T> => {
@@ -153,13 +210,52 @@ export async function runAi<T>(
   if (!provider) return fb("no AI key is configured");
   if (b.inputCentsPerMTok <= 0 || b.outputCentsPerMTok <= 0)
     return fb("the AI price per million tokens is not set, so cost cannot be tracked");
+  // RESERVE: everything from the checks to the push runs with no await, so two simultaneous requests in one process
+  // cannot both pass on the same remaining budget. The worst case is held before any money can be spent.
+  const hold = maxPotentialCents(b, req);
+  if ((req.system.length + req.prompt.length) / 2 > MAX_PRICED_PROMPT_TOKENS)
+    return fb("the request is longer than the prompt size the configured prices cover");
   const u = usageToday(s, now);
   if (u.calls >= b.dailyCalls) return fb("today's AI call limit is reached");
-  if (u.costCents >= b.dailyCostCents) return fb("today's AI cost limit is reached");
-  if (budgetStatus(s, now).level === "limit")
+  if (u.costCents + hold > b.dailyCostCents)
+    return fb("this request could exceed today's AI cost limit");
+  const m = budgetStatus(s, now);
+  if (m.spentCents + hold > m.limitCents)
     return fb(
-      "this month's AI spending limit is reached; raising it needs the owner's approval",
+      "this request could exceed this month's AI spending limit; raising the limit needs the owner's approval",
     );
+  const usage: AiUsage = {
+    id: `ai_${now.getTime().toString(36)}_${(s.aiUsage?.length ?? 0).toString(36)}`,
+    at: now.toISOString(),
+    purpose: req.purpose,
+    ...(req.agent ? { agent: req.agent } : {}),
+    provider: provider.name,
+    model: b.model,
+    inputTokens: 0,
+    outputTokens: 0,
+    costCents: hold,
+    reservedCents: hold,
+    status: "reserved",
+  };
+  (s.aiUsage ??= []).push(usage);
+  if (opts.persist) {
+    try {
+      await opts.persist(s);
+    } catch (e) {
+      usage.status = "released";
+      usage.costCents = 0;
+      return fb(
+        `the AI budget hold could not be saved, so no request was made (${e instanceof Error ? e.message.slice(0, 100) : "unknown"})`,
+      );
+    }
+  }
+  const settle = async () => {
+    try {
+      await opts.persist?.(s);
+    } catch {
+      // The saved hold already counts the worst case, so a failed settlement save can only over-count, never under-count.
+    }
+  };
   let res: AiResult;
   try {
     res = await provider.complete(req, {
@@ -167,27 +263,52 @@ export async function runAi<T>(
       maxOutputTokens: b.maxOutputTokens,
     });
   } catch (e) {
-    return fb(
-      `the AI request failed (${e instanceof Error ? e.message.slice(0, 120) : "unknown"})`,
-    );
+    const why = `the AI request failed (${e instanceof Error ? e.message.slice(0, 120) : "unknown"})`;
+    const billed = e instanceof AiProviderError ? e.billed : "unknown";
+    if (billed === false) {
+      usage.status = "released";
+      usage.costCents = 0;
+    } else if (billed === "unknown") {
+      usage.status = "unsettled"; // keeps counting the worst case until a person resolves it
+    } else {
+      usage.inputTokens = billed.inputTokens;
+      usage.outputTokens = billed.outputTokens;
+      usage.costCents = costCents(b, billed.inputTokens, billed.outputTokens);
+      usage.status = "settled";
+    }
+    usage.fellBack = why;
+    await settle();
+    return { value: fallback(), by: "fallback", reason: why };
   }
-  const usage: AiUsage = {
-    at: now.toISOString(),
-    purpose: req.purpose,
-    ...(req.agent ? { agent: req.agent } : {}),
-    provider: provider.name,
-    model: b.model,
-    inputTokens: res.inputTokens,
-    outputTokens: res.outputTokens,
-    costCents: costCents(b, res.inputTokens, res.outputTokens),
-  };
-  (s.aiUsage ??= []).push(usage);
+  // SETTLE against actual usage. If the provider reports more than the estimate, the larger real figure is recorded.
+  usage.inputTokens = res.inputTokens;
+  usage.outputTokens = res.outputTokens;
+  usage.costCents = costCents(b, res.inputTokens, res.outputTokens);
+  usage.status = "settled";
   try {
-    return { value: parse(res.text), by: "ai" };
+    const value = parse(res.text);
+    await settle();
+    return { value, by: "ai" };
   } catch (e) {
+    // The answer was rejected, but it was billed: the cost stays counted.
     usage.fellBack = `the AI answer was rejected (${e instanceof Error ? e.message.slice(0, 120) : "invalid"})`;
+    await settle();
     return { value: fallback(), by: "fallback", reason: usage.fellBack };
   }
+}
+
+/** A person resolves an unsettled request (billing unknown) once the provider's usage report shows what it cost. */
+export function resolveUnsettled(
+  s: AgencyState,
+  id: string,
+  actualCents: number,
+): void {
+  const u = (s.aiUsage ?? []).find((x) => x.id === id);
+  if (!u || u.status !== "unsettled")
+    throw new Error("No unsettled AI request with that id.");
+  if (!(actualCents >= 0)) throw new Error("The cost must be zero or more.");
+  u.costCents = actualCents;
+  u.status = actualCents === 0 ? "released" : "settled";
 }
 
 /** Anthropic Messages API client. The key is held by the caller (server side) and never logged or put in an error. */
@@ -202,21 +323,34 @@ export class AnthropicProvider implements AiProvider {
     req: AiRequest,
     o: { model: string; maxOutputTokens: number },
   ): Promise<AiResult> {
-    const res = await this.fetchFn("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": this.apiKey,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: o.model,
-        max_tokens: o.maxOutputTokens,
-        system: req.system,
-        messages: [{ role: "user", content: req.prompt }],
-      }),
-    });
-    if (!res.ok) throw new Error(`Anthropic answered ${res.status}`);
+    let res: Response;
+    try {
+      res = await this.fetchFn("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": this.apiKey,
+          "anthropic-version": "2023-06-01",
+        },
+        body: JSON.stringify({
+          model: o.model,
+          max_tokens: o.maxOutputTokens,
+          system: req.system,
+          messages: [{ role: "user", content: req.prompt }],
+        }),
+      });
+    } catch {
+      // No response at all (timeout, dropped connection): the request may have been processed and billed.
+      throw new AiProviderError("Anthropic could not be reached", "unknown");
+    }
+    if (!res.ok)
+      // ASSUMPTION, NOT VERIFIED: Anthropic's pages do not say how failed requests are billed. A 4xx is treated as
+      // refused before processing (not billed) and a 5xx as unknown. Reconcile against the Console's usage report
+      // before relying on this, and before enabling live AI.
+      throw new AiProviderError(
+        `Anthropic answered ${res.status}`,
+        res.status >= 400 && res.status < 500 ? false : "unknown",
+      );
     const j = (await res.json()) as {
       content?: { type: string; text?: string }[];
       usage?: { input_tokens?: number; output_tokens?: number };
@@ -225,7 +359,7 @@ export class AnthropicProvider implements AiProvider {
       .filter((c) => c.type === "text")
       .map((c) => c.text ?? "")
       .join("");
-    if (!text) throw new Error("Anthropic returned no text");
+    // An empty answer was still billed: return it with its usage so it is recorded, then the checks reject it.
     return {
       text,
       inputTokens: j.usage?.input_tokens ?? 0,

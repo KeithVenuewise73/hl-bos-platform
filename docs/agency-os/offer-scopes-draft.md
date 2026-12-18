@@ -1,5 +1,7 @@
 # Draft service scopes, terms, exclusions and delivery commitments
 
+**Updated 2026-12-18 with the owner's decisions relayed from the ChatGPT review (assessment delivery 10 business days; website $995 up to 5 pages, 2 revisions, 50/50 payment, first draft in 10 business days; presence $199/month with defined inclusions; recruitment milestones $500 / $1,000 / $500 with a code-enforced legal hold).** Replacement and refund terms below are drafts for approval.
+
 **DRAFT FOR OWNER APPROVAL. Not activated. Not legal terms.** Prices are the planning prices set on 2026-12-18. Every wording below is a proposal for you to edit; payment terms and refund wording also need counsel (see `legal-review-checklist.md`). Items marked **[DECIDE]** are choices I could not make for you. The catalog stays provisional until you approve each offer.
 
 ---
@@ -44,3 +46,27 @@
 - **Needed:** one master services agreement and one statement-of-work template, approved by counsel. **[DECIDE]** minimum engagement size and whether a paid discovery step comes first.
 - **Replaced:** the earlier provisional "from $2,500" project and "from $2,000/month" fractional prices are superseded by this decision.
 - **Venuewise commercial products** have no catalog entry yet; they need one before they can be quoted.
+
+---
+
+## Decisions applied 2026-12-18
+
+- **Assessment:** $495, paid in advance subject to approved terms; 10 business days after payment and completed intake; includes operational intake, a 30-60 minute consultation, written findings, prioritized recommendations and a follow-up review; internal documents may be submitted voluntarily through an authorized secure channel and are not required in version one; no regulatory certification, guaranteed savings or implementation work.
+- **Website:** $995, up to five pages, two revision rounds, 50% deposit and 50% at launch, first draft within 10 business days of complete client content; hosting $49/month billed separately.
+- **Managed digital presence:** $199/month: basic hosting, monthly presence report, Google Business Profile management with client authorization, one minor website or content update a month; month to month with 30 days' cancellation notice, subject to legal approval.
+- **Driver recruitment:** $500 at search activation, $1,000 when the driver starts employment, $500 on verified 30-day retention; no fees to drivers. **On legal hold** (see `ny-employment-agency-research.md`).
+- **Venuewise Hockey IQ and FacilityHuddle:** custom-quote catalog entries, provisional. No delivery capability has been verified, and the capability register does not exist yet, so nothing may be sold on them.
+
+## Draft replacement and refund terms for driver recruitment (for approval; counsel must review)
+
+1. **Replacement:** if a placed driver leaves, or is dismissed for cause, within 30 days of starting, HLG will run one replacement search at no further search-activation fee. The $1,000 and $500 milestones apply again only to the replacement hire.
+2. **Refund:** if no candidate that meets the written requirements is delivered within **[DECIDE: 30]** days of search activation, the $500 activation fee is refunded. No refund of the $1,000 start fee once a driver has started. If the driver leaves before 30 days and no replacement is delivered within **[DECIDE: 45]** days, the $1,000 is refunded less the replacement search costs.
+3. **No fee to drivers, ever,** and no arrangement requiring a driver to repay any fee.
+4. **Exclusions:** HLG does not make hiring decisions; background checks, drug and alcohol testing and DOT qualification checks are the employer's responsibility.
+5. **Hold:** none of this is offered until the New York licensing question is answered.
+
+## Draft terms for the website offer (for approval)
+
+- **Acceptance:** the client has **[DECIDE: 5]** business days to accept or request a revision round after each delivery; silence is treated as acceptance of that round.
+- **Ownership:** on full payment the client owns the site content and the delivered design; HLG keeps its reusable components and templates.
+- **Hosting:** hosting is billed monthly in advance at $49; if hosting stops, the client may take a copy of the site files.

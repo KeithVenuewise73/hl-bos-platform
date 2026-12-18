@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   APPROVED_MONTHLY_CEILING_CENTS,
   DEFAULT_STAGE_PROBABILITY,
+  PIPELINES,
   approveOffer,
+  editOffer,
   budgetOf,
   budgetStatus,
   costByAgent,
@@ -77,8 +79,39 @@ describe("owner decisions 2026-12-18: initial prices", () => {
     expect(() => approveOffer(s, "ai_automation", "keith", ctx())).toThrow(
       /payment terms/,
     );
+  });
+
+  it("holds driver recruitment: it cannot be approved until the legal hold is lifted in a reviewed change", () => {
+    const s = emptyState();
+    const o = byId("driver_placement");
+    expect(o.legalHold).toMatch(/employment-agency licensing/);
+    expect(o.components.map((c) => c.label)).toEqual([
+      "Search activation",
+      "Driver starts employment",
+      "Verified 30-day retention",
+    ]);
+    editOffer(
+      s,
+      "driver_placement",
+      { components: [], paymentTerms: "Terms drafted." },
+      ctx(),
+    );
     expect(() => approveOffer(s, "driver_placement", "keith", ctx())).toThrow(
-      /payment terms/,
+      /legal hold/,
+    );
+  });
+
+  it("creates the Venuewise offers as custom quotes and the three missing divisions", () => {
+    for (const id of ["venuewise_hockey_iq", "venuewise_facilityhuddle"]) {
+      expect(byId(id).customQuote).toBe(true);
+      expect(byId(id).status).toBe("provisional");
+    }
+    expect(PIPELINES).toEqual(
+      expect.arrayContaining([
+        "hlg_bti",
+        "venuewise_sports_intelligence",
+        "five_star_sports_media",
+      ]),
     );
   });
 });

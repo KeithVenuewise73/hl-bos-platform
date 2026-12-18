@@ -18,6 +18,11 @@ export interface Offer {
   name: string;
   components: PriceComponent[];
   paymentTerms: string;
+  /**
+   * Set while a legal question must be settled before this offer can be approved. Approval is refused, in code, until
+   * a person removes it in a reviewed change. It is the in-system form of "do not activate until counsel clears it".
+   */
+  legalHold?: string;
   /** Priced per engagement. There is no list price, so approval needs payment terms only. */
   customQuote?: boolean;
   /** "provisional" is the launch-list default. "approved" means the owner approved it in THIS environment. */
@@ -45,7 +50,7 @@ export const LAUNCH_OFFERS: Offer[] = [
   {
     id: "website_standard",
     serviceId: "website_hosting",
-    name: "Website development with basic managed hosting",
+    name: "Website development (up to 5 pages, 2 revision rounds) with basic managed hosting",
     components: [
       { id: "setup", label: "Website build", billing: "one_time", amountCents: 99_500 },
       {
@@ -76,29 +81,31 @@ export const LAUNCH_OFFERS: Offer[] = [
   {
     id: "driver_placement",
     serviceId: "driver_recruitment",
-    name: "Driver recruitment",
+    name: "Driver recruitment (employer-paid; no fee to drivers)",
     components: [
       {
         id: "m1",
-        label: "Milestone 1 (proposed: engagement start)",
+        label: "Search activation",
         billing: "placement_fee",
         amountCents: 50_000,
       },
       {
         id: "m2",
-        label: "Milestone 2 (proposed: candidates delivered)",
+        label: "Driver starts employment",
         billing: "placement_fee",
         amountCents: 100_000,
       },
       {
         id: "m3",
-        label: "Milestone 3 (proposed: hire retained)",
+        label: "Verified 30-day retention",
         billing: "placement_fee",
         amountCents: 50_000,
       },
     ],
-    // Proposed $2,000 total as $500 / $1,000 / $500. The milestone triggers and terms are NOT yet approved.
+    // $2,000 total. Replacement and refund terms are drafted for approval in docs/agency-os/offer-scopes-draft.md.
     paymentTerms: "",
+    legalHold:
+      "New York employment-agency licensing has not been resolved for this model (legal checklist items 9 and 13). Do not activate recruitment until counsel clears it.",
     status: "provisional",
   },
   {
@@ -123,6 +130,24 @@ export const LAUNCH_OFFERS: Offer[] = [
     id: "ai_automation",
     serviceId: "digital_automation",
     name: "Custom AI solutions",
+    components: [],
+    customQuote: true,
+    paymentTerms: "",
+    status: "provisional",
+  },
+  {
+    id: "venuewise_hockey_iq",
+    serviceId: "venuewise_hockey_iq",
+    name: "Venuewise Hockey IQ",
+    components: [],
+    customQuote: true,
+    paymentTerms: "",
+    status: "provisional",
+  },
+  {
+    id: "venuewise_facilityhuddle",
+    serviceId: "venuewise_facilityhuddle",
+    name: "Venuewise FacilityHuddle",
     components: [],
     customQuote: true,
     paymentTerms: "",
@@ -198,6 +223,7 @@ export function approveOffer(s: AgencyState, id: string, by: string, c: Ctx): vo
   if (!o) throw new Error("Unknown offer.");
   if (!serviceById(o.serviceId))
     throw new Error("The offer's service is not in the catalog.");
+  if (o.legalHold) throw new Error(`This offer is on legal hold: ${o.legalHold}`);
   const missing = o.customQuote
     ? []
     : o.components.filter((k) => k.amountCents === undefined);

@@ -267,13 +267,15 @@ describe("downloadable templates", () => {
 });
 
 describe("compliance matrix", () => {
-  it("covers all twelve items from document 84 and every item blocks something", async () => {
+  it("covers the twelve items from document 84 plus the ten added on 2026-12-18, and every item blocks something", async () => {
     const { COMPLIANCE_MATRIX, blockedBy } = await import("./index.ts");
-    expect(COMPLIANCE_MATRIX.map((i) => i.n)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
-    ]);
+    expect(COMPLIANCE_MATRIX.map((i) => i.n)).toEqual(
+      Array.from({ length: 22 }, (_, i) => i + 1),
+    );
     expect(COMPLIANCE_MATRIX.every((i) => i.blocks.length > 0)).toBe(true);
     expect(blockedBy("OUTREACH").length).toBeGreaterThan(5);
-    expect(blockedBy("PRICING").map((i) => i.n)).toEqual([10]);
+    expect(blockedBy("PRICING").map((i) => i.n)).toEqual([
+      10, 13, 14, 15, 16, 17, 19, 20, 21,
+    ]);
   });
 });
