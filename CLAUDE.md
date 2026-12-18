@@ -74,3 +74,7 @@ Keith clicks Send to GitHub  ->  CI runs  ->  console shows plain-English result
 - **No migration is applied without explicit approval.** Not to production, not anywhere.
 - **TypeScript is pinned at 6.0.3.** Do not "fix" it — see `docs/architecture/dependency-policy.md`.
 - **The legacy Supabase project is out of scope** and unreachable. It has open security findings; do not touch it without an approved plan.
+
+## AI collaboration protocol
+
+Keith (CEO), ChatGPT (strategy, research, specs, independent review) and Claude Code (engineering) work together under `docs/handoff/README.md`. After every meaningful task, give Keith a copy-paste report in one Markdown code block (template: `docs/handoff/TEMPLATE.md`) and save a dated copy in `docs/handoff/`. Review ChatGPT's recommendations against the real code and state disagreements. No secrets in reports.
