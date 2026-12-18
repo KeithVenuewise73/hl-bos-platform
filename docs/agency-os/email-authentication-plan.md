@@ -2,32 +2,51 @@
 
 Prepared 2026-12-18. **Nothing in this file has been applied.** All DNS records below were read from public DNS today (Google public resolver). Applying any change needs the owner's approval and access to wherever each domain's DNS is managed, which I do not know and cannot see.
 
-## Which domains
+## Domains (confirmed by the owner, 2026-12-18)
 
-The four domains named in the earlier audits (docs 76-83) are, from the documents' text: `hermanlegacygroup.com`, `hermansupplychainsolutions.com`, `venuewise.net`, `5starsportsmedia.com`. **This list is my reading of those documents. Please confirm it is the right four.**
+`hermanlegacygroup.com`, `hermansupplychainsolutions.com`, `venuewise.net`, `5starsportsmedia.com`.
+
+## Where DNS is managed
+
+All four use **Namecheap** name servers (`dns1.registrar-servers.com`, `dns2.registrar-servers.com`). Records are edited in Namecheap: Domain List, Manage, **Advanced DNS**. (The name servers show where DNS is hosted; they do not prove you control that Namecheap account, so confirm you can log in.)
 
 ## What public DNS shows today
 
-| Domain                         | Mail provider (MX)         | SPF                                   | DKIM (selector `google`) | DMARC       |
+| Domain                         | MX (mail provider)         | SPF                                   | DKIM (selector `google`) | DMARC       |
 | ------------------------------ | -------------------------- | ------------------------------------- | ------------------------ | ----------- |
 | hermanlegacygroup.com          | Google (`smtp.google.com`) | `v=spf1 include:_spf.google.com ~all` | Public key published     | **Missing** |
-| hermansupplychainsolutions.com | Google (aspmx)             | `v=spf1 include:_spf.google.com ~all` | Public key published     | **Missing** |
+| hermansupplychainsolutions.com | Google (aspmx, 5 records)  | `v=spf1 include:_spf.google.com ~all` | Public key published     | **Missing** |
 | venuewise.net                  | Google (`smtp.google.com`) | **Missing**                           | Public key published     | **Missing** |
-| 5starsportsmedia.com           | Google (aspmx)             | **Missing**                           | Public key published     | **Missing** |
+| 5starsportsmedia.com           | Google (aspmx, 5 records)  | **Missing**                           | Public key published     | **Missing** |
 
-A published DKIM key does not prove Google is actually signing mail. That is a setting in Google Workspace Admin ("Authenticate email"), which I cannot see. It must be checked there.
+No other DKIM selectors (selector1, selector2, k1, s1, default) and no MTA-STS records were found on any domain. A published DKIM key does not prove Google is signing mail: that is a switch in Google Workspace Admin, which I cannot see.
 
-## Proposed changes
+## Exact proposed records (NOT applied)
 
-1. **SPF** for `venuewise.net` and `5starsportsmedia.com`: add one TXT record at the domain root: `v=spf1 include:_spf.google.com ~all`.
-   - Impact: Google Workspace mail is unaffected. Mail sent from any other service using these domains (a newsletter tool, HubSpot, a website form, a payment provider) would be soft-failed until that service is added to the record. **Before applying, list every service that sends mail as each domain.** I cannot see this.
-2. **DMARC**, all four domains, **monitoring only first**: TXT at `_dmarc.<domain>`: `v=DMARC1; p=none; rua=mailto:<REPORT MAILBOX>; fo=1`
-   - Impact: `p=none` changes no delivery. It only produces reports. **I need a mailbox for the reports** (a new one such as dmarc-reports@ the domain is cleaner than a personal inbox).
+In Namecheap Advanced DNS, "Add new record", TTL Automatic:
+
+| #   | Domain(s)                           | Type | Host     | Value                                                 |
+| --- | ----------------------------------- | ---- | -------- | ----------------------------------------------------- |
+| 1   | venuewise.net, 5starsportsmedia.com | TXT  | `@`      | `v=spf1 include:_spf.google.com ~all`                 |
+| 2   | all four                            | TXT  | `_dmarc` | `v=DMARC1; p=none; rua=mailto:<REPORT MAILBOX>; fo=1` |
+
+Keep the existing `google-site-verification` TXT records. A domain may have only **one** SPF record, so do not add a second one to the two domains that already have it.
+
+## Impact on Google Workspace
+
+- **Record 1 (SPF):** Google Workspace mail is unaffected: Google's servers are what the record authorises. Mail sent as these domains from any _other_ service (newsletter tool, HubSpot, a web form, a payment provider) would be soft-failed by some receivers until that service is added. I cannot see which services send as these domains: please list them.
+- **Record 2 (DMARC, `p=none`):** monitoring only. It changes no delivery. It does start daily reports to the mailbox you name, which can be noisy; use a dedicated mailbox. **I need that address.**
+- No change to MX, DKIM or any existing record.
+
+## Staged path to enforcement
+
+1. Apply records 1 and 2 above (after your approval and after you list every service that sends mail as these domains).
+2. Read the DMARC reports for 2-4 weeks.
 3. **Tighten later, only on evidence:** after 2-4 weeks of clean reports, move to `p=quarantine; pct=25`, then 100, then `p=reject`. Each step is its own approval. Moving to quarantine or reject too early is the one way this change can hurt existing email, because legitimate senders not yet in SPF/DKIM would be blocked.
 4. **DKIM:** confirm signing is on in Google Workspace Admin for each domain. No DNS change expected.
 
 ## Open points
 
-- Where is DNS hosted for each domain (registrar, Cloudflare, Google Domains successor)? Needed to apply anything.
+- Confirm you can log in to the Namecheap account that holds the four domains.
 - Which other services send as these domains?
 - Cold outreach should start from a domain whose reputation you are willing to risk. Consider a separate sending domain rather than the main business domains. This is a business and counsel question.
