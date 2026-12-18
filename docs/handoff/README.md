@@ -4,11 +4,11 @@ Effective 2026-12-18. Applies to all Herman Legacy Group development projects un
 
 ## Roles
 
-| Who | Role |
-| --- | --- |
-| Keith Herman | CEO, product owner, final decision-maker |
-| ChatGPT | Strategy, business intelligence, research, product specification, independent implementation review |
-| Claude Code | Software engineering, architecture, development, testing, implementation |
+| Who          | Role                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| Keith Herman | CEO, product owner, final decision-maker                                                            |
+| ChatGPT      | Strategy, business intelligence, research, product specification, independent implementation review |
+| Claude Code  | Software engineering, architecture, development, testing, implementation                            |
 
 ## Mandatory task completion report
 
