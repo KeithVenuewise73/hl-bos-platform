@@ -49,3 +49,23 @@ After each statement the stored text was checksummed in Core and compared with t
 Final state: 126 history rows in total, none left holding placeholder-sized text.
 
 Rollback, if ever needed: set `statements` of each row back to `ARRAY['-- applied from git 625c0f3 via controlled MCP deployment']` (0009–0014) or `ARRAY['-- applied from git 45c3418 via controlled MCP deployment']` (0015–0017).
+
+## Hosted rehearsal retry (2026-12-19)
+
+One temporary branch, `agency-rehearsal-2`, created from Core after the repair and deleted the same day (confirmed by listing branches; only `agency-os-core`, `hlbos-m1-portfolio` and `main` remain). It ran roughly 1.3 hours on micro compute, about two cents at $0.01344/hr. The earlier first branch cost about the same.
+
+Result: the branch still ended in `MIGRATIONS_FAILED`, but it got much further.
+
+- Before the repair: stopped at 0019, with the events, entitlements, integrations, ai, workflows, billing and visibility schemas missing.
+- After the repair: all those schemas were created, 30 history entries were recorded (through `dma_0001_foundation`), and the replay stopped at the next one, `dma_0002_seed`.
+- Cause of the new stop: `dma_0002_seed` is a data seed, not a schema change. It inserts rows that belong to the real owner account and the real `hscs-government` tenant, which do not exist on a branch created without data. It fails there.
+
+What this tells us:
+
+1. The history repair worked: the 0019 blocker is gone.
+2. A branch replays Core's recorded history (126 entries), not the repository's 68 migration files. Many entries (the `dma_*`, `disco_*`, `jobscout_*` and other series) are not in the repository at all, so a branch cannot test the repository lineage.
+3. Any later seed migration that depends on production rows would stop the replay the same way.
+
+Not done on the hosted branch: database tests, permission checks, rollback and restore rehearsal. The local PostgreSQL replay of 0001–0017 (clean) and the local pgTAP suite remain the only executed rehearsal evidence.
+
+Options for Keith: (C) rely on the local replay plus CI's Supabase stack for the repository lineage; or (D) separately approve making the data-dependent seed entries in Core's history safe to replay, which is another history edit and needs its own comparison first.
