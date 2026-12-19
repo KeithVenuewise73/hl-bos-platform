@@ -162,8 +162,9 @@ describe("repository scan (ground truth)", () => {
     // approved photos to the owner's Instagram and Facebook) and 0059 (a large copy of
     // each photo, offered as a download) and 0060 (short video clips beside the photos) and 0061
     // (the photo shop; unapplied to any project), and 0062-0068 (Agency OS database foundation;
-    // verified on a disposable branch only, unapplied to production).
-    expect(inv.migrations.length).toBe(68);
+    // verified on a disposable branch only, unapplied to production), and 0069 (AI budget
+    // reservations; written and tested locally, unapplied to any project).
+    expect(inv.migrations.length).toBe(69);
     expect(inv.edgeFunctions).toContain("ai-gateway");
     expect(inv.edgeFunctions).not.toContain("tests");
     expect(inv.apps).toEqual(
