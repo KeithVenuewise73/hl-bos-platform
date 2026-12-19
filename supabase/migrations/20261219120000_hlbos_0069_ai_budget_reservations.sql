@@ -23,7 +23,7 @@
 -- is billed is UNVERIFIED; the function should call finish_run_unknown for ambiguous failures before live AI is enabled.
 -- Live AI stays disabled. Core has 0 budgets and 0 runs today, so the new constraint cannot conflict with existing data.
 --
--- rollback (restores the 0012 behaviour; run in this order):
+-- rollback: (restores the 0012 behaviour; run in this order)
 --   drop function if exists ai.resolve_unsettled(bigint, numeric);
 --   drop function if exists ai.finish_run_unknown(bigint);
 --   drop function if exists ai.committed_usd(uuid);
