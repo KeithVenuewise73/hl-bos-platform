@@ -23,3 +23,4 @@ export * from "./db-repository.ts";
 export * from "./agents.ts";
 export * from "./mock-ai.ts";
 export * from "./rd-agent.ts";
+export * from "./sm-agent.ts";
