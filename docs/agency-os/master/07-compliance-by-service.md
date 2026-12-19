@@ -12,6 +12,20 @@ No legal reviewer is appointed. Nothing is cleared. This page says **which open 
 
 ## Items by service (items not listed for a service do not apply to it)
 
+| Service                                   | Items to clear before selling it |
+| ----------------------------------------- | -------------------------------- |
+| HSCS Operations Assessment $495           | 10, 16, 19, 21, 22               |
+| Driver recruitment                        | 9, 10, 13, 16, 20, 22            |
+| Basic hosting $49                         | 10, 14, 16, 20                   |
+| Managed digital presence $199             | 10, 14, 16, 20                   |
+| Website $995                              | 10, 15, 16, 20                   |
+| Consulting / custom AI / Venuewise custom | 10, 16, 17, 20                   |
+| Email outreach (any service)              | 1, 2, 4, 7, 8, 11, 12, 18        |
+
+(`serviceReadiness`). Readiness is advisory for selling: it tells the console what is open; it does not itself block development.
+
+## Items by service (items not listed for a service do not apply to it)
+
 | Service                                   | Items that must be cleared before selling it                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------------ |
 | HSCS Operations Assessment $495           | 10 (terms), 16 (tax), 19 (assessment wording), 21 (online payment), 22 (intake form) |
