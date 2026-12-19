@@ -27,3 +27,25 @@ Date: 2026-12-19. Nothing was applied to any hosted database. Core was only read
 ## Not done
 
 The history repair (nine UPDATE statements on `supabase_migrations.schema_migrations`) is prepared but NOT applied. It needs Keith's explicit approval.
+
+## Applied (2026-12-19, with Keith's explicit approval)
+
+The history repair was applied to Core, one migration at a time, as nine guarded UPDATE statements on `supabase_migrations.schema_migrations`. Each statement only changed a row whose recorded text was still the 57-character placeholder. No schema object, policy, function or data row was created or changed.
+
+After each statement the stored text was checksummed in Core and compared with the repository file. All nine matched exactly:
+
+| Migration | md5 (Core = repo file)           |
+| --------- | -------------------------------- |
+| 0009      | a979f84157291809ae324dd003af2254 |
+| 0010      | 5ac137db588e3b974869dd9a4309b10a |
+| 0011      | 492ff8d610389e56bbbb2d5a958f8f09 |
+| 0012      | 5588dadc4e38bead3ff2f9e6009c93c9 |
+| 0013      | efc95e0547cc744d2d944e4996ef9e03 |
+| 0014      | 7a07b70b0bccbfaa197d1f6863385713 |
+| 0015      | 4919742e53b553807eea080a090a1f8a |
+| 0016      | b93052fa562af8162349c2f7c49bed28 |
+| 0017      | 4b5604c0320c8b6643a1163453aef3ef |
+
+Final state: 126 history rows in total, none left holding placeholder-sized text.
+
+Rollback, if ever needed: set `statements` of each row back to `ARRAY['-- applied from git 625c0f3 via controlled MCP deployment']` (0009–0014) or `ARRAY['-- applied from git 45c3418 via controlled MCP deployment']` (0015–0017).
