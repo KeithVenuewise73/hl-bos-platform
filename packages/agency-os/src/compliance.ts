@@ -249,3 +249,112 @@ export const COMPLIANCE_MATRIX: ComplianceItem[] = [
 
 export const blockedBy = (b: Block): ComplianceItem[] =>
   COMPLIANCE_MATRIX.filter((i) => i.blocks.includes(b));
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Which items apply to which kind of work, so one unresolved question does not stop unrelated work.
+// Example: New York employment-agency licensing (item 13) matters to driver recruitment only. It does not block
+// selling the $495 assessment, building a website, or emailing a consulting prospect.
+// This is a work-sorting aid for counsel, not legal advice. Where it is unclear whether an item applies, it is listed
+// as applying (the cautious choice) and noted in docs/agency-os/master/07-compliance-by-service.md for counsel.
+// ---------------------------------------------------------------------------------------------------------------------
+export const SCOPES = [
+  "email_outreach", // any email a person sends to a prospect
+  "phone_outreach",
+  "sourcing", // collecting prospect data from public sources or lists
+  "ai_imports", // importing exports from AI discovery tools
+  "all_paid", // anything sold for money
+  "online_payment", // collecting payment through a provider
+  "intake_form", // a public page that collects a business's details
+  "contracts", // agreements signed or accepted electronically
+  "assessment",
+  "website",
+  "hosting",
+  "custom_quote",
+  "recruitment",
+] as const;
+export type Scope = (typeof SCOPES)[number];
+
+export const ITEM_SCOPES: Record<number, Scope[]> = {
+  1: ["email_outreach"],
+  2: ["email_outreach"],
+  3: ["phone_outreach"],
+  4: ["sourcing", "email_outreach"],
+  5: ["sourcing"],
+  6: ["ai_imports"],
+  7: ["email_outreach"],
+  8: ["email_outreach"],
+  9: ["recruitment"],
+  10: ["all_paid"],
+  11: ["email_outreach"],
+  12: ["email_outreach", "sourcing"],
+  13: ["recruitment"],
+  14: ["hosting"],
+  15: ["website"],
+  16: ["all_paid"],
+  17: ["custom_quote"],
+  18: ["email_outreach"],
+  19: ["assessment"],
+  20: ["contracts"],
+  21: ["online_payment"],
+  22: ["intake_form"],
+};
+
+export type ServiceKey =
+  | "hscs_assessment"
+  | "hscs_consulting_custom"
+  | "website"
+  | "hosting_basic"
+  | "managed_presence"
+  | "driver_recruitment"
+  | "venuewise_custom"
+  | "custom_ai";
+
+/** What must be cleared before a person SELLS and delivers each service (separate from emailing prospects). */
+export const SERVICE_SCOPES: Record<ServiceKey, Scope[]> = {
+  hscs_assessment: ["all_paid", "assessment", "online_payment", "intake_form"],
+  hscs_consulting_custom: ["all_paid", "custom_quote", "contracts"],
+  website: ["all_paid", "website", "contracts"],
+  hosting_basic: ["all_paid", "hosting", "contracts"],
+  managed_presence: ["all_paid", "hosting", "contracts"],
+  driver_recruitment: ["all_paid", "recruitment", "contracts", "intake_form"],
+  venuewise_custom: ["all_paid", "custom_quote", "contracts"],
+  custom_ai: ["all_paid", "custom_quote", "contracts"],
+};
+
+export interface Readiness {
+  ready: boolean;
+  /** Items still open for this scope, with the reason they matter. */
+  open: ComplianceItem[];
+  /** Items that apply and a reviewer has cleared. */
+  cleared: number[];
+}
+
+export function readinessFor(
+  scopes: readonly Scope[],
+  cleared: readonly number[],
+): Readiness {
+  const applies = COMPLIANCE_MATRIX.filter((i) =>
+    (ITEM_SCOPES[i.n] ?? []).some((s) => scopes.includes(s)),
+  );
+  const open = applies.filter((i) => !cleared.includes(i.n));
+  return {
+    ready: open.length === 0,
+    open,
+    cleared: applies.filter((i) => cleared.includes(i.n)).map((i) => i.n),
+  };
+}
+
+/** Readiness to SELL and deliver one service. An unresolved item for another service does not appear here. */
+export const serviceReadiness = (
+  service: ServiceKey,
+  cleared: readonly number[],
+): Readiness => readinessFor(SERVICE_SCOPES[service], cleared);
+
+/** Readiness to email prospects (any service). Recruitment licensing is deliberately not part of this. */
+export const emailOutreachReadiness = (cleared: readonly number[]): Readiness =>
+  readinessFor(["email_outreach"], cleared);
+
+/** Items an email-sending step needs a reviewer to have cleared. */
+export const EMAIL_OUTREACH_ITEMS: number[] = COMPLIANCE_MATRIX.filter((i) =>
+  (ITEM_SCOPES[i.n] ?? []).includes("email_outreach"),
+).map((i) => i.n);

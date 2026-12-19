@@ -30,6 +30,7 @@ import {
   importDiscoveries,
   logReply,
   markProposalSent,
+  EMAIL_OUTREACH_ITEMS,
   markSent,
   moveStage,
   parseDiscoveryCsv,
@@ -212,7 +213,11 @@ describe("H13 pipeline, revenue and forecast", () => {
     expect(() => moveStage(s, id, "contacted", ctx())).toThrow(/Nothing has been sent/);
     claimCompany(s, co, "hscs_consulting", ctx());
     const d = createDraft(s, { companyId: co, contactId: ct }, ctx());
-    s.settings = { ...s.settings, postalAddress: "1 Test Way" };
+    s.settings = {
+      ...s.settings,
+      postalAddress: "1 Test Way",
+      legalCleared: EMAIL_OUTREACH_ITEMS,
+    };
     decideDraft(s, d, true, ctx());
     markSent(s, d, undefined, ctx());
     moveStage(s, id, "contacted", ctx());
@@ -776,7 +781,7 @@ describe("H9 outreach writing", () => {
 describe("H11 follow-ups and sending limits", () => {
   function sent() {
     const { s, co, ct } = world();
-    s.settings = { postalAddress: "1 Test Way" };
+    s.settings = { postalAddress: "1 Test Way", legalCleared: EMAIL_OUTREACH_ITEMS };
     claimCompany(s, co, "hscs_consulting", ctx());
     const d = createDraft(s, { companyId: co, contactId: ct }, ctx());
     decideDraft(s, d, true, ctx());
@@ -838,7 +843,11 @@ describe("H11 follow-ups and sending limits", () => {
 
   it("enforces the daily sending limit", () => {
     const { s, co } = world();
-    s.settings = { postalAddress: "1 Test Way", dailySendLimit: 1 };
+    s.settings = {
+      postalAddress: "1 Test Way",
+      dailySendLimit: 1,
+      legalCleared: EMAIL_OUTREACH_ITEMS,
+    };
     for (const [i, email] of ["a@x.example", "b@x.example"].entries()) {
       addContact(s, { companyId: co, email, source: "test" }, ctx());
       void i;
