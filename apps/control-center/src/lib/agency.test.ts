@@ -1,4 +1,4 @@
-import { MemoryRepository } from "@hl-bos/agency-os";
+import { EMAIL_OUTREACH_ITEMS, MemoryRepository } from "@hl-bos/agency-os";
 import { describe, expect, it } from "vitest";
 
 import { actions, importCsv, prepared } from "./agency.ts";
@@ -38,6 +38,15 @@ describe("console wrappers over the Agency OS engine", () => {
     const id = (await repo.load()).drafts[0]!.id;
     expect((await prepared(repo, id)) as object).toHaveProperty("error");
     expect((await actions.decide(repo, id, true)).ok).toBe(true);
+    // No legal reviewer exists, so preparing is refused for that reason first, in plain words.
+    expect(await prepared(repo, id)).toHaveProperty(
+      "error",
+      expect.stringMatching(/legal reviewer/),
+    );
+    // Test fixture standing in for a reviewer having cleared the emailing items.
+    const cleared = await repo.load();
+    cleared.settings = { legalCleared: EMAIL_OUTREACH_ITEMS };
+    await repo.save(cleared);
     expect(await prepared(repo, id)).toHaveProperty(
       "error",
       expect.stringMatching(/postal address/),
@@ -47,6 +56,7 @@ describe("console wrappers over the Agency OS engine", () => {
       senderTitle: "T",
       postalAddress: "1 Test Way",
     });
+    expect((await repo.load()).settings?.legalCleared).toEqual(EMAIL_OUTREACH_ITEMS); // saving sender details keeps clearances
     const out = await prepared(repo, id);
     expect(out).toHaveProperty("body", expect.stringContaining("1 Test Way"));
     expect((await actions.sent(repo, id, 5, "")).ok).toBe(true);

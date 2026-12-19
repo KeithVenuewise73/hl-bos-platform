@@ -20,6 +20,7 @@ import {
   loadFmcsa,
   logReply,
   mapFmcsa,
+  EMAIL_OUTREACH_ITEMS,
   markSent,
   parseCsv,
   parseProspectCsv,
@@ -413,7 +414,11 @@ describe("H3 score (qualification model 0.2)", () => {
 describe("H4/H5 drafts and workflow", () => {
   function ready() {
     const { s, ids } = loaded();
-    s.settings = { postalAddress: "1 Test Way, Buffalo, NY 14201" };
+    // Test fixture: stands in for a legal reviewer having cleared emailing items. No reviewer exists in reality.
+    s.settings = {
+      postalAddress: "1 Test Way, Buffalo, NY 14201",
+      legalCleared: EMAIL_OUTREACH_ITEMS,
+    };
     const ct = s.contacts.find((c) => c.companyId === ids["acme"])!;
     return { s, ids, ct };
   }

@@ -170,6 +170,7 @@ export async function assist(
   kind: AssistKind,
   now: Date,
   servicesNamed: string[],
+  attribution: { agent?: string; taskId?: string } = {},
 ): Promise<AiOutcome<AssistResult>> {
   const c = s.companies.find((x) => x.id === companyId);
   if (!c) throw new Error("Unknown company.");
@@ -178,6 +179,8 @@ export async function assist(
     s,
     provider,
     {
+      ...(attribution.agent ? { agent: attribution.agent } : {}),
+      ...(attribution.taskId ? { taskId: attribution.taskId } : {}),
       purpose: `assist:${kind}`,
       system: SYSTEM,
       prompt: prompt(kind, c, servicesNamed),

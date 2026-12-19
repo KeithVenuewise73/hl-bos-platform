@@ -20,3 +20,8 @@ export * from "./catalog.ts";
 export * from "./ai-assist.ts";
 export * from "./compliance.ts";
 export * from "./db-repository.ts";
+export * from "./agents.ts";
+export * from "./mock-ai.ts";
+export * from "./rd-agent.ts";
+export * from "./sm-agent.ts";
+export * from "./discovery-profile.ts";

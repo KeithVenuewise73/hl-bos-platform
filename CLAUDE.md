@@ -60,13 +60,14 @@ Keith clicks Send to GitHub  ->  CI runs  ->  console shows plain-English result
 
 ## Where things are
 
-|                     |                                                                                                     |
-| ------------------- | --------------------------------------------------------------------------------------------------- |
-| Console             | `apps/control-center` — runs locally only; see its README                                           |
-| Database            | `supabase/migrations` (0001–0006), `supabase/tests` (77 tests)                                      |
-| Milestone state     | `.hlbos/milestone.json` — the console reads this; keep it true                                      |
-| Failure translation | `apps/control-center/src/lib/translate.ts` — add a rule whenever a new failure surfaces jargon      |
-| Portfolio truth     | `apps/control-center/src/lib/registry.ts` — a product moves off `not-started` only when it has code |
+|                      |                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Console              | `apps/control-center` — runs locally only; see its README                                                                                        |
+| Database             | `supabase/migrations` (0001–0006), `supabase/tests` (77 tests)                                                                                   |
+| Agency master record | `docs/agency-os/master/` — plan, status tracker, backlog, decision register, branch reconciliation. One Agency build; update it after every task |
+| Milestone state      | `.hlbos/milestone.json` — the console reads this; keep it true                                                                                   |
+| Failure translation  | `apps/control-center/src/lib/translate.ts` — add a rule whenever a new failure surfaces jargon                                                   |
+| Portfolio truth      | `apps/control-center/src/lib/registry.ts` — a product moves off `not-started` only when it has code                                              |
 
 ## Standing constraints
 
@@ -74,3 +75,7 @@ Keith clicks Send to GitHub  ->  CI runs  ->  console shows plain-English result
 - **No migration is applied without explicit approval.** Not to production, not anywhere.
 - **TypeScript is pinned at 6.0.3.** Do not "fix" it — see `docs/architecture/dependency-policy.md`.
 - **The legacy Supabase project is out of scope** and unreachable. It has open security findings; do not touch it without an approved plan.
+
+## AI collaboration protocol
+
+Keith (CEO), ChatGPT (strategy, research, specs, independent review) and Claude Code (engineering) work together under `docs/handoff/README.md`. After every meaningful task, give Keith a copy-paste report in one Markdown code block (template: `docs/handoff/TEMPLATE.md`) and save a dated copy in `docs/handoff/`. Review ChatGPT's recommendations against the real code and state disagreements. No secrets in reports.

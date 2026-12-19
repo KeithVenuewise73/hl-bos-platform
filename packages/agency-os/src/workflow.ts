@@ -8,6 +8,7 @@ import {
 } from "./draft.ts";
 import { priorityOf } from "./score.ts";
 import type { Ctx } from "./import.ts";
+import { emailOutreachReadiness } from "./compliance.ts";
 import type { AgencyState, Draft } from "./types.ts";
 
 const DAY = 86_400_000;
@@ -248,6 +249,21 @@ export function decideDraft(
  * The text Keith copies into his own mailbox. The system sends nothing; this only prepares an approved draft.
  * Refuses unless approved, unsuppressed, and a postal address is on file.
  */
+/**
+ * Real outreach is blocked until the legal reviewer has cleared every item that applies to emailing prospects
+ * (settings.legalCleared). Drafting and approving stay open; this guards the step that produces text to send and the step
+ * that records a send. Items for other work (for example employment-agency licensing) do not appear here.
+ */
+export function assertEmailOutreachCleared(s: AgencyState): void {
+  const r = emailOutreachReadiness(s.settings?.legalCleared ?? []);
+  if (!r.ready)
+    throw new Error(
+      `Outreach is blocked until a legal reviewer clears ${r.open.length} item(s) for emailing prospects: ${r.open
+        .map((i) => `#${i.n} ${i.item}`)
+        .join("; ")}. No reviewer has been appointed.`,
+    );
+}
+
 export function prepareForSending(
   s: AgencyState,
   draftId: string,
@@ -258,6 +274,7 @@ export function prepareForSending(
   );
   if (d.status !== "approved")
     throw new Error("Only an approved message can be prepared for sending.");
+  assertEmailOutreachCleared(s);
   const ct = must(
     s.contacts.find((x) => x.id === d.contactId),
     "Contact missing.",
@@ -285,6 +302,7 @@ export function markSent(
   );
   if (d.status !== "approved")
     throw new Error("Only an approved message can be marked as sent.");
+  assertEmailOutreachCleared(s);
   const ct = s.contacts.find((x) => x.id === d.contactId);
   if (ct?.email && s.suppressions.some((x) => x.email === ct.email))
     throw new Error("This contact is on the suppression list.");

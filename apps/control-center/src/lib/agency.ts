@@ -201,6 +201,7 @@ export const actions = {
   ) =>
     run(repo, (s) => {
       s.settings = {
+        ...s.settings, // keep AI, caps and legal clearances; only the sender details change
         senderName: v.senderName.trim().slice(0, 80),
         senderTitle: v.senderTitle.trim().slice(0, 120),
         postalAddress: v.postalAddress.trim().slice(0, 300),

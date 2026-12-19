@@ -32,3 +32,22 @@ export interface AiProvider {
 // In production this reads Supabase Vault; in tests it is never called because
 // the mock provider needs no credential.
 export type SecretResolver = (vaultRef: string) => Promise<string>;
+
+/**
+ * A provider failure that says whether the request was billed.
+ *   "no"       the provider confirmed it did not process the request (also: no request was made at all)
+ *   "unknown"  a timeout or error where billing cannot be known. THIS IS THE DEFAULT: whether a rejected provider call
+ *              is billed has not been verified, so no adapter may assume it was not.
+ *   {tokens}   the provider reported usage for the failed request, so it was billed for that
+ */
+export type Billed = "no" | "unknown" | { inputTokens: number; outputTokens: number };
+
+export class ProviderError extends Error {
+  constructor(
+    message: string,
+    readonly billed: Billed = "unknown",
+  ) {
+    super(message);
+    this.name = "ProviderError";
+  }
+}

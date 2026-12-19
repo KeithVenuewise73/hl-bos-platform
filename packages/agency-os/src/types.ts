@@ -65,11 +65,19 @@ export interface Company {
 }
 
 export type Pipeline =
-  "hscs_consulting" | "hscs_driver_recruitment" | "herman_legacy_digital";
+  | "hscs_consulting"
+  | "hscs_driver_recruitment"
+  | "herman_legacy_digital"
+  | "hlg_bti"
+  | "venuewise_sports_intelligence"
+  | "five_star_sports_media";
 export const PIPELINES: Pipeline[] = [
   "hscs_consulting",
   "hscs_driver_recruitment",
   "herman_legacy_digital",
+  "hlg_bti",
+  "venuewise_sports_intelligence",
+  "five_star_sports_media",
 ];
 
 export interface Contact {
@@ -174,6 +182,8 @@ export interface AgencyState {
   opportunities?: Opportunity[];
   revenue?: RevenueEntry[];
   aiUsage?: AiUsage[];
+  /** AI employee work: queued, running, awaiting approval, done. See agents.ts. */
+  agentTasks?: import("./agents.ts").AgentTask[];
   /** Owner edits and approvals of launch offers, by offer id. Environment-local; activates nothing in production. */
   catalog?: Record<string, import("./catalog.ts").Offer>;
   proposals?: Proposal[];
@@ -191,6 +201,12 @@ export interface AgencyState {
     /** Services a person has cleared for mention in outreach (by catalog id). */
     outreachServices?: string[];
     ai?: Partial<AiBudget>;
+    /** Owner-edited close probabilities by stage (0 to 1). Missing stages use the planning defaults. */
+    stageProbability?: Partial<Record<Stage, number>>;
+    /** Monthly AI spend cap per AI employee, in cents. Missing means only the overall AI budget applies. */
+    agentMonthlyCapCents?: Record<string, number>;
+    /** Legal-matrix item numbers a named reviewer has cleared (compliance.ts). Empty until a reviewer is appointed. */
+    legalCleared?: number[];
   };
 }
 
@@ -255,6 +271,7 @@ export const STAGES = [
   "meeting_scheduled",
   "proposal_submitted",
   "negotiation",
+  "verbal_agreement",
   "closed_won",
   "closed_lost",
   "nurture",
@@ -329,6 +346,10 @@ export interface AiBudget {
   enabled: boolean;
   dailyCalls: number;
   dailyCostCents: number;
+  /** Hard monthly spend limit in cents. Never above APPROVED_MONTHLY_CEILING_CENTS. */
+  monthlyCostCents: number;
+  /** Percent of the monthly limit at which a warning shows. */
+  alertAtPercent: number;
   maxOutputTokens: number;
   model: string;
   /** What the provider charges, in cents per million tokens. Set by a person; AI stays off until both are set so cost can be tracked. */
@@ -339,6 +360,8 @@ export interface AiBudget {
 export interface AiUsage {
   at: string;
   purpose: string;
+  /** Which AI employee (or tool) caused this spend. Unattributed spend shows as "unassigned". */
+  agent?: string;
   provider: string;
   model: string;
   inputTokens: number;
@@ -346,6 +369,19 @@ export interface AiUsage {
   costCents: number;
   /** True when the template or rules answered instead, with the reason. */
   fellBack?: string;
+  /** Unique id so a person can resolve an unsettled entry. */
+  id?: string;
+  /**
+   * reserved: the worst-case cost is held before the request is made. settled: actual tokens recorded.
+   * unsettled: the request failed in a way where billing is unknown; the reservation stays counted until a person
+   * resolves it. released: the provider confirmed it did not process the request; nothing is counted.
+   * Entries from before this field existed have no status and count their recorded cost.
+   */
+  status?: "reserved" | "settled" | "unsettled" | "released";
+  /** The worst-case cost held for this request, in cents. */
+  reservedCents?: number;
+  /** The agent task that caused this spend, so cost can be attributed to one piece of work. */
+  taskId?: string;
 }
 
 export type ProposalStatus = "draft" | "approved" | "sent" | "accepted" | "declined";
