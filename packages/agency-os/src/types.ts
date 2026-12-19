@@ -182,6 +182,8 @@ export interface AgencyState {
   opportunities?: Opportunity[];
   revenue?: RevenueEntry[];
   aiUsage?: AiUsage[];
+  /** AI employee work: queued, running, awaiting approval, done. See agents.ts. */
+  agentTasks?: import("./agents.ts").AgentTask[];
   /** Owner edits and approvals of launch offers, by offer id. Environment-local; activates nothing in production. */
   catalog?: Record<string, import("./catalog.ts").Offer>;
   proposals?: Proposal[];
@@ -201,6 +203,10 @@ export interface AgencyState {
     ai?: Partial<AiBudget>;
     /** Owner-edited close probabilities by stage (0 to 1). Missing stages use the planning defaults. */
     stageProbability?: Partial<Record<Stage, number>>;
+    /** Monthly AI spend cap per AI employee, in cents. Missing means only the overall AI budget applies. */
+    agentMonthlyCapCents?: Record<string, number>;
+    /** Legal-matrix item numbers a named reviewer has cleared (compliance.ts). Empty until a reviewer is appointed. */
+    legalCleared?: number[];
   };
 }
 
@@ -374,6 +380,8 @@ export interface AiUsage {
   status?: "reserved" | "settled" | "unsettled" | "released";
   /** The worst-case cost held for this request, in cents. */
   reservedCents?: number;
+  /** The agent task that caused this spend, so cost can be attributed to one piece of work. */
+  taskId?: string;
 }
 
 export type ProposalStatus = "draft" | "approved" | "sent" | "accepted" | "declined";

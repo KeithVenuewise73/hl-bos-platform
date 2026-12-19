@@ -22,6 +22,8 @@ export const APPROVED_MONTHLY_CEILING_CENTS = 5_000;
 export interface AiRequest {
   /** The AI employee making the request, for cost attribution. */
   agent?: string;
+  /** The agent task this request belongs to, for per-task cost attribution. */
+  taskId?: string;
   purpose: string;
   system: string;
   prompt: string;
@@ -178,6 +180,7 @@ function noteFallback(
     at: now.toISOString(),
     purpose: req.purpose,
     ...(req.agent ? { agent: req.agent } : {}),
+    ...(req.taskId ? { taskId: req.taskId } : {}),
     provider: "none",
     model: b.model,
     inputTokens: 0,
@@ -229,6 +232,7 @@ export async function runAi<T>(
     at: now.toISOString(),
     purpose: req.purpose,
     ...(req.agent ? { agent: req.agent } : {}),
+    ...(req.taskId ? { taskId: req.taskId } : {}),
     provider: provider.name,
     model: b.model,
     inputTokens: 0,
