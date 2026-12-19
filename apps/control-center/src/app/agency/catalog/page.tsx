@@ -32,7 +32,7 @@ export default async function CatalogPage({
           <Card
             key={o.id}
             title={o.name}
-            sub={`${o.status === "approved" ? `Approved by ${o.approvedBy}` : "Provisional: not approved"} · service: ${o.serviceId.replace(/_/g, " ")}`}
+            sub={`${o.status === "approved" ? `Approved by ${o.approvedBy}` : "Provisional: not approved"}${o.customQuote ? " · custom quote (no list price)" : ""} · service: ${o.serviceId.replace(/_/g, " ")}`}
           >
             <form
               action={offerSaveAction}

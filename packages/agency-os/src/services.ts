@@ -179,6 +179,24 @@ export const SERVICES: Service[] = [
     signals: ["manual", "spreadsheet", "paper", "re-enter", "data entry"],
     areas: ["pain", "inefficiency", "technology_change"],
   },
+  {
+    id: "venuewise_hockey_iq",
+    name: "Venuewise Hockey IQ",
+    pipeline: "venuewise_sports_intelligence",
+    status: "provisional",
+    pitch: "hockey game analysis and player development insight",
+    signals: ["hockey", "youth hockey", "hockey club", "hockey association"],
+    areas: ["pain", "technology_change", "inefficiency"],
+  },
+  {
+    id: "venuewise_facilityhuddle",
+    name: "Venuewise FacilityHuddle",
+    pipeline: "venuewise_sports_intelligence",
+    status: "provisional",
+    pitch: "scheduling and operations for athletic facilities",
+    signals: ["ice rink", "arena scheduling", "facility scheduling", "sports facility"],
+    areas: ["pain", "inefficiency", "technology_change"],
+  },
 ];
 
 export type Confidence = "verified" | "inferred";

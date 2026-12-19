@@ -266,7 +266,8 @@ describe("H13 pipeline, revenue and forecast", () => {
     let f = forecast(s);
     expect(f).toMatchObject({
       potentialCents: 1_500_000,
-      weightedCents: 20_000 + 250_000,
+      // deal "a" has no probability set, so the Discovered default (5%) applies: 5% of $10,000 = $500
+      weightedCents: 50_000 + 250_000,
       unestimated: 1,
       openOpportunities: 3,
       contractedCents: 0,
