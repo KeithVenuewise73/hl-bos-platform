@@ -2,7 +2,7 @@
 
 -- HL-BOS 0069: worst-case budget reservations in the database.
 begin;
-select plan(18);
+select plan(20);
 select tests.seed();
 
 -- a priced test model (the seeded claude-latest is inactive; this one is $1 / $2 per 1,000 tokens)
@@ -67,7 +67,17 @@ select throws_ok($$ select ai.finish_run(current_setting('t.pending_run')::bigin
   '42501', null, 't_other_tenant_cannot_finish_run');
 select tests.logout();
 
--- 7. the approved $50 ceiling cannot be exceeded
+-- 7. the ai-gateway calls begin_run by NAME (PostgREST named parameters): prove the names match this migration
+select tests.login_as(tests.uid('owner_b'));
+select lives_ok($$ select ai.begin_run(p_tenant => tests.uid('tenant_b'), p_prompt => 'seo-content', p_version => 1,
+  p_model => 'mock-model', p_correlation => null, p_max_input_tokens => 500, p_max_output_tokens => 500) $$,
+  't_gateway_named_arguments_match');
+-- and a gateway from before 0069 (five arguments) still works for an unpriced model, but is refused for a priced one
+select lives_ok($$ select ai.begin_run(p_tenant => tests.uid('tenant_b'), p_prompt => 'seo-content', p_version => 1,
+  p_model => 'mock-model', p_correlation => null) $$, 't_old_gateway_call_works_for_unpriced_model');
+select tests.logout();
+
+-- 8. the approved $50 ceiling cannot be exceeded
 select throws_ok($$ insert into ai.budgets (tenant_id, period, limit_usd) values (tests.uid('tenant_b'),'month',50.01) $$,
   '23514', null, 't_budget_cannot_exceed_approved_ceiling');
 

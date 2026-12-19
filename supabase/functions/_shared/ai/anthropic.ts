@@ -4,6 +4,7 @@
 // exercised in V0 validation (no live credential). When a key is granted at
 // deploy, ai.providers row 'anthropic' is set is_active=true and this adapter
 // becomes selectable by the gateway. Default model tier: latest Claude family.
+import { ProviderError } from "./provider.ts";
 import type {
   AiProvider,
   GenerateRequest,
@@ -36,7 +37,8 @@ export class AnthropicProvider implements AiProvider {
     if (!resp.ok) {
       // Provider-failure handling: surface a typed error; the gateway marks the
       // ai.run 'failed' and never records a fabricated success.
-      throw new Error(`anthropic_error:${resp.status}`);
+      // Billing for a failed request is UNVERIFIED, so it is reported as unknown (never as "not billed").
+      throw new ProviderError(`anthropic_error:${resp.status}`, "unknown");
     }
     const data = await resp.json();
     const usage = data.usage ?? { input_tokens: 0, output_tokens: 0 };

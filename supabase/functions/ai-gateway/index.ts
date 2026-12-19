@@ -1,14 +1,13 @@
 // ai-gateway — the single authenticated door to every model (Stage A V0 scaffolding).
 //
-// Flow: authenticate -> ai.begin_run (enforces ai.run.create + budget) -> select
-// provider adapter by ai.providers.kind -> generate -> compute cost from
-// ai.models pricing -> ai.finish_run (records real tokens+cost, accrues budget,
-// emits ai.run.completed). Provider failure marks the run 'failed' — never a
-// fabricated success.
+// Flow: authenticate -> ai.begin_run (enforces ai.run.create, reserves the worst case against the
+// budget) -> select provider adapter by ai.providers.kind -> generate -> compute cost from ai.models
+// pricing -> ai.finish_run (real tokens + cost) or ai.finish_run_unknown (billing cannot be known).
+// The money rules live in _shared/ai/gateway-core.ts and are tested without a network.
 //
-// V0 status: STRUCTURAL SCAFFOLDING, not deployed. The DB-side lifecycle
-// (begin_run/finish_run/budget) is fully validated by pgTAP; this wiring is the
-// deploy-time surface. With no live key, only the mock provider is selectable.
+// Needs migration 0069 for the reservation and unknown-billing functions. NOT DEPLOYED, and must not be
+// deployed before 0069 is applied (see docs/agency-os/master/06-ai-gateway-remediation-plan.md).
+// With no live key, only the mock provider is selectable.
 //
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -16,8 +15,8 @@ import type { AiProvider } from "../_shared/ai/provider.ts";
 import { MockProvider } from "../_shared/ai/mock.ts";
 import { AnthropicProvider } from "../_shared/ai/anthropic.ts";
 import { redact } from "../_shared/ai/redact.ts";
-import { validateStructuredOutput } from "../_shared/ai/structured.ts";
-import { withRetry } from "../_shared/ai/retry.ts";
+import { handleGateway } from "../_shared/ai/gateway-core.ts";
+import { ProviderError } from "../_shared/ai/provider.ts";
 
 function resolverFor(admin: any): (ref: string) => Promise<string> {
   // Vault resolver: reads a secret by name from Supabase Vault. Never logs it.
@@ -29,7 +28,7 @@ function resolverFor(admin: any): (ref: string) => Promise<string> {
       .select("decrypted_secret")
       .eq("name", name)
       .single();
-    if (error || !data) throw new Error(`missing_secret:${name}`);
+    if (error || !data) throw new ProviderError(`missing_secret:${name}`, "no");
     return data.decrypted_secret as string;
   };
 }
@@ -44,14 +43,14 @@ async function pickProvider(
     .select("key, provider_key, input_cost, output_cost, is_active")
     .eq("key", modelKey)
     .single();
-  if (!model?.is_active) throw new Error("model_inactive");
+  if (!model?.is_active) throw new ProviderError("model_inactive", "no");
   const { data: prov } = await admin
     .schema("ai")
     .from("providers")
     .select("kind, is_active, credential_ref")
     .eq("key", model.provider_key)
     .single();
-  if (!prov?.is_active) throw new Error("provider_inactive");
+  if (!prov?.is_active) throw new ProviderError("provider_inactive", "no");
   const resolve = resolverFor(admin);
   const provider: AiProvider =
     prov.kind === "mock"
@@ -59,7 +58,7 @@ async function pickProvider(
       : prov.kind === "anthropic"
         ? new AnthropicProvider(prov.credential_ref, resolve)
         : (() => {
-            throw new Error(`provider_unsupported:${prov.kind}`);
+            throw new ProviderError(`provider_unsupported:${prov.kind}`, "no");
           })();
   return { provider, model };
 }
@@ -67,18 +66,7 @@ async function pickProvider(
 Deno.serve(async (req: Request) => {
   try {
     const jwt = req.headers.get("Authorization") ?? "";
-    const {
-      tenantId,
-      prompt,
-      promptKey,
-      promptVersion,
-      modelKey,
-      correlationId,
-      // optional runtime controls
-      expectJson, // when true, provider text must be valid JSON or the run fails
-      requiredKeys, // optional top-level keys the JSON must contain
-      retries, // total provider attempts (default 2 = one retry)
-    } = await req.json();
+    const body = await req.json();
 
     // caller-scoped client (RLS + auth.uid) for the run lifecycle RPCs
     const caller = createClient(
@@ -94,61 +82,44 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // begin_run enforces ai.run.create + budget; throws otherwise
-    const { data: runId, error: beErr } = await caller.schema("ai").rpc("begin_run", {
-      p_tenant: tenantId,
-      p_prompt: promptKey,
-      p_version: promptVersion,
-      p_model: modelKey,
-      p_correlation: correlationId ?? null,
-    });
-    if (beErr)
-      return new Response(JSON.stringify({ error: beErr.message }), { status: 403 });
-
-    try {
-      const { provider, model } = await pickProvider(admin, modelKey);
-      // Retry ONLY the provider call, inside the single pending run. begin_run
-      // already created exactly one run; finish_run below runs once. So a
-      // retried-then-succeeded call is one run, one completion — no duplication.
-      const out = await withRetry(
-        () => provider.generate({ model: modelKey, prompt }),
-        {
-          attempts: typeof retries === "number" ? retries : 2,
+    const res = await handleGateway(
+      {
+        beginRun: async (a) => {
+          const { data, error } = await caller.schema("ai").rpc("begin_run", {
+            p_tenant: a.tenant,
+            p_prompt: a.prompt,
+            p_version: a.version,
+            p_model: a.model,
+            p_correlation: a.correlation,
+            p_max_input_tokens: a.maxInputTokens,
+            p_max_output_tokens: a.maxOutputTokens,
+          });
+          return error ? { error: error.message } : { runId: data as number };
         },
-      );
-      // Structured-output gate: if JSON was requested, it must parse (and carry
-      // any required keys) or this is a FAILED run, not a success.
-      if (expectJson) {
-        validateStructuredOutput(out.text, { requiredKeys });
-      }
-      const cost =
-        out.inputTokens * Number(model.input_cost) +
-        out.outputTokens * Number(model.output_cost);
-      await caller.schema("ai").rpc("finish_run", {
-        p_run: runId,
-        p_input_tokens: out.inputTokens,
-        p_output_tokens: out.outputTokens,
-        p_cost_usd: cost,
-        p_status: "succeeded",
-      });
-      return new Response(JSON.stringify({ runId, text: out.text, costUsd: cost }), {
-        headers: { "content-type": "application/json" },
-      });
-    } catch (genErr) {
-      // provider failure OR invalid structured output: record the run as
-      // failed, never a fabricated success. Error text is redacted before it
-      // leaves the process, so a leaked key/token cannot ride out in the body.
-      await caller.schema("ai").rpc("finish_run", {
-        p_run: runId,
-        p_input_tokens: 0,
-        p_output_tokens: 0,
-        p_cost_usd: 0,
-        p_status: "failed",
-      });
-      return new Response(JSON.stringify({ runId, error: redact(String(genErr)) }), {
-        status: 502,
-      });
-    }
+        finishRun: async (a) => {
+          const { error } = await caller.schema("ai").rpc("finish_run", {
+            p_run: a.run,
+            p_input_tokens: a.inputTokens,
+            p_output_tokens: a.outputTokens,
+            p_cost_usd: a.costUsd,
+            p_status: a.status,
+          });
+          return error ? { error: error.message } : {};
+        },
+        finishRunUnknown: async (run) => {
+          const { error } = await caller
+            .schema("ai")
+            .rpc("finish_run_unknown", { p_run: run });
+          return error ? { error: error.message } : {};
+        },
+        pickProvider: (modelKey) => pickProvider(admin, modelKey),
+      },
+      body,
+    );
+    return new Response(JSON.stringify(res.body), {
+      status: res.status,
+      headers: { "content-type": "application/json" },
+    });
   } catch (e) {
     return new Response(JSON.stringify({ error: redact(String(e)) }), { status: 400 });
   }
