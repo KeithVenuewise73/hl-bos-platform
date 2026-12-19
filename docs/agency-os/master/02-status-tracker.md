@@ -65,3 +65,15 @@ Search for the 1,011 records, for the record: `grep` over the working tree; `git
 - $495 assessment methodology, deliverable template, intake and prepayment path
 - Live unsubscribe endpoint (matrix item 1), e-signature, online payment collection, retention schedule
 - Backup-restore rehearsal
+
+## Update 2026-12-19 (evening, commits a661ff6 .. latest on the branch)
+
+| Item                       | State                                                                                                                                                  | Evidence                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Outreach legal gate        | **Coded, tested, local.** Sending is refused in code until a reviewer clears items 1, 2, 4, 7, 8, 11, 12, 18. None cleared; no reviewer                | `compliance.ts`, `workflow.ts`, `compliance.test.ts` |
+| Compliance by service      | Coded, tested. Recruitment licensing (9, 13) blocks only recruitment                                                                                   | `07-compliance-by-service.md`                        |
+| Sales & Marketing employee | **Coded, tested, local, mock only.** Stages drafts; applying creates an unapproved draft; guards re-run on live state. Not run against real data       | `sm-agent.ts`, `sm-agent.test.ts`                    |
+| Driver recruitment audit   | **Blocked: application not found** in repo, PR #108 branch or Core                                                                                     | `08-driver-recruitment-audit.md`                     |
+| $495 package               | Drafted (delivery template, payment workflow). Stripe unconfirmed                                                                                      | `09-assessment-offer-package.md`                     |
+| Discovery export profiler  | **Coded, tested** on fictional data. Waiting for the real files. Finding: a 1,011-record file exceeds the 1,000 single-import cap, so it must be split | `discovery-profile.ts`                               |
+| Console approval inbox UI  | Not built                                                                                                                                              |                                                      |
