@@ -103,3 +103,10 @@ Nothing deployed. Console runs locally only.
 ## 17. Completion status
 
 Partially Complete. Coded and locally tested: items 2, 3, 4, 5 and part of 10. Blocked: item 1. Not started: 6, 7, 8, parts of 9. Realistic launch: first paid assessment is roughly 8–10 weeks after the open decisions are answered; this is an estimate, not a commitment. Nothing in this report is operational in production.
+
+## Update 2026-12-19
+
+- Option A applied to Core with Keith's approval: nine placeholder history rows (0009–0017) now hold the repository SQL, each verified by checksum. No schema, policy or data change. Details: `2026-12-19-option-a-comparison.md`.
+- Hosted rehearsal retried on one temporary branch (about two cents, deleted). The replay now passes the old 0019 blocker and stops at `dma_0002_seed`, a data seed that needs production rows. Keith chose option C.
+- Option C evidence (local PostgreSQL 16 with real pgTAP): all 68 migrations replay with 0 errors; 64 test files give 1,592 assertions ok, 0 not ok; rollback of 0068 and re-apply verified. Limits are listed in the comparison note. Restore-from-backup remains not rehearsed.
+- Status of section 13 item 1 (hosted rehearsal): closed as option C. Remaining blockers unchanged otherwise.

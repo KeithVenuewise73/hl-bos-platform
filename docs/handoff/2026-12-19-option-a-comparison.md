@@ -69,3 +69,22 @@ What this tells us:
 Not done on the hosted branch: database tests, permission checks, rollback and restore rehearsal. The local PostgreSQL replay of 0001–0017 (clean) and the local pgTAP suite remain the only executed rehearsal evidence.
 
 Options for Keith: (C) rely on the local replay plus CI's Supabase stack for the repository lineage; or (D) separately approve making the data-dependent seed entries in Core's history safe to replay, which is another history edit and needs its own comparison first.
+
+## Option C — rehearsal evidence (local, 2026-12-19; Keith chose option C)
+
+Environment: PostgreSQL 16.15 on this machine, the Supabase shim from `scripts/local-test`, real pgTAP (installed from the OS package), `extensions` on the database search path as in Supabase. Not a hosted Supabase project; see limits below.
+
+| Check                                                                                               | Result                                                                                              |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Replay of all 68 repository migrations (0001–0068), in order, unmodified                            | 0 errors                                                                                            |
+| pgTAP suite: 64 test files in `supabase/tests`                                                      | 1,592 assertions ok, 0 not ok, 0 errors                                                             |
+| Rollback rehearsal of migration 0068 (drop its 3 functions and 2 tables, per its own rollback note) | objects removed (0 functions, 0 tables), re-applied cleanly (3 and 2), its 16 tests then pass again |
+
+Permission verification is covered by the suite's own tests (tenant isolation, privilege escalation, audit and access, per-module permission tests); it was not repeated separately.
+
+Limits, stated plainly:
+
+- This is a local PostgreSQL, not a hosted Supabase project. Supabase-specific behaviour (managed roles, extensions, PostgREST, real auth) is emulated by the shim. CI's `Database tests (pgTAP)` job runs the same suite on the real local Supabase stack and has passed on this branch.
+- Only the latest migration's rollback was rehearsed, not every migration's.
+- Restore from backup was not rehearsed; that needs a hosted project.
+- Core's own history (126 entries, many not in this repository) was not replayed end to end; the hosted branch stops at the `dma_0002_seed` data seed.
