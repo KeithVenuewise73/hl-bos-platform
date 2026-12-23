@@ -1,0 +1,2206 @@
+[
+  {
+    "name": "Fleetio",
+    "vendor": "Fleetio",
+    "website": "https://www.fleetio.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": ["small fleets", "growing fleets"],
+    "description": "Maintenance-centred fleet software covering inspections, work orders, parts inventory and cost reporting, priced per vehicle.",
+    "primaryFunctionality": "Fleet maintenance management",
+    "features": [
+      "vehicle_maintenance",
+      "dvir_inspections",
+      "work_orders",
+      "parts_inventory",
+      "fuel_management",
+      "reporting_analytics",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Essential",
+        "amountUsd": 4,
+        "unit": "per_vehicle_month",
+        "asStated": "$4 per vehicle/month billed annually ($5 monthly)",
+        "sourceUrl": "https://www.fleetio.com/pricing"
+      },
+      {
+        "plan": "Professional",
+        "amountUsd": 7,
+        "unit": "per_vehicle_month",
+        "asStated": "$7 per vehicle/month, billed annually",
+        "sourceUrl": "https://www.fleetio.com/pricing"
+      },
+      {
+        "plan": "Premium",
+        "amountUsd": 10,
+        "unit": "per_vehicle_month",
+        "asStated": "$10 per vehicle/month, billed annually",
+        "sourceUrl": "https://www.fleetio.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Per vehicle; 5-vehicle minimum; monthly or annual (higher tiers annual)",
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 247,
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/fleetio-profile/reviews/"
+      },
+      {
+        "site": "G2",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 209,
+        "sourceUrl": "https://www.g2.com/products/fleetio/reviews?page=5"
+      }
+    ],
+    "strengths": [
+      "Centralizes tracking, maintenance and cost analysis",
+      "Ease of use and responsive support",
+      "Samsara integration praised"
+    ],
+    "weaknesses": [
+      "Per-asset pricing can get expensive for large fleets",
+      "Intermittent GPS data sync and bugs",
+      "Reporting and mobile sync could improve"
+    ],
+    "integrations": ["Samsara"],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.fleetio.com/pricing",
+        "title": "Fleetio Pricing & Plans",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/fleetio-profile/reviews/",
+        "title": "Fleetio Reviews - Software Advice",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.g2.com/products/fleetio/reviews?page=5",
+        "title": "Fleetio reviews - G2",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.fleetio.com/resources/press/fleetio-expands-offerings-to-elevate-fleet-maintenance-management-across",
+        "title": "Fleetio press release",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "Samsara",
+    "vendor": "Samsara",
+    "website": "https://www.samsara.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Connected fleet platform combining telematics, ELD, AI dash cameras, inspections and maintenance work orders.",
+    "primaryFunctionality": "Fleet telematics and safety",
+    "features": [
+      "gps_tracking",
+      "eld_hos_compliance",
+      "dash_cameras",
+      "dvir_inspections",
+      "vehicle_maintenance",
+      "work_orders",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available upon request",
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/samsara-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 1488,
+        "sourceUrl": "https://www.capterra.com/p/167543/Samsara-for-Fleets-0-00-6-23/"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 1066,
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/samsara-profile/"
+      }
+    ],
+    "strengths": ["Easy-to-use ELD", "Easy installation; dispatch and driver friendly"],
+    "weaknesses": [
+      "Customer service complaints",
+      "Contract terms caution",
+      "Some diagnostic and tracking accuracy issues"
+    ],
+    "integrations": ["Fleetio", "MaintainX", "Penske eDVIR", "open API"],
+    "aiCapabilities": ["AI Dash Cam", "AI Multicam"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.samsara.com/ca/guides/fleet-faq/is-there-one-platform-that-can-handle-both-fleet-tracking-and-maintenance",
+        "title": "Samsara FAQ",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/samsara-profile/",
+        "title": "Samsara - Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/167543/Samsara-for-Fleets-0-00-6-23/",
+        "title": "Samsara - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "Motive",
+    "vendor": "Motive",
+    "website": "https://gomotive.com",
+    "category": "fleet_management",
+    "industries": ["trucking", "logistics"],
+    "targetCustomers": [],
+    "description": "Platform combining ELD, GPS telematics, AI dash cameras, maintenance, dispatch and fuel cards.",
+    "primaryFunctionality": "ELD compliance, safety and telematics",
+    "features": [
+      "gps_tracking",
+      "eld_hos_compliance",
+      "dash_cameras",
+      "vehicle_maintenance",
+      "fuel_management",
+      "dispatch",
+      "driver_safety_scoring"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing mostly quote-based",
+        "sourceUrl": "https://www.capterra.com/p/138669/Motive/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 1689,
+        "sourceUrl": "https://www.capterra.com/p/138669/Motive/"
+      }
+    ],
+    "strengths": [
+      "Easy, reliable ELD compliance",
+      "Good video quality helps incident and claim review"
+    ],
+    "weaknesses": [
+      "Billing, refund and cancellation complaints",
+      "AI false positives",
+      "Can be costly for small companies"
+    ],
+    "integrations": ["EVO ELD", "ELLA by FleetHub AI"],
+    "aiCapabilities": ["AI detection of unsafe driving (phone use, close following)"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://gomotive.com/products/features/fleet-telematics/",
+        "title": "Motive Fleet Telematics",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/138669/Motive/",
+        "title": "Motive - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/138669/Motive/reviews/",
+        "title": "Motive reviews - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "Geotab (MyGeotab)",
+    "vendor": "Geotab",
+    "website": "https://www.geotab.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Open telematics platform with GPS tracking, maintenance, ELD, driver safety, fuel tools and an AI data assistant.",
+    "primaryFunctionality": "Telematics and fleet analytics",
+    "features": [
+      "gps_tracking",
+      "vehicle_maintenance",
+      "work_orders",
+      "dvir_inspections",
+      "eld_hos_compliance",
+      "driver_safety_scoring",
+      "fuel_management",
+      "route_planning",
+      "reporting_analytics",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available upon request",
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/my-geotab-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 279,
+        "sourceUrl": "https://www.g2.com/products/geotab/reviews"
+      },
+      {
+        "site": "Capterra",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 116,
+        "sourceUrl": "https://www.capterra.com/p/18289/MyGeotab/"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 100,
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/my-geotab-profile/"
+      }
+    ],
+    "strengths": [
+      "Open platform and marketplace",
+      "Natural-language data queries via Ace"
+    ],
+    "weaknesses": [
+      "Pricing steep for smaller fleets",
+      "Cluttered interface and learning curve"
+    ],
+    "integrations": ["Geotab Marketplace", "open API", "OEM integrations"],
+    "aiCapabilities": ["Geotab Ace generative AI assistant"],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.geotab.com/products/ace-ai-assistant/",
+        "title": "Geotab Ace",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://support.geotab.com/mygeotab/doc/product-guide",
+        "title": "MyGeotab product guide",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/my-geotab-profile/",
+        "title": "Geotab - Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/geotab/reviews",
+        "title": "Geotab reviews - G2",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.com/p/18289/MyGeotab/",
+        "title": "Geotab - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "Verizon Connect Reveal",
+    "vendor": "Verizon Connect",
+    "website": "https://www.verizonconnect.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "GPS fleet platform with AI dash cameras, ELD and DVIR tools, service reminders, dispatch and an integration marketplace.",
+    "primaryFunctionality": "GPS fleet tracking",
+    "features": [
+      "gps_tracking",
+      "dash_cameras",
+      "eld_hos_compliance",
+      "dvir_inspections",
+      "vehicle_maintenance",
+      "dispatch",
+      "asset_tracking",
+      "route_planning",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available upon request",
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/verizon-connect-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 3.3,
+        "outOf": 5,
+        "count": 1006,
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/verizon-connect-profile/"
+      }
+    ],
+    "strengths": ["Tracking and alerts praised"],
+    "weaknesses": [
+      "Long auto-renewing contracts hard to cancel",
+      "Customer support scored lowest",
+      "Hardware removal/transfer fees"
+    ],
+    "integrations": [
+      "ERP, payroll, fuel card and dispatch via API",
+      "Integration Marketplace"
+    ],
+    "aiCapabilities": ["AI dashcams"],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.verizonconnect.com/solutions/gps-fleet-tracking-software/",
+        "title": "GPS Fleet Tracking",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/verizon-connect-profile/",
+        "title": "Verizon Connect - Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://reveal-help.verizonconnect.com/hc/en-us/articles/17745278972435-Fees-for-Verizon-Connect-hardware-services",
+        "title": "Hardware service fees",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "Teletrac Navman TN360",
+    "vendor": "Teletrac Navman",
+    "website": "https://www.teletracnavman.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Fleet software with hours-of-service ELD, inspections, IFTA reporting, AI cameras, preventive maintenance and driver scoring.",
+    "primaryFunctionality": "Fleet compliance and telematics",
+    "features": [
+      "gps_tracking",
+      "eld_hos_compliance",
+      "dvir_inspections",
+      "vehicle_maintenance",
+      "dash_cameras",
+      "driver_safety_scoring",
+      "reporting_analytics",
+      "driver_management"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing not publicly available; request a quote",
+        "sourceUrl": "https://www.expertmarket.com/fleet-management/teletrac-navman-review"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [],
+    "strengths": ["Strong driver management features"],
+    "weaknesses": [
+      "No published pricing",
+      "Lacks some advanced hardware such as temperature monitoring",
+      "No free trial"
+    ],
+    "integrations": ["ProMiles"],
+    "aiCapabilities": ["AI dash cameras with driver coaching"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.teletracnavman.com/fleet-management-software/compliance",
+        "title": "Fleet Compliance",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.teletracnavman.com/fleet-management-software/video-telematics",
+        "title": "Video Telematics",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.expertmarket.com/fleet-management/teletrac-navman-review",
+        "title": "Teletrac Navman review - Expert Market",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Azuga Fleet",
+    "vendor": "Azuga",
+    "website": "https://www.azuga.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "GPS fleet platform with plug-in OBD-II tracker, driver scores and rewards, AI dashcams, maintenance alerts and asset tracking.",
+    "primaryFunctionality": "GPS tracking and driver safety",
+    "features": [
+      "gps_tracking",
+      "driver_safety_scoring",
+      "dash_cameras",
+      "vehicle_maintenance",
+      "asset_tracking",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "BasicFleet",
+        "amountUsd": 25,
+        "unit": "per_vehicle_month",
+        "asStated": "$25 per vehicle per month",
+        "sourceUrl": "https://tech.co/fleet-management/azuga-vehicle-tracking-review"
+      },
+      {
+        "plan": "SafeFleet",
+        "amountUsd": 30,
+        "unit": "per_vehicle_month",
+        "asStated": "$30 per vehicle per month",
+        "sourceUrl": "https://tech.co/fleet-management/azuga-vehicle-tracking-review"
+      },
+      {
+        "plan": "CompleteFleet",
+        "amountUsd": 35,
+        "unit": "per_vehicle_month",
+        "asStated": "$35 per vehicle per month",
+        "sourceUrl": "https://tech.co/fleet-management/azuga-vehicle-tracking-review"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Per vehicle, 36-month contract",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.3,
+        "outOf": 5,
+        "count": 301,
+        "sourceUrl": "https://www.capterra.com/p/153228/Azuga-Fleet/"
+      }
+    ],
+    "strengths": ["Published pricing", "24/7 phone support"],
+    "weaknesses": [
+      "36-month contracts",
+      "Cancellation fees and billing issues reported",
+      "Slow or vague support reported"
+    ],
+    "integrations": ["fuel card providers"],
+    "aiCapabilities": ["AI dual-facing dashcams"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.azuga.com/feeds/service/fleet-tracking",
+        "title": "Azuga Fleet Tracking",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://tech.co/fleet-management/azuga-vehicle-tracking-review",
+        "title": "Azuga review - Tech.co",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.com/p/153228/Azuga-Fleet/",
+        "title": "Azuga Fleet - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "GPS Trackit",
+    "vendor": "GPS Trackit (now operating as Zonar)",
+    "website": "https://gpstrackit.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Fleet tracking with geofences, dispatching, maintenance reminders, engine fault codes and AI dashcam bundles.",
+    "primaryFunctionality": "GPS fleet tracking",
+    "features": [
+      "gps_tracking",
+      "asset_tracking",
+      "dispatch",
+      "vehicle_maintenance",
+      "dash_cameras",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Fleet tracking (company device)",
+        "amountUsd": 24.99,
+        "unit": "per_vehicle_month",
+        "asStated": "$24.99 per vehicle monthly",
+        "sourceUrl": "https://fleetmarketplace.hubinternational.com/en/products/gps-fleet-tracking-management-198/"
+      },
+      {
+        "plan": "Fleet tracking (own device)",
+        "amountUsd": 19.99,
+        "unit": "per_vehicle_month",
+        "asStated": "$19.99 if you buy the device",
+        "sourceUrl": "https://fleetmarketplace.hubinternational.com/en/products/gps-fleet-tracking-management-198/"
+      },
+      {
+        "plan": "VidFleet dashcam bundles (from)",
+        "amountUsd": 39.99,
+        "unit": "per_vehicle_month",
+        "asStated": "$39.99 to $44.99 with company device",
+        "sourceUrl": "https://fleetmarketplace.hubinternational.com/en/products/gps-fleet-tracking-management-198/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Month-to-month or 12/24/36 months",
+    "reviews": [],
+    "strengths": ["Month-to-month option; discounts for longer terms"],
+    "weaknesses": ["ELD, dispatch and other features are paid add-ons"],
+    "integrations": ["open API"],
+    "aiCapabilities": ["AI-powered dashcam alerts"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://gpstrackit.com/solutions/fleet-management/",
+        "title": "GPS Trackit fleet management",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://fleetmarketplace.hubinternational.com/en/products/gps-fleet-tracking-management-198/",
+        "title": "GPS Trackit - HUB Fleet Marketplace",
+        "kind": "directory"
+      },
+      {
+        "url": "https://tech.co/fleet-management/gps-trackit-review",
+        "title": "GPS Trackit review - Tech.co",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Linxup",
+    "vendor": "Linxup",
+    "website": "https://www.linxup.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": ["small businesses"],
+    "description": "Small-business GPS vehicle and asset tracking with add-on AI dash cameras and a separately sold ELD.",
+    "primaryFunctionality": "GPS tracking",
+    "features": [
+      "gps_tracking",
+      "asset_tracking",
+      "dash_cameras",
+      "eld_hos_compliance",
+      "dvir_inspections"
+    ],
+    "pricing": [
+      {
+        "plan": "Vehicle tracking",
+        "amountUsd": 25,
+        "unit": "per_vehicle_month",
+        "asStated": "$25 per vehicle per month",
+        "sourceUrl": "https://www.linxup.com/"
+      },
+      {
+        "plan": "ELD",
+        "amountUsd": 30,
+        "unit": "per_vehicle_month",
+        "asStated": "$30 per vehicle per month, 3-year contract",
+        "sourceUrl": "https://www.linxup.com/pricing"
+      },
+      {
+        "plan": "LinxCam AI add-on",
+        "amountUsd": 40,
+        "unit": "per_vehicle_month",
+        "asStated": "+$40.00/Month Service",
+        "sourceUrl": "https://checkout.linxup.com/linxcam-ai-dash-cam/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "No-contract, 2-year or 3-year options",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 3.9,
+        "outOf": 5,
+        "count": 88,
+        "sourceUrl": "https://www.capterra.com/p/153863/Linxup-GPS-Tracking/pricing/"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 3.9,
+        "outOf": 5,
+        "count": 89,
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/linxup-profile/"
+      }
+    ],
+    "strengths": ["Priced around $25 per vehicle"],
+    "weaknesses": ["No weather or traffic alerts", "Low Google Play app rating"],
+    "integrations": [],
+    "aiCapabilities": [
+      "AI dash cam detects tailgating, phone use, seat belt non-use, tampering"
+    ],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.linxup.com/",
+        "title": "Linxup home",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.linxup.com/pricing",
+        "title": "Linxup pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://checkout.linxup.com/linxcam-ai-dash-cam/",
+        "title": "LinxCam AI storefront",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.capterra.com/p/153863/Linxup-GPS-Tracking/pricing/",
+        "title": "Linxup pricing - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/linxup-profile/",
+        "title": "Linxup - Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://tech.co/fleet-management/linxup-review",
+        "title": "Linxup review - Tech.co",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Whip Around",
+    "vendor": "Whip Around",
+    "website": "https://whiparound.com",
+    "category": "fleet_management",
+    "industries": ["trucking", "delivery"],
+    "targetCustomers": [],
+    "description": "Electronic DVIR inspection and defect management, with a maintenance tier for work orders, inventory and service schedules.",
+    "primaryFunctionality": "Vehicle inspections and maintenance",
+    "features": [
+      "dvir_inspections",
+      "vehicle_maintenance",
+      "work_orders",
+      "parts_inventory",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Standard",
+        "amountUsd": 5,
+        "unit": "per_vehicle_month",
+        "asStated": "$5 per asset per month, billed annually",
+        "sourceUrl": "https://help.whiparound.com/en/articles/6925626-how-whip-around-s-plans-work"
+      },
+      {
+        "plan": "Pro",
+        "amountUsd": 10,
+        "unit": "per_vehicle_month",
+        "asStated": "$10 per asset per month, billed annually",
+        "sourceUrl": "https://help.whiparound.com/en/articles/6925626-how-whip-around-s-plans-work"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Per asset, billed annually",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 577,
+        "sourceUrl": "https://www.capterra.com/p/148935/Whip-Around/"
+      },
+      {
+        "site": "G2",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 94,
+        "sourceUrl": "https://g2.com/products/whip-around-whip-around/reviews?page=10"
+      }
+    ],
+    "strengths": [
+      "DVIR features; drivers complete inspections quickly",
+      "Unlimited users"
+    ],
+    "weaknesses": ["Several reviewers report difficulty cancelling"],
+    "integrations": [
+      "Geotab",
+      "Samsara",
+      "Motive",
+      "fuel card and shop management tools"
+    ],
+    "aiCapabilities": [
+      "AI Inspections Pro",
+      "Intelligent document scanning for work orders"
+    ],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://help.whiparound.com/en/articles/6925626-how-whip-around-s-plans-work",
+        "title": "How Whip Around's plans work",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://whiparound.com/features/",
+        "title": "Whip Around features",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/148935/Whip-Around/",
+        "title": "Whip Around - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://g2.com/products/whip-around-whip-around/reviews?page=10",
+        "title": "Whip Around - G2",
+        "kind": "review"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "RTA Fleet360",
+    "vendor": "RTA",
+    "website": "https://rtafleet.com",
+    "category": "fleet_management",
+    "industries": ["transit", "food and beverage"],
+    "targetCustomers": ["larger fleets (100+ assets)"],
+    "description": "Fleet maintenance management system with work orders, parts and purchasing, fuel island management and an AI assistant.",
+    "primaryFunctionality": "Fleet maintenance management",
+    "features": [
+      "vehicle_maintenance",
+      "work_orders",
+      "parts_inventory",
+      "fuel_management",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Pro",
+        "amountUsd": 6,
+        "unit": "per_vehicle_month",
+        "asStated": "$6 per asset per month, billed annually",
+        "sourceUrl": "https://rtafleet.com/pricing"
+      },
+      {
+        "plan": "Advanced",
+        "amountUsd": 8,
+        "unit": "per_vehicle_month",
+        "asStated": "$8 per asset per month",
+        "sourceUrl": "https://rtafleet.com/pricing"
+      },
+      {
+        "plan": "Enterprise",
+        "amountUsd": 11,
+        "unit": "per_vehicle_month",
+        "asStated": "$11 per asset per month",
+        "sourceUrl": "https://rtafleet.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Per asset, annual, 100-asset minimum; implementation priced separately",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 45,
+        "sourceUrl": "https://www.capterra.com/p/124502/RTA-Fleet-Management/reviews/"
+      }
+    ],
+    "strengths": ["Parts and warranty tracking", "Field work order updates"],
+    "weaknesses": ["Takes significant training for technicians"],
+    "integrations": [
+      "Samsara",
+      "Geotab",
+      "GPS Insight",
+      "WEX",
+      "Comdata",
+      "Voyager",
+      "FuelMaster"
+    ],
+    "aiCapabilities": ["Ron360 AI assistant"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://rtafleet.com/pricing",
+        "title": "RTA pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://rtafleet.com/faq",
+        "title": "RTA FAQ",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/124502/RTA-Fleet-Management/reviews/",
+        "title": "RTA reviews - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "FleetWave",
+    "vendor": "Chevin Fleet Solutions",
+    "website": "https://www.chevinfleet.com",
+    "category": "fleet_management",
+    "industries": [
+      "construction",
+      "waste management",
+      "public safety",
+      "food and beverage"
+    ],
+    "targetCustomers": ["enterprise"],
+    "description": "Modular enterprise fleet software for maintenance, fuel, drivers, inventory and reporting with a driver app.",
+    "primaryFunctionality": "Enterprise fleet management",
+    "features": [
+      "vehicle_maintenance",
+      "work_orders",
+      "parts_inventory",
+      "fuel_management",
+      "driver_management",
+      "dvir_inspections",
+      "mobile_app",
+      "reporting_analytics",
+      "gps_tracking"
+    ],
+    "pricing": [
+      {
+        "plan": "Core / Advanced",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Cost depends on fleet size and features",
+        "sourceUrl": "https://www.chevinfleet.com/en-us/"
+      },
+      {
+        "plan": "Listing starting price",
+        "amountUsd": 3,
+        "unit": "per_vehicle_month",
+        "asStated": "$3 per vehicle starting price (directory; period not stated)",
+        "sourceUrl": "https://www.sourceforge.net/software/product/FleetWave"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.3,
+        "outOf": 5,
+        "count": 9,
+        "sourceUrl": "https://www.capterra.com/p/212285/FleetWave/"
+      }
+    ],
+    "strengths": ["Broad maintenance and compliance reminders"],
+    "weaknesses": ["Very few public reviews"],
+    "integrations": ["fuel card systems", "telematics", "accounting/ERP"],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.chevinfleet.com/en-us/",
+        "title": "Chevin FleetWave",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.chevinfleet.com/fleet-maintenance-software/",
+        "title": "FleetWave maintenance",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.sourceforge.net/software/product/FleetWave",
+        "title": "FleetWave - SourceForge",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/212285/FleetWave/",
+        "title": "FleetWave - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "FleetFocus",
+    "vendor": "AssetWorks",
+    "website": "https://www.assetworks.com",
+    "category": "fleet_management",
+    "industries": ["government", "public works"],
+    "targetCustomers": ["public and private enterprise fleets"],
+    "description": "Web-based maintenance system for government and private fleets covering work orders, preventive maintenance, parts and technician mobile work.",
+    "primaryFunctionality": "Enterprise fleet maintenance",
+    "features": ["vehicle_maintenance", "work_orders", "parts_inventory", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Contact AssetWorks to obtain current pricing",
+        "sourceUrl": "https://www.g2.com/products/assetworks-assetworks/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [],
+    "strengths": ["Easy to use for daily office duties"],
+    "weaknesses": ["Sparse public reviews", "No published pricing"],
+    "integrations": ["FuelFocus", "open APIs"],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.assetworks.com/fleet/fleetfocus/",
+        "title": "FleetFocus",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.g2.com/products/assetworks-assetworks/pricing",
+        "title": "AssetWorks pricing - G2",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.gartner.com/reviews/product/fleetfocus",
+        "title": "FleetFocus - Gartner",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Fleet Maintenance Pro",
+    "vendor": "Innovative Maintenance Systems",
+    "website": "https://www.mtcpro.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Desktop and web fleet maintenance software with preventive scheduling, work orders, inspections, inventory, fuel and tire tracking.",
+    "primaryFunctionality": "Fleet maintenance",
+    "features": [
+      "vehicle_maintenance",
+      "work_orders",
+      "parts_inventory",
+      "fuel_management",
+      "dvir_inspections",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Web Basic",
+        "amountUsd": 30,
+        "unit": "per_user_month",
+        "asStated": "$30/user/mo annual (list $35)",
+        "sourceUrl": "https://www.mtcpro.com/purchase-fleet-maintenance-pro-web/"
+      },
+      {
+        "plan": "Web Premium",
+        "amountUsd": 50,
+        "unit": "per_user_month",
+        "asStated": "$50/user/mo annual (list $60)",
+        "sourceUrl": "https://www.mtcpro.com/purchase-fleet-maintenance-pro-web/"
+      },
+      {
+        "plan": "Desktop Deluxe",
+        "amountUsd": 1495,
+        "unit": "one_time",
+        "asStated": "starting at $1,495 (one time purchase)",
+        "sourceUrl": "https://www.mtcpro.com/purchase-fleet-maintenance-pro/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Web subscription per user, or desktop one-time licence",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Vendor pages show inconsistent prices"],
+    "integrations": ["GPS/telematics (Premium web)"],
+    "aiCapabilities": [],
+    "deployment": "hybrid",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.mtcpro.com/fleet-maintenance-pro/",
+        "title": "Fleet Maintenance Pro",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.mtcpro.com/purchase-fleet-maintenance-pro/",
+        "title": "Pricing and Ordering",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.mtcpro.com/purchase-fleet-maintenance-pro-web/",
+        "title": "Fleet Maintenance Pro Web pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.softwareadvice.com/cmms/fleet-maintenance-pro-profile",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Vehicle Fleet Manager",
+    "vendor": "Vinitysoft",
+    "website": null,
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Fleet maintenance software sold as one-time licences by vehicle count, with work orders, inventory, inspections and fuel logs.",
+    "primaryFunctionality": "Fleet maintenance records",
+    "features": [
+      "vehicle_maintenance",
+      "work_orders",
+      "parts_inventory",
+      "dvir_inspections",
+      "fuel_management",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Entry (starting)",
+        "amountUsd": 159.95,
+        "unit": "one_time",
+        "asStated": "starting at $159.95 one time",
+        "sourceUrl": "https://www.softwareadvice.com/cmms/vehicle-fleet-manager-profile/"
+      },
+      {
+        "plan": "Unlimited vehicles",
+        "amountUsd": 1899.95,
+        "unit": "one_time",
+        "asStated": "$1,899.95 one-time unlimited vehicles",
+        "sourceUrl": "https://www.getapp.com/operations-management-software/a/vehicle-fleet-manager"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "One-time licence; 30-day trial",
+    "reviews": [
+      {
+        "site": "GetApp",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": null,
+        "sourceUrl": "https://www.getapp.com/operations-management-software/a/vehicle-fleet-manager"
+      }
+    ],
+    "strengths": ["Good value for features", "Responsive developer support"],
+    "weaknesses": ["Inflexible reporting", "Poor documentation", "No API"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.softwareadvice.com/cmms/vehicle-fleet-manager-profile/",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.getapp.com/operations-management-software/a/vehicle-fleet-manager",
+        "title": "GetApp listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "FLEETMATE",
+    "vendor": "FLEETMATE",
+    "website": "https://www.fleetmate.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Maintenance management software with work orders, labor costs, multiple technicians and vendors, parts inventory and barcodes.",
+    "primaryFunctionality": "Fleet maintenance",
+    "features": ["vehicle_maintenance", "work_orders", "parts_inventory"],
+    "pricing": [
+      {
+        "plan": "Starting",
+        "amountUsd": 399.95,
+        "unit": "one_time",
+        "asStated": "$399.95 one-time per user",
+        "sourceUrl": "https://www.capterra.com/p/16545/FLEETMATE/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "One-time licence or annual subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 3.3,
+        "outOf": 5,
+        "count": 3,
+        "sourceUrl": "https://www.capterra.com/p/16545/FLEETMATE/"
+      }
+    ],
+    "strengths": ["Detailed work order and parts linkage"],
+    "weaknesses": ["Very few reviews"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.fleetmate.com/",
+        "title": "FLEETMATE",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/16545/FLEETMATE/",
+        "title": "FLEETMATE - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Fleetsoft",
+    "vendor": "Fleetsoft",
+    "website": "http://www.fleetsoft.com/",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Fleet maintenance software for preventive maintenance, work orders, repair history and parts inventory, cloud or Windows on-premise.",
+    "primaryFunctionality": "Fleet maintenance",
+    "features": ["vehicle_maintenance", "work_orders", "parts_inventory"],
+    "pricing": [
+      {
+        "plan": "Professional",
+        "amountUsd": 5,
+        "unit": "per_vehicle_month",
+        "asStated": "$5.00 per asset per month",
+        "sourceUrl": "https://www.g2.com/products/fleetsoft/reviews"
+      },
+      {
+        "plan": "Professional Plus",
+        "amountUsd": 7,
+        "unit": "per_vehicle_month",
+        "asStated": "$7.00 per asset per month",
+        "sourceUrl": "https://www.g2.com/products/fleetsoft/reviews"
+      },
+      {
+        "plan": "Enterprise",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "contact vendor",
+        "sourceUrl": "https://www.g2.com/products/fleetsoft/reviews"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 32,
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/fleetsoft-profile/"
+      },
+      {
+        "site": "G2",
+        "rating": 5.0,
+        "outOf": 5,
+        "count": 1,
+        "sourceUrl": "https://www.g2.com/products/fleetsoft/reviews"
+      }
+    ],
+    "strengths": ["Unlimited users"],
+    "weaknesses": ["Few reviews; pricing inconsistently listed"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "hybrid",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "http://www.fleetsoft.com/",
+        "title": "Fleetsoft",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.g2.com/products/fleetsoft/reviews",
+        "title": "Fleetsoft - G2",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/fleetsoft-profile/",
+        "title": "Fleetsoft - Software Advice",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "AMCS Fleet Maintenance (formerly Dossier)",
+    "vendor": "AMCS",
+    "website": "https://www.amcsgroup.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Cloud fleet maintenance software with mobile work orders, parts inventory, reorder alerts and warranty claim workflow.",
+    "primaryFunctionality": "Fleet maintenance and warranty",
+    "features": ["vehicle_maintenance", "work_orders", "parts_inventory", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Contact Dossier Systems to obtain current pricing",
+        "sourceUrl": "https://www.g2.com/products/dossier-systems/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 26,
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/dossier-fleet-maintenance-profile"
+      }
+    ],
+    "strengths": ["Excellent support"],
+    "weaknesses": ["Requires workflow tweaks initially"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.amcsgroup.com/solutions/fleet-maintenance/",
+        "title": "AMCS Fleet Maintenance",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/2072/AMCS-Fleet-Maintenance/",
+        "title": "Capterra listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/dossier-fleet-maintenance-profile",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/dossier-systems/pricing",
+        "title": "G2 pricing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "ManagerPlus (Eptura Asset)",
+    "vendor": "Eptura",
+    "website": null,
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Maintenance and asset management software used for fleet maintenance; listed by Capterra as Eptura Asset.",
+    "primaryFunctionality": "Asset and fleet maintenance",
+    "features": ["vehicle_maintenance"],
+    "pricing": [
+      {
+        "plan": "Lightning Plus",
+        "amountUsd": 85,
+        "unit": "per_user_month",
+        "asStated": "$85 per month per user",
+        "sourceUrl": "https://www.trustradius.com/compare-products/eptura-managerplus"
+      },
+      {
+        "plan": "Lightning Experience",
+        "amountUsd": 125,
+        "unit": "per_user_month",
+        "asStated": "$125 per month per user",
+        "sourceUrl": "https://www.trustradius.com/compare-products/eptura-managerplus"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 3.9,
+        "outOf": 5,
+        "count": 195,
+        "sourceUrl": "https://www.capterra.com/p/125977/ManagerPlus/reviews"
+      }
+    ],
+    "strengths": ["Few tools match it for fleet-heavy organizations (Softabase)"],
+    "weaknesses": ["Dated interface", "Uneven support after acquisition"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.trustradius.com/compare-products/eptura-managerplus",
+        "title": "ManagerPlus - TrustRadius",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/125977/ManagerPlus/reviews",
+        "title": "Eptura Asset reviews - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Fleetpal",
+    "vendor": "Fleetpal",
+    "website": "https://fleetpal.io",
+    "category": "fleet_management",
+    "industries": ["heavy-duty fleets"],
+    "targetCustomers": [],
+    "description": "Heavy-duty fleet maintenance software with work orders, preventive maintenance, DVIR-driven repairs and parts inventory.",
+    "primaryFunctionality": "Heavy-duty fleet maintenance",
+    "features": [
+      "vehicle_maintenance",
+      "work_orders",
+      "parts_inventory",
+      "dvir_inspections"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Custom pricing based on active fleet units",
+        "sourceUrl": "https://www.capterra.com/p/211934/Fleetpal/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [],
+    "strengths": ["Parts pulled onto work orders update stock"],
+    "weaknesses": ["No automatic purchasing", "Very few reviews"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://fleetpal.io/",
+        "title": "Fleetpal",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://fleetpal.io/features/fleet-parts-inventory-management",
+        "title": "Fleetpal parts inventory",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/211934/Fleetpal/",
+        "title": "Fleetpal - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Lytx (DriveCam / LytxOne)",
+    "vendor": "Lytx",
+    "website": "https://www.lytx.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Video safety platform using AI event recorders; LytxOne adds telematics, maintenance, compliance and asset tracking.",
+    "primaryFunctionality": "Video-based driver safety",
+    "features": [
+      "dash_cameras",
+      "gps_tracking",
+      "driver_safety_scoring",
+      "vehicle_maintenance",
+      "eld_hos_compliance",
+      "asset_tracking",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available on request",
+        "sourceUrl": "https://www.softwareadvice.com/compliance/lytx-profile"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.3,
+        "outOf": 5,
+        "count": 185,
+        "sourceUrl": "https://g2.com/products/lytx/reviews?page=4"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 3.9,
+        "outOf": 5,
+        "count": 33,
+        "sourceUrl": "https://www.softwareadvice.com/compliance/lytx-profile"
+      },
+      {
+        "site": "GetApp",
+        "rating": 3.9,
+        "outOf": 5,
+        "count": 33,
+        "sourceUrl": "https://www.getapp.com/transportation-logistics-software/a/lytx/"
+      }
+    ],
+    "strengths": ["Ease of use and safety features"],
+    "weaknesses": [
+      "Poor customer support reported",
+      "Seen as overpriced for small businesses"
+    ],
+    "integrations": [
+      "Geotab",
+      "Volvo Trucks",
+      "Daimler Truck North America",
+      "Ford Pro",
+      "API"
+    ],
+    "aiCapabilities": [
+      "MV+AI risk detection",
+      "real-time driver alerts",
+      "Fleet AI Assistant"
+    ],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.lytx.com/drivecam-event-recorder",
+        "title": "DriveCam",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.lytx.com/news-events/press-release/2026/lytx-expands-product-portfolio-with-lytxone",
+        "title": "LytxOne announcement",
+        "kind": "news"
+      },
+      {
+        "url": "https://www.softwareadvice.com/compliance/lytx-profile",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      },
+      {
+        "url": "https://g2.com/products/lytx/reviews?page=4",
+        "title": "G2 reviews",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.getapp.com/transportation-logistics-software/a/lytx/",
+        "title": "GetApp listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "Netradyne Driver-i",
+    "vendor": "Netradyne",
+    "website": "https://www.netradyne.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "AI dash camera system scoring the whole driving day and coaching drivers in real time.",
+    "primaryFunctionality": "AI video driver safety",
+    "features": ["dash_cameras", "driver_safety_scoring", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available upon request",
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/netradyne-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.2,
+        "outOf": 5,
+        "count": 39,
+        "sourceUrl": "https://www.capterra.com/p/238200/Netradyne/reviews"
+      }
+    ],
+    "strengths": ["GreenZone score rewards safe behavior"],
+    "weaknesses": ["Negative dash cam review reported", "No published pricing"],
+    "integrations": ["GPS and telematics systems"],
+    "aiCapabilities": ["Edge AI behavior detection", "GreenZone score"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.netradyne.com/products/fleet-camera-system",
+        "title": "Netradyne fleet camera system",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/netradyne-profile/",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/238200/Netradyne/reviews",
+        "title": "Capterra reviews",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Zonar",
+    "vendor": "Zonar",
+    "website": "https://www.zonarsystems.com",
+    "category": "fleet_management",
+    "industries": ["school bus", "mass transit", "trucking"],
+    "targetCustomers": [],
+    "description": "Telematics with RFID-verified electronic inspections, ELD, fault alerts and school bus ridership and routing tools.",
+    "primaryFunctionality": "Inspections and telematics",
+    "features": [
+      "gps_tracking",
+      "dvir_inspections",
+      "eld_hos_compliance",
+      "dash_cameras",
+      "driver_management",
+      "vehicle_maintenance",
+      "route_planning"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available upon request",
+        "sourceUrl": "https://www.softwareadvice.com/product/456561-Ground-Traffic-Control"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 364,
+        "sourceUrl": "https://www.capterra.com/p/126605/Ground-Traffic-Control/"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 389,
+        "sourceUrl": "https://www.softwareadvice.com/product/456561-Ground-Traffic-Control"
+      },
+      {
+        "site": "G2",
+        "rating": 2.8,
+        "outOf": 5,
+        "count": 8,
+        "sourceUrl": "https://www.g2.com/products/zonar/reviews"
+      }
+    ],
+    "strengths": ["Verified electronic inspections"],
+    "weaknesses": ["Ratings vary widely by site"],
+    "integrations": [],
+    "aiCapabilities": ["FaultIQ predictive fault alerts"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.zonarsystems.com/case-studies/valley-metro/",
+        "title": "Valley Metro case study",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.zonarsystems.com/hubfs/TKP/Pupil-Brochure/pupil-industry-brochure.pdf",
+        "title": "Pupil transport brochure",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/126605/Ground-Traffic-Control/",
+        "title": "Capterra listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/product/456561-Ground-Traffic-Control",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/zonar/reviews",
+        "title": "G2 reviews",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Omnitracs (Solera Fleet Solutions)",
+    "vendor": "Solera",
+    "website": "https://www.solera.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": ["enterprise trucking carriers"],
+    "description": "Enterprise platform for ELD compliance, telematics, dispatch, AI-assisted routing and video safety.",
+    "primaryFunctionality": "Enterprise trucking compliance and routing",
+    "features": [
+      "gps_tracking",
+      "eld_hos_compliance",
+      "route_planning",
+      "dispatch",
+      "dash_cameras",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing is contact-vendor only",
+        "sourceUrl": "https://www.capterra.com/p/70751/Omnitracs-Roadnet-Routing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 3.3,
+        "outOf": 5,
+        "count": 33,
+        "sourceUrl": "https://www.g2.com/sellers/solera-fleet-solutions-omnitracs"
+      }
+    ],
+    "strengths": ["Wired ELD setup seen as stable"],
+    "weaknesses": ["Server downtime and slow loading", "Connectivity and login errors"],
+    "integrations": [],
+    "aiCapabilities": ["AI-supported route optimization"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.solera.com/solutions/fleet-solutions/omnitracs/",
+        "title": "Omnitracs - Solera",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.fleet.solera.com/products/omnitracs/dispatch/",
+        "title": "Omnitracs dispatch",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/70751/Omnitracs-Roadnet-Routing/",
+        "title": "Capterra listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/sellers/solera-fleet-solutions-omnitracs",
+        "title": "G2 seller page",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "TMT Fleet Maintenance",
+    "vendor": "Trimble",
+    "website": "https://transportation.trimble.com",
+    "category": "fleet_management",
+    "industries": ["carriers", "transportation"],
+    "targetCustomers": [],
+    "description": "Shop management system linking diagnostics and inspections to repair orders, with parts purchasing and warranty recovery.",
+    "primaryFunctionality": "Enterprise fleet shop maintenance",
+    "features": ["vehicle_maintenance", "work_orders", "parts_inventory"],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Contact Trimble for pricing details",
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/tmt-fleet-maintenance-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [],
+    "strengths": ["Warranty recovery add-on (vendor case study)"],
+    "weaknesses": ["Almost no public reviews", "No published pricing"],
+    "integrations": ["engine diagnostics", "driver inspection data"],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://transportation.trimble.com/en/solutions/fleet-maintenance/tmt-fleet-maintenance",
+        "title": "TMT Fleet Maintenance",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://transportationinfo.trimble.com/tmt/shop-management",
+        "title": "TMT shop management",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/tmt-fleet-maintenance-profile/",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "ClearPathGPS",
+    "vendor": "ClearPathGPS",
+    "website": "https://www.clearpathgps.com",
+    "category": "fleet_management",
+    "industries": ["construction", "pest control", "agriculture"],
+    "targetCustomers": [],
+    "description": "GPS fleet and asset tracking with maintenance alerts, AI dashcam add-ons and field service integrations.",
+    "primaryFunctionality": "GPS fleet tracking",
+    "features": [
+      "gps_tracking",
+      "asset_tracking",
+      "vehicle_maintenance",
+      "dash_cameras"
+    ],
+    "pricing": [
+      {
+        "plan": "Standard",
+        "amountUsd": 20,
+        "unit": "per_vehicle_month",
+        "asStated": "$20 per vehicle per month",
+        "sourceUrl": "https://www.business.com/reviews/clearpathgps/"
+      },
+      {
+        "plan": "Pro",
+        "amountUsd": 25,
+        "unit": "per_vehicle_month",
+        "asStated": "$25 per vehicle per month",
+        "sourceUrl": "https://www.business.com/reviews/clearpathgps/"
+      },
+      {
+        "plan": "Dashcam add-on",
+        "amountUsd": 30,
+        "unit": "per_vehicle_month",
+        "asStated": "additional $30 per month",
+        "sourceUrl": "https://www.businessnewsdaily.com/16256-clearpathgps-review.html"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Month-to-month, per vehicle",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.9,
+        "outOf": 5,
+        "count": 212,
+        "sourceUrl": "https://www.capterra.com/p/152816/ClearPathGPS/pricing/"
+      }
+    ],
+    "strengths": ["Month-to-month pricing", "Value for money"],
+    "weaknesses": [
+      "Vendor page does not publish dollar figures",
+      "Hardware $75-$150 per device"
+    ],
+    "integrations": ["ServiceTitan", "Fleetio", "VisTracks", "Open API (Pro)"],
+    "aiCapabilities": ["AI dashcam distraction and fatigue detection"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.clearpathgps.com/pricing/",
+        "title": "ClearPathGPS pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.business.com/reviews/clearpathgps/",
+        "title": "business.com review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.businessnewsdaily.com/16256-clearpathgps-review.html",
+        "title": "Business News Daily review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.com/p/152816/ClearPathGPS/pricing/",
+        "title": "Capterra pricing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "One Step GPS",
+    "vendor": "One Step GPS",
+    "website": "https://www.onestepgps.com",
+    "category": "fleet_management",
+    "industries": ["government", "landscaping"],
+    "targetCustomers": ["small fleets", "medium fleets"],
+    "description": "Low-cost no-contract GPS tracking with maintenance reminders, AI dashcam and ELD options.",
+    "primaryFunctionality": "GPS tracking",
+    "features": [
+      "gps_tracking",
+      "vehicle_maintenance",
+      "dash_cameras",
+      "eld_hos_compliance",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "GPS tracking",
+        "amountUsd": 13.95,
+        "unit": "per_vehicle_month",
+        "asStated": "$13.95/mo per device",
+        "sourceUrl": "https://www.onestepgps.com/about/company-facts-data"
+      },
+      {
+        "plan": "AI dashcam",
+        "amountUsd": 29.95,
+        "unit": "per_vehicle_month",
+        "asStated": "$29.95/mo per device",
+        "sourceUrl": "https://www.onestepgps.com/about/company-facts-data"
+      },
+      {
+        "plan": "ELD add-on",
+        "amountUsd": 7,
+        "unit": "per_vehicle_month",
+        "asStated": "adds $7.00/mo",
+        "sourceUrl": "https://www.onestepgps.com/about/company-facts-data"
+      }
+    ],
+    "setupFeeUsd": 20,
+    "subscriptionModel": "Month-to-month, no contract",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 263,
+        "sourceUrl": "https://www.capterra.com/p/197399/One-Step-GPS/pricing/"
+      },
+      {
+        "site": "G2",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 15,
+        "sourceUrl": "https://www.g2.com/products/one-step-gps/reviews"
+      }
+    ],
+    "strengths": ["Affordable with no contracts", "Lifetime hardware warranty"],
+    "weaknesses": ["Some want volume pricing"],
+    "integrations": [],
+    "aiCapabilities": ["AI dashcam detects phone use, fatigue, tailgating and more"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.onestepgps.com/about/company-facts-data",
+        "title": "Company facts and pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.onestepgps.com/features",
+        "title": "Features",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/197399/One-Step-GPS/pricing/",
+        "title": "Capterra pricing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/one-step-gps/reviews",
+        "title": "G2 reviews",
+        "kind": "review"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "Powerfleet Unity (incl. Fleet Complete)",
+    "vendor": "Powerfleet",
+    "website": "https://www.powerfleet.com",
+    "category": "fleet_management",
+    "industries": ["emergency services", "vehicle leasing and rental"],
+    "targetCustomers": [],
+    "description": "Device-agnostic AIoT cloud platform for vehicle and asset data covering safety, maintenance, compliance and tracking.",
+    "primaryFunctionality": "Fleet and asset telematics",
+    "features": [
+      "gps_tracking",
+      "asset_tracking",
+      "vehicle_maintenance",
+      "driver_safety_scoring",
+      "eld_hos_compliance",
+      "reporting_analytics",
+      "fuel_management"
+    ],
+    "pricing": [
+      {
+        "plan": "Quote",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available upon request",
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/powerfleet-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 3.8,
+        "outOf": 5,
+        "count": 292,
+        "sourceUrl": "https://www.capterra.com/p/266387/PowerFleet/"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 3.8,
+        "outOf": 5,
+        "count": 291,
+        "sourceUrl": "https://www.softwareadvice.com/fleet-management/powerfleet-profile/"
+      }
+    ],
+    "strengths": ["Comprehensive oversight and real-time tracking"],
+    "weaknesses": [
+      "Delays, connection issues, inconsistent reporting",
+      "Unresolved technical problems"
+    ],
+    "integrations": ["ERP, WMS and TMS systems"],
+    "aiCapabilities": [
+      "AI-driven safety risk detection",
+      "predictive maintenance alerts"
+    ],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.powerfleet.com/us/platform/unity/",
+        "title": "Powerfleet Unity",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/266387/PowerFleet/",
+        "title": "Capterra listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fleet-management/powerfleet-profile/",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "UpKeep",
+    "vendor": "UpKeep",
+    "website": "https://upkeep.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "CMMS used for fleet maintenance with work orders, meter-based preventive maintenance, parts inventory and an AI assistant.",
+    "primaryFunctionality": "Maintenance management (CMMS)",
+    "features": [
+      "vehicle_maintenance",
+      "work_orders",
+      "parts_inventory",
+      "reporting_analytics",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Entry tier",
+        "amountUsd": 24,
+        "unit": "per_user_month",
+        "asStated": "starts at $24/user/mo (some listings say $20)",
+        "sourceUrl": "https://upkeep.com/product/cmms-software/"
+      },
+      {
+        "plan": "Mid tier (parts inventory)",
+        "amountUsd": 55,
+        "unit": "per_user_month",
+        "asStated": "$55/user/mo",
+        "sourceUrl": "https://upkeep.com/product/inventory-management/"
+      },
+      {
+        "plan": "Fleet",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Custom Pricing Built for Your Fleet",
+        "sourceUrl": "https://upkeep.com/product/fleet-maintenance/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Per user tiers; free requester seats",
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 1120,
+        "sourceUrl": "https://www.g2.com/products/upkeep"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 1331,
+        "sourceUrl": "https://www.softwareadvice.com/cmms/upkeep-profile/"
+      }
+    ],
+    "strengths": ["Ease of use and value scores"],
+    "weaknesses": [
+      "Per-user pricing gets costly for large teams",
+      "Advanced features in higher tiers"
+    ],
+    "integrations": ["Samsara", "Motive", "Azuga Fleet"],
+    "aiCapabilities": ["Nova AI assistant", "Photo-to-Part"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://upkeep.com/product/fleet-maintenance/",
+        "title": "UpKeep fleet maintenance",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://upkeep.com/product/cmms-software/",
+        "title": "UpKeep CMMS",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://upkeep.com/product/inventory-management/",
+        "title": "UpKeep inventory",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.g2.com/products/upkeep",
+        "title": "G2",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.softwareadvice.com/cmms/upkeep-profile/",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "high"
+  },
+  {
+    "name": "Rhino Fleet Tracking",
+    "vendor": "Rhino Fleet Tracking",
+    "website": "https://www.rhinofleettracking.com",
+    "category": "fleet_management",
+    "industries": [],
+    "targetCustomers": [],
+    "description": "Budget GPS vehicle tracking with geofences, service reminders, driver scorecards and IFTA mileage reports.",
+    "primaryFunctionality": "GPS tracking",
+    "features": [
+      "gps_tracking",
+      "vehicle_maintenance",
+      "driver_safety_scoring",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Basic",
+        "amountUsd": 16.95,
+        "unit": "per_vehicle_month",
+        "asStated": "$16.95 per month per vehicle",
+        "sourceUrl": "https://www.capterra.com/p/155721/Rhino-Fleet-Tracking/pricing/"
+      }
+    ],
+    "setupFeeUsd": 25,
+    "subscriptionModel": "Per vehicle, no long-term contract",
+    "reviews": [],
+    "strengths": ["Affordable, no long-term contracts"],
+    "weaknesses": ["Slow support reported", "Sales and support disagree on options"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.rhinofleettracking.com/gps-fleet-tracking/",
+        "title": "Rhino GPS trackers",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.rhinofleettracking.com/fleet-tracking-reports",
+        "title": "Fleet tracking reports",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/155721/Rhino-Fleet-Tracking/pricing/",
+        "title": "Capterra pricing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/field-service/rhino-fleet-tracking-profile/",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  }
+]

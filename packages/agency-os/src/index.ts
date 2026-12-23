@@ -25,3 +25,4 @@ export * from "./mock-ai.ts";
 export * from "./rd-agent.ts";
 export * from "./sm-agent.ts";
 export * from "./discovery-profile.ts";
+export * from "./software.ts";

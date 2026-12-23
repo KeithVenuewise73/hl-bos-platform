@@ -1,0 +1,1990 @@
+[
+  {
+    "name": "TeamSnap",
+    "vendor": "TeamSnap",
+    "website": "https://www.teamsnap.com",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["coaches", "teams", "clubs", "leagues"],
+    "description": "Team management app for coaches and families, with TeamSnap ONE adding registration and payments for clubs and leagues.",
+    "primaryFunctionality": "Team scheduling and communication; club registration and payments",
+    "features": [
+      "registration",
+      "online_payments",
+      "scheduling",
+      "team_communication",
+      "roster_management",
+      "league_tournament",
+      "video",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Free (team)",
+        "amountUsd": 0,
+        "unit": "per_month",
+        "asStated": "Free for small teams (less than 15 players)",
+        "sourceUrl": "https://www.teamsnap.com/pricing"
+      },
+      {
+        "plan": "Premium (team, billed annually)",
+        "amountUsd": 10.83,
+        "unit": "per_month",
+        "asStated": "$10.83 USD/mo billed annually",
+        "sourceUrl": "https://www.teamsnap.com/pricing"
+      },
+      {
+        "plan": "Premium (team, monthly)",
+        "amountUsd": 18.99,
+        "unit": "per_month",
+        "asStated": "$18.99 USD/mo billed monthly",
+        "sourceUrl": "https://www.teamsnap.com/pricing"
+      },
+      {
+        "plan": "Ultra (team, billed annually)",
+        "amountUsd": 13.75,
+        "unit": "per_month",
+        "asStated": "$13.75 USD/mo billed annually",
+        "sourceUrl": "https://www.teamsnap.com/pricing"
+      },
+      {
+        "plan": "Ultra (team, monthly)",
+        "amountUsd": 25.99,
+        "unit": "per_month",
+        "asStated": "$25.99 USD/mo billed monthly",
+        "sourceUrl": "https://www.teamsnap.com/pricing"
+      },
+      {
+        "plan": "TeamSnap ONE (clubs/leagues)",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing is customized to each organization",
+        "sourceUrl": "https://www.teamsnap.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.2,
+        "outOf": 5,
+        "count": 156,
+        "sourceUrl": "https://www.capterra.com/p/123208/TeamSnap/reviews/"
+      }
+    ],
+    "strengths": [
+      "Ease of use",
+      "Centralizes schedules and team messaging for coaches and parents"
+    ],
+    "weaknesses": [
+      "Cost",
+      "On-app advertising",
+      "Learning curve / confusing interface",
+      "Few tournament bracket templates",
+      "Slow support replies reported"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.teamsnap.com/pricing",
+        "title": "TeamSnap Pricing for Clubs, Leagues, Coaches, & Teams",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.capterra.com/p/123208/TeamSnap/reviews/",
+        "title": "TeamSnap Reviews - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "SportsEngine HQ",
+    "vendor": "SportsEngine",
+    "website": "https://www.sportsengine.com/hq/",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["clubs", "leagues", "sports organizations"],
+    "description": "Sports organization platform covering online registration, websites, scheduling, payments, team app and partner-run background screening.",
+    "primaryFunctionality": "Registration, websites and scheduling for sports organizations",
+    "features": [
+      "registration",
+      "online_payments",
+      "scheduling",
+      "team_communication",
+      "roster_management",
+      "website_builder",
+      "background_checks",
+      "mobile_app",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "HQ annual (promotional)",
+        "amountUsd": 799,
+        "unit": "per_year",
+        "asStated": "$799/year (promotional, down from $1,299)",
+        "sourceUrl": "https://www.sportsengine.com/hq/"
+      },
+      {
+        "plan": "HQ monthly, billed annually",
+        "amountUsd": 67,
+        "unit": "per_month",
+        "asStated": "$67/month billed annually, or $79 billed monthly",
+        "sourceUrl": "https://discover.sportsengineplay.com/solutions/pricing/in-app/"
+      },
+      {
+        "plan": "Payment processing",
+        "amountUsd": null,
+        "unit": "percent_of_transaction",
+        "asStated": "3.25% + $1.50 processing rate",
+        "sourceUrl": "https://www.sportsengine.com/hq/"
+      },
+      {
+        "plan": "Background check Essentials",
+        "amountUsd": 15.0,
+        "unit": "one_time",
+        "asStated": "$15.00/check",
+        "sourceUrl": "https://www.sportsengine.com/capabilities/background-checks/pricing/"
+      },
+      {
+        "plan": "Background check Advanced",
+        "amountUsd": 21.0,
+        "unit": "one_time",
+        "asStated": "$21.00/check",
+        "sourceUrl": "https://www.sportsengine.com/capabilities/background-checks/pricing/"
+      },
+      {
+        "plan": "Background check Complete",
+        "amountUsd": 32.5,
+        "unit": "one_time",
+        "asStated": "$32.50/check",
+        "sourceUrl": "https://www.sportsengine.com/capabilities/background-checks/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription (annual or monthly)",
+    "reviews": [
+      {
+        "site": "GetApp",
+        "rating": 4.2,
+        "outOf": 5,
+        "count": 198,
+        "sourceUrl": "https://www.getapp.com/recreation-wellness-software/a/sportsengine/"
+      }
+    ],
+    "strengths": [
+      "Ease of use and mobile app",
+      "Registration, scheduling and payments in one place",
+      "Spreadsheet export for reporting"
+    ],
+    "weaknesses": [
+      "Slow customer support",
+      "Recurring bugs and app reliability",
+      "Dated interface / hard to learn",
+      "App-website sync issues"
+    ],
+    "integrations": [
+      "JDP (background screening)",
+      "NCSI (older screenings)",
+      "GameChanger (reviewer report)"
+    ],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.sportsengine.com/hq/",
+        "title": "SportsEngine HQ",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://discover.sportsengineplay.com/solutions/pricing/in-app/",
+        "title": "HQ In-App Pricing Page",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.sportsengine.com/capabilities/background-checks/pricing/",
+        "title": "Background Screenings Pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.getapp.com/recreation-wellness-software/a/sportsengine/",
+        "title": "SportsEngine HQ - GetApp",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "LeagueApps",
+    "vendor": "LeagueApps",
+    "website": "https://leagueapps.com",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["clubs", "leagues", "camps"],
+    "description": "Youth sports management platform with registration, waivers, payment plans, schedule generation and integrations via open API.",
+    "primaryFunctionality": "Registration, payments and scheduling for clubs and leagues",
+    "features": [
+      "registration",
+      "online_payments",
+      "scheduling",
+      "roster_management",
+      "league_tournament",
+      "facility_booking",
+      "mobile_app"
+    ],
+    "pricing": [],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 61,
+        "sourceUrl": "https://www.capterra.com/p/127065/LeagueApps/reviews/"
+      },
+      {
+        "site": "G2",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 21,
+        "sourceUrl": "https://www.g2.com/products/leagueapps/reviews"
+      }
+    ],
+    "strengths": [
+      "Ease of use",
+      "Customer support",
+      "Time savings from automated billing and registration"
+    ],
+    "weaknesses": [
+      "Overwhelming for new users",
+      "Messaging needs improvement",
+      "Clunky billing functions",
+      "Player registration can be hard",
+      "Limited customization"
+    ],
+    "integrations": [
+      "background check providers",
+      "insurance integrations",
+      "marketing tools",
+      "open API"
+    ],
+    "aiCapabilities": ["AI-powered club schedule importer"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://leagueapps.com/clubs/",
+        "title": "LeagueApps Clubs",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://leagueapps.com/product-updates/",
+        "title": "LeagueApps Product Updates",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/127065/LeagueApps/reviews/",
+        "title": "LeagueApps Reviews - Capterra",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.g2.com/products/leagueapps/reviews",
+        "title": "LeagueApps Reviews - G2",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Jersey Watch",
+    "vendor": "Jersey Watch",
+    "website": "https://www.jerseywatch.com",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["volunteer-run leagues", "small clubs"],
+    "description": "Self-serve youth sports website builder with registration, payments, communication, scheduling and background checks.",
+    "primaryFunctionality": "League website and online registration",
+    "features": [
+      "registration",
+      "online_payments",
+      "website_builder",
+      "team_communication",
+      "scheduling",
+      "background_checks"
+    ],
+    "pricing": [
+      {
+        "plan": "Annual",
+        "amountUsd": 348,
+        "unit": "per_year",
+        "asStated": "$19 for the first month, then $348 per year",
+        "sourceUrl": "https://www.jerseywatch.com/features/sports-registration-software"
+      },
+      {
+        "plan": "Payment processing",
+        "amountUsd": null,
+        "unit": "percent_of_transaction",
+        "asStated": "3.5% + $1 processing fee per transaction",
+        "sourceUrl": "https://www.jerseywatch.com/features/sports-registration-software"
+      }
+    ],
+    "setupFeeUsd": 0,
+    "subscriptionModel": "annual subscription",
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 254,
+        "sourceUrl": "https://www.g2.com/products/jersey-watch/pricing"
+      }
+    ],
+    "strengths": [
+      "Easy navigation and quick setup",
+      "Responsive support",
+      "Easy online sign-ups"
+    ],
+    "weaknesses": [
+      "Limited website customization",
+      "Advanced reporting limited",
+      "Subscription and transaction costs",
+      "Limited text messaging",
+      "Payments limited to Stripe",
+      "Difficult team scheduling"
+    ],
+    "integrations": ["Stripe"],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.jerseywatch.com/features/sports-registration-software",
+        "title": "Youth Sports Registration Software - Jersey Watch",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.jerseywatch.com/why-jersey-watch",
+        "title": "Why Choose Jersey Watch",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.g2.com/products/jersey-watch/pricing",
+        "title": "Jersey Watch Pricing - G2",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.com/p/178257/Jersey-Watch/",
+        "title": "Jersey Watch - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Crossbar",
+    "vendor": "Crossbar",
+    "website": "https://www.crossbar.org",
+    "category": "sports_management",
+    "industries": ["youth sports", "hockey"],
+    "targetCustomers": [
+      "clubs",
+      "leagues",
+      "associations",
+      "youth hockey associations"
+    ],
+    "description": "All-in-one youth sports platform for registration, payments, scheduling, rosters, communication and websites; used by many hockey associations.",
+    "primaryFunctionality": "Club and league websites with registration and scheduling",
+    "features": [
+      "registration",
+      "online_payments",
+      "scheduling",
+      "team_communication",
+      "roster_management",
+      "website_builder",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Annual (vendor comparison page)",
+        "amountUsd": 995,
+        "unit": "per_year",
+        "asStated": "$995 annual fee (support included)",
+        "sourceUrl": "https://www.crossbar.org/compare-team-snap"
+      },
+      {
+        "plan": "Directory listing (conflicts with vendor)",
+        "amountUsd": 348,
+        "unit": "per_year",
+        "asStated": "starting price of $348, flat rate, per year",
+        "sourceUrl": "https://www.capterra.com/p/265768/Crossbar/"
+      },
+      {
+        "plan": "Payment processing",
+        "amountUsd": null,
+        "unit": "percent_of_transaction",
+        "asStated": "transaction fees of 1.99% + $0.99",
+        "sourceUrl": "https://www.crossbar.org/compare-team-snap"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "annual subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 106,
+        "sourceUrl": "https://www.capterra.com/p/265768/Crossbar/reviews/"
+      }
+    ],
+    "strengths": [
+      "Ease of use",
+      "Responsive support",
+      "Keeps registrations, payments and club information together"
+    ],
+    "weaknesses": [
+      "Awkward scheduling",
+      "Limited website customization",
+      "Fewer admin options in the app",
+      "Clunky membership section"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.crossbar.org/compare-team-snap",
+        "title": "Crossbar vs TeamSnap",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/265768/Crossbar/",
+        "title": "Crossbar - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/265768/Crossbar/reviews/",
+        "title": "Crossbar Reviews - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "TeamLinkt",
+    "vendor": "TeamLinkt",
+    "website": "https://teamlinkt.com",
+    "category": "sports_management",
+    "industries": ["youth sports", "hockey"],
+    "targetCustomers": ["teams", "clubs", "leagues"],
+    "description": "Free core sports management platform with registration, scheduling, website and fundraising tools, plus paid bundles and AI scheduling.",
+    "primaryFunctionality": "All-in-one league and club management with free tier",
+    "features": [
+      "registration",
+      "online_payments",
+      "scheduling",
+      "team_communication",
+      "website_builder",
+      "fundraising",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Core",
+        "amountUsd": 0,
+        "unit": "per_year",
+        "asStated": "$0/year Core tier",
+        "sourceUrl": "https://teamlinkt.com/"
+      },
+      {
+        "plan": "Operations",
+        "amountUsd": 425,
+        "unit": "per_year",
+        "asStated": "Operations at $425/year",
+        "sourceUrl": "https://teamlinkt.com/"
+      },
+      {
+        "plan": "Revenue",
+        "amountUsd": 425,
+        "unit": "per_year",
+        "asStated": "Revenue at $425/year",
+        "sourceUrl": "https://teamlinkt.com/"
+      },
+      {
+        "plan": "Full bundle",
+        "amountUsd": 795,
+        "unit": "per_year",
+        "asStated": "Full platform bundle at $795/year",
+        "sourceUrl": "https://teamlinkt.com/"
+      },
+      {
+        "plan": "Ad-free team app",
+        "amountUsd": 5,
+        "unit": "per_month",
+        "asStated": "$5/month",
+        "sourceUrl": "https://teamlinkt.com/blog/best-teamsnap-alternatives"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium",
+    "reviews": [],
+    "strengths": ["Free core tier"],
+    "weaknesses": [
+      "Reviewer reported connectivity issues and lost live messages",
+      "In-app ads on free team app"
+    ],
+    "integrations": [],
+    "aiCapabilities": ["AI schedule builder", "AI assistant Emi"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://teamlinkt.com/",
+        "title": "TeamLinkt",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://teamlinkt.com/all-in-one-sports-management-platform",
+        "title": "Sports League Management Software",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/187412/TeamLinkt/",
+        "title": "TeamLinkt - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "CourtReserve",
+    "vendor": "CourtReserve",
+    "website": "https://courtreserve.com",
+    "category": "sports_management",
+    "industries": ["sports facilities", "racquet sports"],
+    "targetCustomers": ["court-based clubs", "sports facilities"],
+    "description": "Court booking and club management software covering lessons, events, memberships, payments and reporting.",
+    "primaryFunctionality": "Court reservation and membership management",
+    "features": [
+      "facility_booking",
+      "online_payments",
+      "scheduling",
+      "reporting_analytics",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Launch (monthly)",
+        "amountUsd": 199,
+        "unit": "per_month",
+        "asStated": "$199 per month",
+        "sourceUrl": "https://courtreserve.com/ai-info/"
+      },
+      {
+        "plan": "Launch (billed annually)",
+        "amountUsd": 159,
+        "unit": "per_month",
+        "asStated": "$159 per month billed annually",
+        "sourceUrl": "https://courtreserve.com/ai-info/"
+      },
+      {
+        "plan": "Advance (monthly)",
+        "amountUsd": 369,
+        "unit": "per_month",
+        "asStated": "$369 per month",
+        "sourceUrl": "https://courtreserve.com/ai-info/"
+      },
+      {
+        "plan": "Advance (billed annually)",
+        "amountUsd": 329,
+        "unit": "per_month",
+        "asStated": "$329 per month billed annually",
+        "sourceUrl": "https://courtreserve.com/ai-info/"
+      },
+      {
+        "plan": "Momentum",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Momentum is custom-quoted",
+        "sourceUrl": "https://courtreserve.com/ai-info/"
+      },
+      {
+        "plan": "Brivo access add-on",
+        "amountUsd": 25,
+        "unit": "per_month",
+        "asStated": "$25/month on Launch and Advance",
+        "sourceUrl": "https://courtreserve.com/ai-info/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 53,
+        "sourceUrl": "https://www.capterra.com/p/152562/CourtReserve/reviews/"
+      }
+    ],
+    "strengths": ["Ease of use", "Customer support"],
+    "weaknesses": [
+      "Clunky back end",
+      "Difficulty booking a second court",
+      "Limited newsletter graphics"
+    ],
+    "integrations": [
+      "Stripe",
+      "SafeSave",
+      "RemoteLock",
+      "Brivo",
+      "Track Tennis",
+      "PlaySight",
+      "Save My Play",
+      "DUPR",
+      "USTA Connect",
+      "GoTab",
+      "PourMyBev"
+    ],
+    "aiCapabilities": [
+      "AI assistant / CourtReserve Connector querying data from Claude or ChatGPT"
+    ],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://courtreserve.com/ai-info/",
+        "title": "CourtReserve AI Info: Official Facts",
+        "kind": "vendor"
+      },
+      {
+        "url": "http://help.courtreserve.com/en/articles/12091300-overview-courtreserve-integrations",
+        "title": "CourtReserve Integrations",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/152562/CourtReserve/reviews/",
+        "title": "CourtReserve Reviews - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "PlayMetrics",
+    "vendor": "PlayMetrics",
+    "website": "https://www.g2.com/products/playmetrics",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["clubs"],
+    "description": "Club software combining registration, billing, payments, membership management and event scheduling in a mobile-friendly platform.",
+    "primaryFunctionality": "Club management and registration",
+    "features": ["registration", "online_payments", "scheduling"],
+    "pricing": [
+      {
+        "plan": "Club",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available upon request",
+        "sourceUrl": "https://www.softwareadvice.com/club-management/playmetrics-profile"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 8,
+        "sourceUrl": "https://www.g2.com/products/playmetrics"
+      }
+    ],
+    "strengths": ["Replaces several separate tools", "Mobile-friendly"],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.softwareadvice.com/club-management/playmetrics-profile",
+        "title": "PlayMetrics - Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/playmetrics",
+        "title": "PlayMetrics Reviews - G2",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.getapp.com/recreation-wellness-software/a/playmetrics",
+        "title": "PlayMetrics - GetApp",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Sports Connect",
+    "vendor": "Stack Sports",
+    "website": "https://www.capterra.com/p/121500/Sports-Connect/",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["leagues"],
+    "description": "Stack Sports league management product with online registration, websites, scheduling, communication, payment plans and reporting.",
+    "primaryFunctionality": "League registration and websites",
+    "features": [
+      "registration",
+      "online_payments",
+      "website_builder",
+      "scheduling",
+      "team_communication",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Directory starting price",
+        "amountUsd": 0.3,
+        "unit": "per_user_month",
+        "asStated": "starting price US$0.30, per-user model",
+        "sourceUrl": "https://www.getapp.com/sports-league-software/a/sports-connect"
+      },
+      {
+        "plan": "Software Advice (alternate listing)",
+        "amountUsd": 348,
+        "unit": "per_year",
+        "asStated": "Starting at $348.00 per year",
+        "sourceUrl": "https://www.softwareadvice.com/sports-league-management/sports-connect-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 217,
+        "sourceUrl": "https://www.capterra.com/p/121500/Sports-Connect/"
+      }
+    ],
+    "strengths": ["Simplifies move from manual to online registration"],
+    "weaknesses": [
+      "Hard-to-reach support and slow tickets",
+      "Clunky back-end editor and slow saves",
+      "Navigation and registration customization challenges",
+      "Payment processing fees"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/121500/Sports-Connect/",
+        "title": "Sports Connect - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.getapp.com/sports-league-software/a/sports-connect",
+        "title": "Sports Connect - GetApp",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/sports-league-management/sports-connect-profile/",
+        "title": "Sports Connect - Software Advice",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Upper Hand",
+    "vendor": "Upper Hand",
+    "website": "https://capterra.com/p/151570/Upper-Hand/",
+    "category": "sports_management",
+    "industries": ["sports facilities", "sports training"],
+    "targetCustomers": [
+      "independent coaches and trainers",
+      "training academies",
+      "youth sports facilities"
+    ],
+    "description": "Sports facility and training business software for programs, clinics and multi-area youth sports facilities.",
+    "primaryFunctionality": "Program and facility management for sports businesses",
+    "features": ["scheduling"],
+    "pricing": [
+      {
+        "plan": "Entry (Capterra)",
+        "amountUsd": 79,
+        "unit": "per_month",
+        "asStated": "$79, flat rate, per month",
+        "sourceUrl": "https://capterra.com/p/151570/Upper-Hand/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.1,
+        "outOf": 5,
+        "count": 110,
+        "sourceUrl": "https://capterra.com/p/151570/Upper-Hand/"
+      }
+    ],
+    "strengths": [
+      "Good for setting up programs and clinics",
+      "Suits multi-area youth facilities"
+    ],
+    "weaknesses": [
+      "Price steep for features (2020 review)",
+      "Not robust enough to manage a facility (2022 review)"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://capterra.com/p/151570/Upper-Hand/",
+        "title": "Upper Hand - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.getapp.com/recreation-wellness-software/a/upper-hand/",
+        "title": "Upper Hand - GetApp",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "DaySmart Recreation (Dash)",
+    "vendor": "DaySmart Software",
+    "website": "https://daysmart.com/recreation/",
+    "category": "sports_management",
+    "industries": ["sports facilities", "ice rinks"],
+    "targetCustomers": ["ice rinks", "sports facilities"],
+    "description": "Recreation facility software with mobile-friendly customer registration and built-in ticketing for check-in, used by ice rinks.",
+    "primaryFunctionality": "Facility and ice rink management",
+    "features": ["registration", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "DaySmart Recreation",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "please contact DaySmart Software for pricing details",
+        "sourceUrl": "https://www.capterra.com/p/252344/DaySmart-Recreation/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.2,
+        "outOf": 5,
+        "count": 31,
+        "sourceUrl": "https://www.capterra.com/p/252344/DaySmart-Recreation/"
+      }
+    ],
+    "strengths": ["Reviewer called it the best rink software they had used"],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://daysmart.com/recreation/?p=39",
+        "title": "DaySmart Recreation",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/252344/DaySmart-Recreation/",
+        "title": "Dash - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/252344/DaySmart-Recreation/reviews/",
+        "title": "Dash Reviews - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Waresport",
+    "vendor": "Waresport",
+    "website": "https://www.waresport.com",
+    "category": "sports_management",
+    "industries": ["youth sports", "hockey"],
+    "targetCustomers": ["clubs", "leagues", "facilities"],
+    "description": "All-in-one club software with registration, recurring payments, scheduling, tryouts, rosters, facility booking, communication and website builder.",
+    "primaryFunctionality": "Club, league and facility management",
+    "features": [
+      "registration",
+      "online_payments",
+      "scheduling",
+      "roster_management",
+      "facility_booking",
+      "team_communication",
+      "website_builder",
+      "league_tournament",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Team (up to 75 athletes)",
+        "amountUsd": 69.99,
+        "unit": "per_month",
+        "asStated": "$69.99 per month",
+        "sourceUrl": "https://www.waresport.com/solutions"
+      },
+      {
+        "plan": "Club (up to 300)",
+        "amountUsd": 129.99,
+        "unit": "per_month",
+        "asStated": "$129.99 per month",
+        "sourceUrl": "https://www.waresport.com/solutions"
+      },
+      {
+        "plan": "Elite (up to 600)",
+        "amountUsd": 199.99,
+        "unit": "per_month",
+        "asStated": "$199.99 per month",
+        "sourceUrl": "https://www.waresport.com/solutions"
+      },
+      {
+        "plan": "Pro (up to 1,200)",
+        "amountUsd": 299.99,
+        "unit": "per_month",
+        "asStated": "$299.99 per month",
+        "sourceUrl": "https://www.waresport.com/solutions"
+      },
+      {
+        "plan": "Card processing",
+        "amountUsd": null,
+        "unit": "percent_of_transaction",
+        "asStated": "3.4% + $0.80 per transaction",
+        "sourceUrl": "https://www.waresport.com/solutions"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly tiers, 20% off annual, no contracts",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": ["Metered AI credits", "Call Wally phone AI assistant"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.waresport.com/solutions",
+        "title": "All-in-One Sports Club Management Software - Waresport",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.waresport.com/sports-we-serve/hockey",
+        "title": "Hockey Club Management Software",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "RocketHockey",
+    "vendor": "RocketHockey",
+    "website": "https://rockethockey.app",
+    "category": "sports_management",
+    "industries": ["hockey"],
+    "targetCustomers": ["adult, youth and beer hockey leagues"],
+    "description": "Hockey league software with scheduling, live scoring, stats, standings, rosters, Stripe registration, waivers and a public website.",
+    "primaryFunctionality": "Hockey league scheduling and stats",
+    "features": [
+      "registration",
+      "online_payments",
+      "scheduling",
+      "roster_management",
+      "league_tournament",
+      "stats_tracking",
+      "website_builder"
+    ],
+    "pricing": [
+      {
+        "plan": "League",
+        "amountUsd": 25,
+        "unit": "per_month",
+        "asStated": "$25/month ($250/year)",
+        "sourceUrl": "https://rockethockey.app/hockey-league-management-software"
+      },
+      {
+        "plan": "League Pro",
+        "amountUsd": 75,
+        "unit": "per_month",
+        "asStated": "$75/month ($750/year)",
+        "sourceUrl": "https://rockethockey.app/hockey-league-management-software"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription (monthly or annual)",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [
+      "Stripe",
+      "GameSheet",
+      "HockeyShift",
+      "USA Hockey",
+      "Hockey Canada",
+      "LiveBarn"
+    ],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://rockethockey.app/hockey-league-management-software",
+        "title": "Best Hockey League Management Software - RocketHockey",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://rockethockey.app/",
+        "title": "Hockey League Management Software",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://rockethockey.app/help/registration",
+        "title": "Hockey League Registration Help",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "QuickScores",
+    "vendor": "QuickScores",
+    "website": "https://www.quickscores.com",
+    "category": "sports_management",
+    "industries": ["recreation", "youth sports"],
+    "targetCustomers": [
+      "league administrators",
+      "parks and recreation",
+      "tournament organizers"
+    ],
+    "description": "Web-based league and tournament scheduling with standings, online rainout rescheduling, registration forms, mobile app and API.",
+    "primaryFunctionality": "League and tournament scheduling",
+    "features": [
+      "registration",
+      "online_payments",
+      "scheduling",
+      "league_tournament",
+      "team_communication",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "League (per team per season)",
+        "amountUsd": 7,
+        "unit": "one_time",
+        "asStated": "$7.00 per team per season",
+        "sourceUrl": "https://www.quickscores.com/pricing.php"
+      },
+      {
+        "plan": "Tournament (per team)",
+        "amountUsd": 5,
+        "unit": "one_time",
+        "asStated": "$5.00 per team",
+        "sourceUrl": "https://www.quickscores.com/pricing.php"
+      },
+      {
+        "plan": "Online registration",
+        "amountUsd": 1,
+        "unit": "one_time",
+        "asStated": "$1.00 for every registration form submitted",
+        "sourceUrl": "https://www.quickscores.com/pricing.php"
+      },
+      {
+        "plan": "Annual minimum (some clients)",
+        "amountUsd": 200,
+        "unit": "per_year",
+        "asStated": "annual minimum fee of $200",
+        "sourceUrl": "https://www.quickscores.com/pricing.php"
+      }
+    ],
+    "setupFeeUsd": 0,
+    "subscriptionModel": "per-team usage",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": ["API"],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.quickscores.com/pricing.php",
+        "title": "Pricing - QuickScores",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.quickscores.com/benefits.php",
+        "title": "Benefits - QuickScores",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Spond",
+    "vendor": "Spond",
+    "website": "https://www.spond.com",
+    "category": "sports_management",
+    "industries": ["sports clubs"],
+    "targetCustomers": ["clubs", "teams", "groups"],
+    "description": "Free club and team app for event coordination, messaging, payment requests and administration, monetized through payment fees.",
+    "primaryFunctionality": "Team communication and club payments",
+    "features": ["scheduling", "team_communication", "online_payments", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "App and Spond Club",
+        "amountUsd": 0,
+        "unit": "per_month",
+        "asStated": "free to use",
+        "sourceUrl": "https://help.spond.com/en/articles/25998-spond-is-free-to-download-and-use"
+      },
+      {
+        "plan": "US Spond Club transaction fee",
+        "amountUsd": null,
+        "unit": "percent_of_transaction",
+        "asStated": "3.29% + $1.00 per transaction",
+        "sourceUrl": "https://help.spond.com/app/en/articles/118091-payments-costs-in-the-spond-app"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "free; payment transaction fees",
+    "reviews": [],
+    "strengths": ["Free app combining events, messaging and payments"],
+    "weaknesses": ["Club website is a paid add-on after trial (reported)"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://help.spond.com/en/articles/25998-spond-is-free-to-download-and-use",
+        "title": "Spond is free to download and use",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://help.spond.com/app/en/articles/118091-payments-costs-in-the-spond-app",
+        "title": "Payments costs in the Spond app",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.capterra.com/p/181253/Spond/",
+        "title": "Spond - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Heja",
+    "vendor": "Heja",
+    "website": "https://heja.io",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["coaches", "teams"],
+    "description": "Team communication app with a free plan covering core team tools and paid per-team Pro tiers.",
+    "primaryFunctionality": "Team communication",
+    "features": ["team_communication", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "per_month",
+        "asStated": "free plan includes core team tools",
+        "sourceUrl": "https://heja.io/pricing"
+      },
+      {
+        "plan": "Team Pro",
+        "amountUsd": 8.33,
+        "unit": "per_month",
+        "asStated": "Pro from $8.33/mo",
+        "sourceUrl": "https://heja.io/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium, per team",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Very few reviews; one listed review is 1.0/5"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://heja.io/pricing",
+        "title": "Heja Pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://help.heja.io/en/articles/9235139-upgrading-to-heja-pro",
+        "title": "Upgrading to Heja Pro",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.capterra.com/p/232129/Heja/",
+        "title": "Heja - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "GameChanger",
+    "vendor": "GameChanger",
+    "website": "https://gc.com",
+    "category": "sports_management",
+    "industries": ["youth sports", "baseball", "softball"],
+    "targetCustomers": ["families", "teams"],
+    "description": "Scorekeeping and streaming app with 150+ tracked stats; sources describe baseball and softball features, hockey coverage unconfirmed.",
+    "primaryFunctionality": "Scorekeeping, stats and live game video",
+    "features": ["stats_tracking", "video", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 14.99,
+        "unit": "per_month",
+        "asStated": "$14.99/month",
+        "sourceUrl": "https://www.capterra.com/p/192037/GameChanger/"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 99.99,
+        "unit": "per_year",
+        "asStated": "$99.99 per year",
+        "sourceUrl": "https://help.gc.com/hc/en-us/articles/28521445314957-Individual-Subscription-FAQs"
+      },
+      {
+        "plan": "Family Premium monthly",
+        "amountUsd": 24.99,
+        "unit": "per_month",
+        "asStated": "$24.99 / month",
+        "sourceUrl": "https://gc.com/pricing-family-plans"
+      },
+      {
+        "plan": "Family Premium annual",
+        "amountUsd": 179.99,
+        "unit": "per_year",
+        "asStated": "$179.99 / year with 4 accounts",
+        "sourceUrl": "https://gc.com/pricing-family-plans"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "consumer subscription with free tier",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://help.gc.com/hc/en-us/articles/28521445314957-Individual-Subscription-FAQs",
+        "title": "Individual Subscription FAQs",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://gc.com/pricing-family-plans",
+        "title": "GameChanger Family Plans",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.capterra.com/p/192037/GameChanger/",
+        "title": "GameChanger - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "LeagueLobster",
+    "vendor": "LeagueLobster",
+    "website": "https://scheduler.leaguelobster.com/",
+    "category": "sports_management",
+    "industries": ["sports leagues"],
+    "targetCustomers": ["league organizers"],
+    "description": "Online league schedule maker with publishing, usage-based game allowances and a free tier.",
+    "primaryFunctionality": "League schedule generation",
+    "features": ["scheduling", "league_tournament"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "per_month",
+        "asStated": "Up to 50 games per month is free, with ads",
+        "sourceUrl": "https://help.leaguelobster.com/en/articles/92550-pricing"
+      },
+      {
+        "plan": "LITE (third-party tracker)",
+        "amountUsd": 9.95,
+        "unit": "per_month",
+        "asStated": "$9.95 per month plus usage",
+        "sourceUrl": "https://pricingsaas.com/companies/leaguelobster"
+      },
+      {
+        "plan": "PRO (third-party tracker)",
+        "amountUsd": 29.95,
+        "unit": "per_month",
+        "asStated": "$29.95 per month plus usage",
+        "sourceUrl": "https://pricingsaas.com/companies/leaguelobster"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly, usage-based overage",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://help.leaguelobster.com/en/articles/92550-pricing",
+        "title": "LeagueLobster Pricing help",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://pricingsaas.com/companies/leaguelobster",
+        "title": "LeagueLobster pricing - PricingSaaS",
+        "kind": "other"
+      },
+      {
+        "url": "https://www.capterra.com/p/134112/LeagueLobster/",
+        "title": "LeagueLobster - Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "SportsEngine Tourney (Tourney Machine)",
+    "vendor": "SportsEngine",
+    "website": "https://www.capterra.com/p/228573/Tourney-Machine/",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["tournament directors"],
+    "description": "Tournament management software for running multi-division sports tournaments.",
+    "primaryFunctionality": "Tournament scheduling and management",
+    "features": ["league_tournament", "scheduling"],
+    "pricing": [
+      {
+        "plan": "Tourney",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "contact vendor for pricing",
+        "sourceUrl": "https://www.capterra.com/p/228573/Tourney-Machine/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 2,
+        "sourceUrl": "https://www.g2.com/survey_responses/tourney-machine-review-3731998"
+      }
+    ],
+    "strengths": ["Ease of use", "Reliability and uptime"],
+    "weaknesses": ["Some features hard to update across all divisions"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/228573/Tourney-Machine/",
+        "title": "SportsEngine Tourney - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/sports-league-management/tourney-machine-profile/",
+        "title": "SportsEngine Tourney - Software Advice",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Exposure Events",
+    "vendor": "Exposure Events",
+    "website": "https://www.capterra.com/p/147785/Exposure-Events/",
+    "category": "sports_management",
+    "industries": ["basketball", "tournaments"],
+    "targetCustomers": ["tournament organizers"],
+    "description": "Tournament and event scheduling software sold as credits, one per active team.",
+    "primaryFunctionality": "Tournament scheduling",
+    "features": ["scheduling", "league_tournament"],
+    "pricing": [
+      {
+        "plan": "Scheduling credit",
+        "amountUsd": 2,
+        "unit": "one_time",
+        "asStated": "US$2.00 starting price; each credit represents an active team",
+        "sourceUrl": "https://www.capterra.com/p/147785/Exposure-Events/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "per-team credits, free version listed",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/147785/Exposure-Events/",
+        "title": "Exposure Events - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.sportsfirst.net/post/tournament-management-system-pricing-in-the-us-what-you-ll-pay-why",
+        "title": "Tournament management system pricing - SportsFirst",
+        "kind": "other"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Amilia SmartRec",
+    "vendor": "Amilia",
+    "website": "https://www.g2.com/products/amilia-amilia-smartrec/pricing",
+    "category": "sports_management",
+    "industries": ["recreation", "sports facilities"],
+    "targetCustomers": ["recreation organizations"],
+    "description": "Recreation and activity management software with tiered monthly editions.",
+    "primaryFunctionality": "Recreation facility and program management",
+    "features": [],
+    "pricing": [
+      {
+        "plan": "Standard",
+        "amountUsd": 99,
+        "unit": "per_month",
+        "asStated": "Standard - $99 / Per Month",
+        "sourceUrl": "https://www.g2.com/products/amilia-amilia-smartrec/pricing"
+      },
+      {
+        "plan": "Advanced",
+        "amountUsd": 499,
+        "unit": "per_month",
+        "asStated": "Advanced - $499 / Per Month",
+        "sourceUrl": "https://www.g2.com/products/amilia-amilia-smartrec/pricing"
+      },
+      {
+        "plan": "Custom",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Custom - Pay As You Go; some plans require contacting Amilia",
+        "sourceUrl": "https://www.g2.com/products/amilia-amilia-smartrec/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription",
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.0,
+        "outOf": 5,
+        "count": 12,
+        "sourceUrl": "https://www.g2.com/products/amilia-amilia-smartrec/pricing"
+      }
+    ],
+    "strengths": ["User-friendliness", "Customer support score"],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.g2.com/products/amilia-amilia-smartrec/pricing",
+        "title": "Amilia SmartRec Pricing - G2",
+        "kind": "directory"
+      },
+      {
+        "url": "https://slashdot.org/software/p/Amilia/",
+        "title": "Amilia SmartRec - Slashdot",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.getapp.com/recreation-wellness-software/a/smartrec/",
+        "title": "SmartRec - GetApp",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Omnify",
+    "vendor": "Omnify",
+    "website": "https://capterra.com/p/149645/Omnify/",
+    "category": "sports_management",
+    "industries": ["kids activities", "sports facilities"],
+    "targetCustomers": ["class and activity businesses"],
+    "description": "Booking software for class and activity businesses; top plan includes facility scheduling, with weak sports-league support.",
+    "primaryFunctionality": "Online class and facility booking",
+    "features": ["facility_booking", "scheduling"],
+    "pricing": [
+      {
+        "plan": "Growth Pro",
+        "amountUsd": 149,
+        "unit": "per_month",
+        "asStated": "$149 per month, up to 5 team members and 1,000 clients",
+        "sourceUrl": "https://capterra.com/p/149645/Omnify/"
+      },
+      {
+        "plan": "Accelerate Pro",
+        "amountUsd": 349,
+        "unit": "per_month",
+        "asStated": "$349 per month",
+        "sourceUrl": "https://capterra.com/p/149645/Omnify/"
+      },
+      {
+        "plan": "Scale Pro",
+        "amountUsd": 599,
+        "unit": "per_month",
+        "asStated": "$599 per month",
+        "sourceUrl": "https://capterra.com/p/149645/Omnify/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "tiered subscription",
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 100,
+        "sourceUrl": "https://www.softwareadvice.com/coaching/omnify-profile/"
+      }
+    ],
+    "strengths": ["Customer support", "Ease of use", "Easy online booking"],
+    "weaknesses": ["Lack of integrations", "No sports league management"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://capterra.com/p/149645/Omnify/",
+        "title": "Omnify - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/coaching/omnify-profile/",
+        "title": "Omnify - Software Advice",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "EZFacility",
+    "vendor": "EZFacility",
+    "website": "https://www.ezfacility.com",
+    "category": "sports_management",
+    "industries": ["sports facilities", "fitness"],
+    "targetCustomers": ["sports facilities", "clubs"],
+    "description": "Facility and club management software combining scheduling, billing, membership automation and point-of-sale payments.",
+    "primaryFunctionality": "Sports facility scheduling and membership billing",
+    "features": ["scheduling", "online_payments", "facility_booking"],
+    "pricing": [
+      {
+        "plan": "EZ Starter",
+        "amountUsd": 144,
+        "unit": "per_month",
+        "asStated": "starts at $144.00/month",
+        "sourceUrl": "https://www.g2.com/products/ezfacility-ezfacility/pricing"
+      },
+      {
+        "plan": "Starter (other vendor price list; conflicts, currency unconfirmed)",
+        "amountUsd": 169,
+        "unit": "per_month",
+        "asStated": "Starter at $169/mo, plus one-time activation fees of $300 to $500",
+        "sourceUrl": "https://www.ezfacility.com/plans-pricing/pricing-results"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "tiered subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 129,
+        "sourceUrl": "https://www.capterra.com/p/54308/EZFacility-Club-Management/"
+      },
+      {
+        "site": "G2",
+        "rating": 4.2,
+        "outOf": 5,
+        "count": 20,
+        "sourceUrl": "https://www.g2.com/products/ezfacility-ezfacility/reviews"
+      }
+    ],
+    "strengths": [
+      "Responsive support",
+      "All-in-one scheduling and billing",
+      "Membership automation"
+    ],
+    "weaknesses": [
+      "Dated interface",
+      "Limited integrations",
+      "No automation workflows",
+      "A la carte charges for extras"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.ezfacility.com/software-pricing",
+        "title": "EZFacility Software Pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.ezfacility.com/plans-pricing/pricing-results",
+        "title": "EZFacility Pricing Results",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.g2.com/products/ezfacility-ezfacility/pricing",
+        "title": "EZFacility Pricing - G2",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/54308/EZFacility-Club-Management/",
+        "title": "EZFacility - Capterra",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "iClassPro",
+    "vendor": "iClassPro",
+    "website": "https://capterra.com/p/127097/iClassPro/",
+    "category": "sports_management",
+    "industries": ["youth sports", "class-based activities"],
+    "targetCustomers": ["class-based activity businesses"],
+    "description": "Class management software priced per location, with tiered plans and a free trial.",
+    "primaryFunctionality": "Class enrollment and management",
+    "features": [],
+    "pricing": [
+      {
+        "plan": "Signature",
+        "amountUsd": 129,
+        "unit": "per_location_month",
+        "asStated": "$129 per month per location",
+        "sourceUrl": "https://www.softwareadvice.com/dance-studio/iclasspro-profile/"
+      },
+      {
+        "plan": "Elite",
+        "amountUsd": 199,
+        "unit": "per_month",
+        "asStated": "Elite Plan $199.00 Per Month",
+        "sourceUrl": "https://www.g2.com/products/iclasspro/reviews"
+      },
+      {
+        "plan": "Premium",
+        "amountUsd": 299,
+        "unit": "per_month",
+        "asStated": "$299.00/mo billed monthly",
+        "sourceUrl": "https://www.softwareadvice.com/dance-studio/iclasspro-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 477,
+        "sourceUrl": "https://capterra.com/p/127097/iClassPro/"
+      }
+    ],
+    "strengths": [
+      "No client limit or tiered client pricing (review summary)",
+      "New features at no extra cost"
+    ],
+    "weaknesses": [
+      "High cost for small businesses",
+      "Mandatory payment processing fees"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://capterra.com/p/127097/iClassPro/",
+        "title": "iClassPro - Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/iclasspro/reviews",
+        "title": "iClassPro - G2",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.softwareadvice.com/dance-studio/iclasspro-profile/",
+        "title": "iClassPro - Software Advice",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Jackrabbit Class",
+    "vendor": "Jackrabbit Technologies",
+    "website": "https://www.g2.com/products/jackrabbit-class/pricing",
+    "category": "sports_management",
+    "industries": ["gymnastics", "class-based activities"],
+    "targetCustomers": ["gymnastics and class-based businesses"],
+    "description": "Class management software billed by monthly student count.",
+    "primaryFunctionality": "Class and student management",
+    "features": [],
+    "pricing": [
+      {
+        "plan": "0-100 students",
+        "amountUsd": 49,
+        "unit": "per_month",
+        "asStated": "$49.00 per month",
+        "sourceUrl": "https://www.g2.com/products/jackrabbit-class/pricing"
+      },
+      {
+        "plan": "101-250 students",
+        "amountUsd": 89,
+        "unit": "per_month",
+        "asStated": "$89.00 per month",
+        "sourceUrl": "https://www.g2.com/products/jackrabbit-class/pricing"
+      },
+      {
+        "plan": "251-500 students",
+        "amountUsd": 129,
+        "unit": "per_month",
+        "asStated": "$129.00 per month",
+        "sourceUrl": "https://www.g2.com/products/jackrabbit-class/pricing"
+      },
+      {
+        "plan": "501-1000 students",
+        "amountUsd": 169,
+        "unit": "per_month",
+        "asStated": "$169.00 per month",
+        "sourceUrl": "https://www.g2.com/products/jackrabbit-class/pricing"
+      },
+      {
+        "plan": "1001-3000 students",
+        "amountUsd": 209,
+        "unit": "per_month",
+        "asStated": "$209.00 per month",
+        "sourceUrl": "https://www.g2.com/products/jackrabbit-class/pricing"
+      },
+      {
+        "plan": "3001+ students",
+        "amountUsd": 245,
+        "unit": "per_month",
+        "asStated": "$245.00 per month",
+        "sourceUrl": "https://www.g2.com/products/jackrabbit-class/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "tiered by student count",
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 373,
+        "sourceUrl": "https://www.softwareadvice.com/fitness/jackrabbit-gymnastics-profile/"
+      }
+    ],
+    "strengths": ["Customer support", "Value for money"],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.g2.com/products/jackrabbit-class/pricing",
+        "title": "Jackrabbit Class Pricing - G2",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/fitness/jackrabbit-gymnastics-profile/",
+        "title": "Jackrabbit - Software Advice",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "FinnlySport",
+    "vendor": "FinnlyTech",
+    "website": "https://finnlysport.com",
+    "category": "sports_management",
+    "industries": ["ice rinks", "hockey"],
+    "targetCustomers": ["ice arenas"],
+    "description": "Ice arena software with drag-and-drop ice scheduling, mass event editing and resurfacing scheduling.",
+    "primaryFunctionality": "Ice rink scheduling",
+    "features": ["scheduling", "facility_booking"],
+    "pricing": [],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [],
+    "strengths": [
+      "Reviewer: easiest ice scheduling module among facility software tried"
+    ],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://finnlysport.com/ice-rink-management-software",
+        "title": "FinnlySport ice rink management software",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://finnlysport.com/ice-arenas",
+        "title": "FinnlySport ice arenas",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.g2.com/products/finnlysport/reviews",
+        "title": "FinnlySport Reviews - G2",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Demosphere",
+    "vendor": "Demosphere",
+    "website": "https://www.softwareadvice.com/membership-management/demosphere-profile/",
+    "category": "sports_management",
+    "industries": ["youth sports"],
+    "targetCustomers": ["sports organizations"],
+    "description": "Sports organization software for registration, scheduling, team and league management, risk management, websites and officials.",
+    "primaryFunctionality": "Registration and league management",
+    "features": ["registration", "scheduling", "league_tournament", "website_builder"],
+    "pricing": [
+      {
+        "plan": "Directory starting price",
+        "amountUsd": 600,
+        "unit": "per_year",
+        "asStated": "starting price of $600 per year",
+        "sourceUrl": "https://www.softwareadvice.com/membership-management/demosphere-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [],
+    "strengths": ["Easy to set up (single 2023 review)"],
+    "weaknesses": ["Same reviewer doubted it scales to larger communities"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.softwareadvice.com/membership-management/demosphere-profile/",
+        "title": "Demosphere - Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://g2.com/products/demosphere-sports-management/reviews",
+        "title": "Demosphere - G2",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "GotSport",
+    "vendor": "GotSport",
+    "website": "https://us.fitgap.com/products/024552/gotsoccer",
+    "category": "sports_management",
+    "industries": ["soccer"],
+    "targetCustomers": ["sanctioned US soccer clubs", "leagues", "tournaments"],
+    "description": "Soccer registration and competition platform built for sanctioned US clubs, leagues and tournaments.",
+    "primaryFunctionality": "Soccer club, league and tournament administration",
+    "features": ["registration", "online_payments", "league_tournament"],
+    "pricing": [
+      {
+        "plan": "Player registration",
+        "amountUsd": 0,
+        "unit": "per_athlete",
+        "asStated": "$0 per player (may apply to newer platform)",
+        "sourceUrl": "https://us.fitgap.com/products/024552/gotsoccer"
+      },
+      {
+        "plan": "Card processing",
+        "amountUsd": null,
+        "unit": "percent_of_transaction",
+        "asStated": "2.9% plus $0.15 per transaction",
+        "sourceUrl": "https://us.fitgap.com/products/024552/gotsoccer"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Workflows heavier than needed for casual leagues", "Few reviews"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://us.fitgap.com/products/024552/gotsoccer",
+        "title": "GotSoccer - FitGap",
+        "kind": "directory"
+      },
+      {
+        "url": "https://teamlinkt.com/compare/teamlinkt-vs-gotsport",
+        "title": "TeamLinkt vs GotSport (competitor)",
+        "kind": "other"
+      },
+      {
+        "url": "https://www.g2.com/products/gotsoccer/reviews",
+        "title": "GotSoccer - G2",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low"
+  }
+]

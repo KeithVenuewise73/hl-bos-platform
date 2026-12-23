@@ -165,6 +165,9 @@ importers:
       '@hl-bos/site-builder':
         specifier: workspace:*
         version: link:../../packages/site-builder
+      '@hl-bos/venture-studio':
+        specifier: workspace:*
+        version: link:../../packages/venture-studio
       '@hl-bos/video-studio':
         specifier: workspace:*
         version: link:../../packages/video-studio
@@ -947,10 +950,16 @@ importers:
 
   packages/venture-studio:
     dependencies:
+      '@hl-bos/agency-os':
+        specifier: workspace:*
+        version: link:../agency-os
       '@hl-bos/catalog':
         specifier: workspace:*
         version: link:../catalog
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.1
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

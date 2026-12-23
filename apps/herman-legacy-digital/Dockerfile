@@ -34,6 +34,7 @@ RUN groupadd -r app && useradd -r -g app app
 
 COPY --from=builder /repo/apps/herman-legacy-digital/.next/standalone ./
 COPY --from=builder /repo/apps/herman-legacy-digital/.next/static ./apps/herman-legacy-digital/.next/static
+COPY --from=builder /repo/apps/herman-legacy-digital/public ./apps/herman-legacy-digital/public
 
 USER app
 EXPOSE 4400

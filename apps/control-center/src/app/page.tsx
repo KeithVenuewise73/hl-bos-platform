@@ -56,6 +56,10 @@ export default async function Page() {
             Presence Scanner
           </a>{" "}
           ·{" "}
+          <a href="/ventures" style={{ color: "#58a6ff" }}>
+            Ventures
+          </a>{" "}
+          ·{" "}
           <a href="/agency" style={{ color: "#58a6ff" }}>
             HSCS Consulting
           </a>{" "}

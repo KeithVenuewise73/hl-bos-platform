@@ -180,6 +180,8 @@ export default tseslint.config(
       "apps/herman-legacy-digital/src/middleware.ts",
       "apps/herman-legacy-digital/src/app/api/health/route.ts",
       "apps/herman-legacy-digital/src/app/api/event/route.ts",
+      // The store's test-mode gate (NODE_ENV, HL_BOS_ENV, HLD_STORE_TEST_MODE).
+      "apps/herman-legacy-digital/src/lib/store/mode.ts",
     ],
     rules: {
       "no-restricted-properties": "off",

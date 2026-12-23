@@ -1,0 +1,2005 @@
+[
+  {
+    "name": "Fresha",
+    "vendor": "Fresha",
+    "website": "https://fresha.com",
+    "category": "appointment_scheduling",
+    "industries": ["salons", "barbershops", "spas"],
+    "targetCustomers": ["solo professionals", "salon teams"],
+    "description": "Booking platform and marketplace for salons with payments, client records and marketing tools.",
+    "primaryFunctionality": "Salon online booking and marketplace",
+    "features": [
+      "online_booking",
+      "reminders_sms_email",
+      "online_payments",
+      "point_of_sale",
+      "marketing_tools",
+      "client_management",
+      "staff_scheduling",
+      "memberships_packages"
+    ],
+    "pricing": [
+      {
+        "plan": "Independent (solo)",
+        "amountUsd": 19.95,
+        "unit": "per_month",
+        "asStated": "$19.95 / month (competitor comparison, verified Aug 2026)",
+        "sourceUrl": "https://biz.booksy.com/comparison/fresha"
+      },
+      {
+        "plan": "Starting price",
+        "amountUsd": 19.99,
+        "unit": "per_month",
+        "asStated": "starting price of $19.99 per month",
+        "sourceUrl": "https://www.softwareadvice.com/salon/shedul-profile"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly subscription plus payment fees",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 1465,
+        "sourceUrl": "https://capterra.com/p/142138/Shedul-com/"
+      }
+    ],
+    "strengths": ["Large booking marketplace", "Automated SMS/email reminders"],
+    "weaknesses": ["Free plan removed in 2025"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://fresha.com/pricing",
+        "title": "Fresha pricing (figures not visible in search result)",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://capterra.com/p/142138/Shedul-com/",
+        "title": "Fresha on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/salon/shedul-profile",
+        "title": "Fresha on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://biz.booksy.com/comparison/fresha",
+        "title": "Booksy vs Fresha (competitor)",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Vagaro",
+    "vendor": "Vagaro",
+    "website": "https://www.vagaro.com",
+    "category": "appointment_scheduling",
+    "industries": ["salons", "barbershops", "spas", "fitness"],
+    "targetCustomers": ["independent professionals", "multi-location salons"],
+    "description": "Beauty, wellness and fitness business software with booking, marketing and optional paid add-ons.",
+    "primaryFunctionality": "Salon and spa booking and management",
+    "features": [
+      "online_booking",
+      "calendar_sync",
+      "reminders_sms_email",
+      "waitlist",
+      "memberships_packages",
+      "intake_forms",
+      "marketing_tools",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "One Location (one bookable calendar)",
+        "amountUsd": 23.99,
+        "unit": "per_month",
+        "asStated": "starts at $23.99 flat rate per month",
+        "sourceUrl": "https://www.capterra.com/p/153752/Vagaro/pricing/"
+      },
+      {
+        "plan": "Text marketing add-on",
+        "amountUsd": 20,
+        "unit": "per_month",
+        "asStated": "text marketing at $20 per month",
+        "sourceUrl": "https://www.capterra.com/p/153752/Vagaro/pricing/"
+      },
+      {
+        "plan": "Multi-location",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Multi-location pricing is available upon request",
+        "sourceUrl": "https://www.capterra.com/p/153752/Vagaro/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly subscription with add-ons",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 3692,
+        "sourceUrl": "https://www.capterra.com/p/153752/Vagaro/pricing/"
+      },
+      {
+        "site": "G2",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 381,
+        "sourceUrl": "https://www.g2.com/products/Vagaro/reviews"
+      }
+    ],
+    "strengths": ["Value for money", "Broad feature set"],
+    "weaknesses": ["Add-ons raise total cost", "Learning curve for beginners"],
+    "integrations": [
+      "Google Calendar",
+      "Microsoft Outlook",
+      "QuickBooks Online",
+      "Gusto",
+      "Xero",
+      "Microsoft Excel"
+    ],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/153752/Vagaro/pricing/",
+        "title": "Vagaro pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.vagaro.com/learn/the-quickstart-guide-to-vagaro",
+        "title": "QuickStart Guide to Vagaro",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.g2.com/products/Vagaro/reviews",
+        "title": "Vagaro reviews on G2",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "GlossGenius",
+    "vendor": "GlossGenius",
+    "website": "https://glossgenius.com",
+    "category": "appointment_scheduling",
+    "industries": ["salons", "spas", "medical spas"],
+    "targetCustomers": ["solo stylists", "salon owners"],
+    "description": "Salon and spa software combining booking, card checkout, memberships, forms and an AI front desk.",
+    "primaryFunctionality": "Salon booking and payments",
+    "features": [
+      "online_booking",
+      "waitlist",
+      "intake_forms",
+      "memberships_packages",
+      "point_of_sale",
+      "online_payments",
+      "ai_receptionist",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Starting price",
+        "amountUsd": 24,
+        "unit": "per_month",
+        "asStated": "starts at $24/month (other listings show $28 Standard)",
+        "sourceUrl": "https://www.softwareadvice.com/scheduling/glossgenius-profile/"
+      },
+      {
+        "plan": "Medspa plans (starting)",
+        "amountUsd": 148,
+        "unit": "per_month",
+        "asStated": "starting at $148/month",
+        "sourceUrl": "https://www.softwareadvice.com/medical/glossgenius-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly subscription",
+    "reviews": [
+      {
+        "site": "Capterra UK",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 348,
+        "sourceUrl": "https://capterra.co.uk/software/174830/glossgenius"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 351,
+        "sourceUrl": "https://www.softwareadvice.com/scheduling/glossgenius-profile/"
+      }
+    ],
+    "strengths": ["Affordability", "Customer support rated well"],
+    "weaknesses": [
+      "Limited integrations",
+      "Occasional bugs",
+      "Mixed experiences with payment processing and issue resolution"
+    ],
+    "integrations": [],
+    "aiCapabilities": ["AI receptionist answering calls and texts 24/7"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/174830/GlossGenius/",
+        "title": "GlossGenius on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://glossgenius.com/llms.txt",
+        "title": "GlossGenius llms.txt",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.softwareadvice.com/scheduling/glossgenius-profile/",
+        "title": "GlossGenius on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://capterra.co.uk/software/174830/glossgenius",
+        "title": "GlossGenius on Capterra UK",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Boulevard",
+    "vendor": "Boulevard",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["salons", "spas", "medical spas"],
+    "targetCustomers": ["appointment-based salon and spa businesses"],
+    "description": "Salon and spa platform with self-booking, calendar, point of sale and memberships, priced per location.",
+    "primaryFunctionality": "Premium salon and spa management",
+    "features": [
+      "online_booking",
+      "point_of_sale",
+      "memberships_packages",
+      "marketing_tools",
+      "online_payments"
+    ],
+    "pricing": [
+      {
+        "plan": "Essentials",
+        "amountUsd": 159,
+        "unit": "per_location_month",
+        "asStated": "$159/mo (Essentials); another listing shows $140",
+        "sourceUrl": "https://www.capterra.com/p/180087/Boulevard/pricing/"
+      },
+      {
+        "plan": "Premier",
+        "amountUsd": 260,
+        "unit": "per_location_month",
+        "asStated": "$260.00/mo billed monthly",
+        "sourceUrl": "https://www.softwareadvice.com/retail/boulevard-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "per-location monthly subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 399,
+        "sourceUrl": "https://www.capterra.com/p/180087/Boulevard/"
+      }
+    ],
+    "strengths": ["Integrated texting", "Ease of use and support rated well"],
+    "weaknesses": [
+      "No free tier",
+      "Hardware and processing fees add cost",
+      "A reviewer says desktop site is not mobile friendly"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/180087/Boulevard/pricing/",
+        "title": "Boulevard pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/retail/boulevard-profile/",
+        "title": "Boulevard on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.costbench.com/software/salon-spa/boulevard/",
+        "title": "Boulevard plans on CostBench",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Booksy Biz",
+    "vendor": "Booksy",
+    "website": "https://biz.booksy.com",
+    "category": "appointment_scheduling",
+    "industries": ["barbershops", "salons"],
+    "targetCustomers": ["barbers", "stylists", "salon owners"],
+    "description": "Booking app and marketplace for barbers and beauty professionals with reminders, waitlist and marketing.",
+    "primaryFunctionality": "Barber and beauty appointment booking",
+    "features": [
+      "online_booking",
+      "calendar_sync",
+      "reminders_sms_email",
+      "waitlist",
+      "marketing_tools",
+      "online_payments",
+      "mobile_app",
+      "reviews"
+    ],
+    "pricing": [
+      {
+        "plan": "Base (first user)",
+        "amountUsd": 29.99,
+        "unit": "per_month",
+        "asStated": "$29.99 per month for the first user",
+        "sourceUrl": "https://capterra.com/p/142741/Booksy/"
+      },
+      {
+        "plan": "Additional user",
+        "amountUsd": 20,
+        "unit": "per_user_month",
+        "asStated": "+$20 per additional user",
+        "sourceUrl": "https://capterra.com/p/142741/Booksy/"
+      },
+      {
+        "plan": "Boost (new-client fee)",
+        "amountUsd": 30,
+        "unit": "percent_of_transaction",
+        "asStated": "one-time 30% fee on a new client's first visit, capped at $100 (amountUsd is the percent)",
+        "sourceUrl": "https://www.lilachbullock.com/booksy-review/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly subscription plus per-user and payment fees",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 479,
+        "sourceUrl": "https://capterra.com/p/142741/Booksy/"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 483,
+        "sourceUrl": "https://www.softwareadvice.com/scheduling/booksy-profile/"
+      }
+    ],
+    "strengths": ["Automated reminders reduce no-shows"],
+    "weaknesses": [
+      "Delays receiving funds",
+      "Limited payment support",
+      "Notification complaints"
+    ],
+    "integrations": [
+      "Google Maps",
+      "Google Calendar import",
+      "Apple Calendar import",
+      "Instagram",
+      "Facebook"
+    ],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://biz.booksy.com/en-us/features",
+        "title": "Booksy Biz features",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://capterra.com/p/142741/Booksy/",
+        "title": "Booksy Biz on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/scheduling/booksy-profile/",
+        "title": "Booksy Biz on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.lilachbullock.com/booksy-review/",
+        "title": "Booksy review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Square Appointments",
+    "vendor": "Square",
+    "website": "https://squareup.com/us/en/appointments",
+    "category": "appointment_scheduling",
+    "industries": ["salons", "barbershops", "professional services"],
+    "targetCustomers": ["appointment-based small businesses"],
+    "description": "Appointment booking tied to Square point of sale and payments, priced per location.",
+    "primaryFunctionality": "Booking integrated with point of sale",
+    "features": [
+      "online_booking",
+      "calendar_sync",
+      "reminders_sms_email",
+      "waitlist",
+      "point_of_sale",
+      "online_payments"
+    ],
+    "pricing": [
+      {
+        "plan": "Plus",
+        "amountUsd": 49,
+        "unit": "per_location_month",
+        "asStated": "$49 for Plus (Square's own page snapshot shows older $29)",
+        "sourceUrl": "https://pricingsaas.com/companies/squareappointments"
+      },
+      {
+        "plan": "Premium",
+        "amountUsd": 149,
+        "unit": "per_location_month",
+        "asStated": "$149 for Premium (older snapshot $69)",
+        "sourceUrl": "https://pricingsaas.com/companies/squareappointments"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "per-location monthly subscription",
+    "reviews": [
+      {
+        "site": "GetApp",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 262,
+        "sourceUrl": "https://www.getapp.com/customer-management-software/a/square-appointments/reviews/"
+      }
+    ],
+    "strengths": ["Square POS integration for deposits and prepayments"],
+    "weaknesses": [
+      "Reviewer: calendar sync removed for free users",
+      "Some features moved to Premium"
+    ],
+    "integrations": ["Square POS"],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://square.com/us/en/appointments/pricing",
+        "title": "Square Appointments pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://pricingsaas.com/companies/squareappointments",
+        "title": "PricingSaaS: Square Appointments",
+        "kind": "other"
+      },
+      {
+        "url": "https://www.nerdwallet.com/business/software/learn/square-fees",
+        "title": "NerdWallet: Square fees",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.getapp.com/customer-management-software/a/square-appointments/reviews/",
+        "title": "GetApp reviews",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "SQUIRE",
+    "vendor": "SQUIRE Technologies",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["barbershops"],
+    "targetCustomers": ["barbershops", "barbers"],
+    "description": "Barbershop management with client booking app, checkout, waitlist, payroll and reporting.",
+    "primaryFunctionality": "Barbershop management and booking",
+    "features": [
+      "online_booking",
+      "waitlist",
+      "point_of_sale",
+      "online_payments",
+      "reporting_analytics",
+      "mobile_app",
+      "marketing_tools",
+      "ai_receptionist"
+    ],
+    "pricing": [
+      {
+        "plan": "Starting price",
+        "amountUsd": 30,
+        "unit": "per_month",
+        "asStated": "$30 a month starting; range $30 to $250 across 5 plans",
+        "sourceUrl": "https://www.softwareadvice.com/barbershop/squire-profile/"
+      },
+      {
+        "plan": "Pro - Complete Barbershop",
+        "amountUsd": 100,
+        "unit": "per_month",
+        "asStated": "$100 flat rate per month",
+        "sourceUrl": "https://www.capterra.com/p/153899/Squire-Barber-Appointment-App/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "flat monthly subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.2,
+        "outOf": 5,
+        "count": 38,
+        "sourceUrl": "https://www.capterra.com/p/153899/Squire-Barber-Appointment-App/reviews/"
+      }
+    ],
+    "strengths": ["Built for barbershops", "Payroll payouts"],
+    "weaknesses": [
+      "Small review base",
+      "App reviewer: newer app harder to navigate",
+      "Free-trial information conflicts"
+    ],
+    "integrations": [],
+    "aiCapabilities": [
+      "24/7 call handling and booking",
+      "Intelligent rebooking",
+      "AI business insights"
+    ],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/153899/Squire-Barber-Appointment-App/pricing/",
+        "title": "Squire pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/barbershop/squire-profile/",
+        "title": "Squire on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.salontoday.com/products/squire",
+        "title": "Salon Today: Squire",
+        "kind": "news"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Schedulicity",
+    "vendor": "Schedulicity",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["salons", "spas", "wellness"],
+    "targetCustomers": ["solo providers", "small teams"],
+    "description": "Appointment scheduling for independent beauty and wellness providers and small teams.",
+    "primaryFunctionality": "Appointment scheduling",
+    "features": [],
+    "pricing": [
+      {
+        "plan": "Solo Provider",
+        "amountUsd": 34.99,
+        "unit": "per_month",
+        "asStated": "Solo Provider $34.99 per month",
+        "sourceUrl": "https://www.softwareadvice.com/salon/schedulicity-profile/"
+      },
+      {
+        "plan": "Growing business",
+        "amountUsd": 44.99,
+        "unit": "per_month",
+        "asStated": "from $44.99/mo plus $10 per provider",
+        "sourceUrl": "https://www.softwareadvice.com/salon/schedulicity-profile/"
+      },
+      {
+        "plan": "7+ providers",
+        "amountUsd": 94.99,
+        "unit": "per_month",
+        "asStated": "add them all for $94.99 per month",
+        "sourceUrl": "https://www.softwareadvice.com/salon/schedulicity-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly subscription",
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 15,
+        "sourceUrl": "https://www.g2.com/products/schedulicity/pricing"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.softwareadvice.com/salon/schedulicity-profile/",
+        "title": "Schedulicity on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/schedulicity/pricing",
+        "title": "Schedulicity on G2",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Zenoti",
+    "vendor": "Zenoti",
+    "website": "https://www.zenoti.com",
+    "category": "appointment_scheduling",
+    "industries": ["salons", "spas", "medical spas", "fitness"],
+    "targetCustomers": ["multi-location brands"],
+    "description": "Enterprise platform for salon, spa and medspa operations including booking, POS, marketing and AI receptionist.",
+    "primaryFunctionality": "Multi-location salon and spa management",
+    "features": [
+      "online_booking",
+      "point_of_sale",
+      "client_management",
+      "marketing_tools",
+      "ai_receptionist",
+      "waitlist",
+      "memberships_packages",
+      "intake_forms",
+      "reminders_sms_email",
+      "online_payments"
+    ],
+    "pricing": [
+      {
+        "plan": "Custom",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "does not publish a standard pricing page; pricing is negotiated",
+        "sourceUrl": "https://www.zenoti.com/en-uk/thecheckin/zenoti-review-2026"
+      },
+      {
+        "plan": "Listed starting price",
+        "amountUsd": 300,
+        "unit": "per_month",
+        "asStated": "starting at $300.00 per month (directory estimate)",
+        "sourceUrl": "https://www.softwareadvice.com/salon/zenoti-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "custom subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 1250,
+        "sourceUrl": "https://www.capterra.com/p/131057/ZENOTI/"
+      },
+      {
+        "site": "G2",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 274,
+        "sourceUrl": "https://www.zenoti.com/en-uk/thecheckin/zenoti-review-2026"
+      }
+    ],
+    "strengths": [
+      "Scheduling, POS, CRM, inventory, marketing and payroll in one login",
+      "Responsive onboarding"
+    ],
+    "weaknesses": ["Expensive", "Extra fees", "No phone support noted by reviewers"],
+    "integrations": [],
+    "aiCapabilities": ["AI Receptionist answering calls, booking and rescheduling"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.zenoti.com/en-uk/platform/ai-receptionist/",
+        "title": "Zenoti AI Receptionist",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.zenoti.com/en-uk/thecheckin/zenoti-review-2026",
+        "title": "Zenoti review 2026",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.softwareadvice.com/salon/zenoti-profile/",
+        "title": "Zenoti on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/131057/ZENOTI/",
+        "title": "Zenoti on Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Mangomint",
+    "vendor": "Mangomint",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["salons", "spas", "massage"],
+    "targetCustomers": ["salon and spa teams"],
+    "description": "Salon and spa management software priced per location plus per active user.",
+    "primaryFunctionality": "Salon and spa booking and management",
+    "features": [],
+    "pricing": [
+      {
+        "plan": "Location fee (from Aug 2026)",
+        "amountUsd": 120,
+        "unit": "per_location_month",
+        "asStated": "$120 per location (competitor-reported)",
+        "sourceUrl": "https://glossgenius.com/blog/mangomint-pricing"
+      },
+      {
+        "plan": "Active user fee",
+        "amountUsd": 10,
+        "unit": "per_user_month",
+        "asStated": "$10 per active user each month",
+        "sourceUrl": "https://glossgenius.com/blog/mangomint-pricing"
+      },
+      {
+        "plan": "Older listed starting price",
+        "amountUsd": 130,
+        "unit": "per_month",
+        "asStated": "starting at $130.00 per month (likely outdated)",
+        "sourceUrl": "https://www.capterra.com/p/187593/Mangomint/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "per-location plus per-user monthly",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.9,
+        "outOf": 5,
+        "count": 356,
+        "sourceUrl": "https://www.capterra.com/p/187593/Mangomint/pricing/"
+      }
+    ],
+    "strengths": ["Ease of use", "Smooth switching from other booking software"],
+    "weaknesses": ["Payroll and phone lines cost extra"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/187593/Mangomint/pricing/",
+        "title": "Mangomint pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://glossgenius.com/blog/mangomint-pricing",
+        "title": "GlossGenius: Mangomint pricing (competitor)",
+        "kind": "other"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Zocdoc",
+    "vendor": "Zocdoc",
+    "website": "https://www.zocdoc.com",
+    "category": "appointment_scheduling",
+    "industries": ["medical", "dental"],
+    "targetCustomers": ["healthcare providers"],
+    "description": "Patient marketplace for booking medical appointments; providers pay a fee per new-patient booking.",
+    "primaryFunctionality": "Healthcare booking marketplace",
+    "features": ["online_booking", "reviews"],
+    "pricing": [
+      {
+        "plan": "New-patient booking fee (low end of example range)",
+        "amountUsd": 30,
+        "unit": "one_time",
+        "asStated": "$30-$140 per booking range in invoice illustration; charged per new patient booking",
+        "sourceUrl": "https://www.zocdoc.com/provider-help/en/articles/10859404-understanding-zocdoc-pricing-and-billing"
+      }
+    ],
+    "setupFeeUsd": 0,
+    "subscriptionModel": "pay per new-patient booking",
+    "reviews": [],
+    "strengths": ["No upfront or subscription fees", "Repeat bookings free"],
+    "weaknesses": [
+      "Booking fees criticised",
+      "Reviewers report difficulty getting fees waived",
+      "Insurance accuracy and duplicate booking complaints"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.zocdoc.com/provider-help/en/articles/10859404-understanding-zocdoc-pricing-and-billing",
+        "title": "Understanding Zocdoc pricing and billing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.zocdoc.com/blog/pay-per-booking-fees-explained/",
+        "title": "Pay-per-booking fees explained",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.trustpilot.com/review/www.zocdoc.com?page=9",
+        "title": "Zocdoc on Trustpilot",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "NexHealth",
+    "vendor": "NexHealth",
+    "website": "https://www.nexhealth.com",
+    "category": "appointment_scheduling",
+    "industries": ["medical", "dental"],
+    "targetCustomers": ["dental and medical practices"],
+    "description": "Patient scheduling, digital forms, messaging and payments for healthcare practices.",
+    "primaryFunctionality": "Patient online scheduling and engagement",
+    "features": [
+      "online_booking",
+      "intake_forms",
+      "reminders_sms_email",
+      "online_payments",
+      "reporting_analytics"
+    ],
+    "pricing": [
+      {
+        "plan": "Scheduling",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "NexHealth Scheduling plan is a custom quote",
+        "sourceUrl": "https://www.capterra.com/p/182271/NexHealth/pricing/"
+      },
+      {
+        "plan": "Aggregator starting price (per feature)",
+        "amountUsd": 350,
+        "unit": "per_month",
+        "asStated": "starting price of $350 per month, per feature",
+        "sourceUrl": "https://www.capterra.com/p/182271/NexHealth/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription per module",
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 106,
+        "sourceUrl": "https://www.g2.com/products/nexhealth"
+      },
+      {
+        "site": "Software Advice",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 31,
+        "sourceUrl": "https://www.softwareadvice.com/dental/nexhealth-profile/"
+      }
+    ],
+    "strengths": ["Scheduling workflow", "Online forms reduce paperwork"],
+    "weaknesses": [
+      "Lowest category score is value for money",
+      "Competitors say it lacks an AI voice receptionist"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/182271/NexHealth/pricing/",
+        "title": "NexHealth pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/nexhealth",
+        "title": "NexHealth on G2",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.softwareadvice.com/dental/nexhealth-profile/",
+        "title": "NexHealth on Software Advice",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Weave",
+    "vendor": "Weave",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["dental", "medical"],
+    "targetCustomers": ["healthcare practices"],
+    "description": "Practice phone and patient communication system with reminders, texting and confirmations.",
+    "primaryFunctionality": "Patient communications and phones",
+    "features": ["reminders_sms_email", "ai_receptionist"],
+    "pricing": [
+      {
+        "plan": "Base (per location)",
+        "amountUsd": 199,
+        "unit": "per_location_month",
+        "asStated": "starts at $199 (G2 shows $249 for 1 location)",
+        "sourceUrl": "https://www.capterra.com/p/141842/Weave/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "per-location monthly",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 708,
+        "sourceUrl": "https://www.capterra.com/p/141842/Weave/pricing/"
+      }
+    ],
+    "strengths": ["Ease of use", "30+ practice-management integrations"],
+    "weaknesses": ["Customer service complaints", "Glitches and bugs"],
+    "integrations": ["Dentrix", "Eaglesoft"],
+    "aiCapabilities": ["AI Receptionist for calls and texts, priced separately"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/141842/Weave/pricing/",
+        "title": "Weave pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/weave-weave/reviews",
+        "title": "Weave on G2",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.com/compare/141842-182271/Weave-vs-NexHealth",
+        "title": "Weave vs NexHealth",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "SimplePractice",
+    "vendor": "SimplePractice",
+    "website": "https://www.simplepractice.com",
+    "category": "appointment_scheduling",
+    "industries": ["behavioral health", "health and wellness"],
+    "targetCustomers": ["private practitioners", "group practices"],
+    "description": "Private practice management with online booking requests, reminders, intake forms and client portal.",
+    "primaryFunctionality": "Practice management and scheduling",
+    "features": [
+      "online_booking",
+      "reminders_sms_email",
+      "intake_forms",
+      "waitlist",
+      "online_payments",
+      "client_management",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Starter",
+        "amountUsd": 49,
+        "unit": "per_month",
+        "asStated": "Starter $49 a month",
+        "sourceUrl": "https://www.capterra.com/p/130710/SimplePractice/pricing/"
+      },
+      {
+        "plan": "Essential",
+        "amountUsd": 79,
+        "unit": "per_month",
+        "asStated": "Essential $79",
+        "sourceUrl": "https://www.capterra.com/p/130710/SimplePractice/pricing/"
+      },
+      {
+        "plan": "Plus",
+        "amountUsd": 99,
+        "unit": "per_month",
+        "asStated": "Plus $99 a month",
+        "sourceUrl": "https://www.capterra.com/p/130710/SimplePractice/pricing/"
+      },
+      {
+        "plan": "Additional clinician (group Plus)",
+        "amountUsd": 74,
+        "unit": "per_user_month",
+        "asStated": "$74 per additional clinician",
+        "sourceUrl": "https://www.simplepractice.com/pricing/group-pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly only, with add-ons",
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 2828,
+        "sourceUrl": "https://www.softwareadvice.com/medical/simplepractice-profile/"
+      }
+    ],
+    "strengths": ["Client portal praised"],
+    "weaknesses": ["Price increases and add-on charges", "Mobile app limitations"],
+    "integrations": [],
+    "aiCapabilities": ["Note Taker add-on", "Care Aide AI bundle"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.simplepractice.com/pricing/group-pricing/",
+        "title": "SimplePractice group pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.capterra.com/p/130710/SimplePractice/pricing/",
+        "title": "SimplePractice pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/medical/simplepractice-profile/",
+        "title": "SimplePractice on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.simplepractice.com/demo/",
+        "title": "Product demo",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Jane",
+    "vendor": "Jane Software",
+    "website": "https://jane.app",
+    "category": "appointment_scheduling",
+    "industries": ["health clinics", "allied health", "medical wellness"],
+    "targetCustomers": ["solo practitioners", "clinics"],
+    "description": "Clinic practice management with online booking, intake forms, waitlist requests and optional AI scribe.",
+    "primaryFunctionality": "Clinic booking and practice management",
+    "features": [
+      "online_booking",
+      "reminders_sms_email",
+      "intake_forms",
+      "waitlist",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Balance",
+        "amountUsd": 59,
+        "unit": "per_month",
+        "asStated": "Balance $59 a month, one practitioner, 20 appointments (competitor guide)",
+        "sourceUrl": "https://www.carepatron.com/comparison/jane-pricing/"
+      },
+      {
+        "plan": "Practice",
+        "amountUsd": 79,
+        "unit": "per_month",
+        "asStated": "Practice $79",
+        "sourceUrl": "https://www.carepatron.com/comparison/jane-pricing/"
+      },
+      {
+        "plan": "Thrive",
+        "amountUsd": 99,
+        "unit": "per_month",
+        "asStated": "Thrive $99",
+        "sourceUrl": "https://www.carepatron.com/comparison/jane-pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "tiered monthly plus per-practitioner",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 490,
+        "sourceUrl": "https://capterra.com/p/178984/Jane-App/"
+      }
+    ],
+    "strengths": ["Ease of use", "Responsive support", "Frequent updates"],
+    "weaknesses": ["High cost for solo practitioners"],
+    "integrations": ["Wibbi"],
+    "aiCapabilities": ["AI Scribe for chart notes ($15/month per practitioner)"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://jane.app/pricing",
+        "title": "Jane pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://jane.app/features",
+        "title": "Jane features",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.carepatron.com/comparison/jane-pricing/",
+        "title": "Carepatron: Jane pricing (competitor)",
+        "kind": "other"
+      },
+      {
+        "url": "https://capterra.com/p/178984/Jane-App/",
+        "title": "Jane on Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Jobber",
+    "vendor": "Jobber",
+    "website": "https://www.getjobber.com",
+    "category": "appointment_scheduling",
+    "industries": ["home services"],
+    "targetCustomers": ["home service businesses"],
+    "description": "Field service software with online booking, scheduling, client self-service, reminders and QuickBooks sync.",
+    "primaryFunctionality": "Home service scheduling and job management",
+    "features": [
+      "online_booking",
+      "staff_scheduling",
+      "reminders_sms_email",
+      "client_management",
+      "calendar_sync",
+      "ai_receptionist"
+    ],
+    "pricing": [
+      {
+        "plan": "Core (1 user, annual)",
+        "amountUsd": 29,
+        "unit": "per_month",
+        "asStated": "$29/month for 1 user billed annually; $49 month-to-month",
+        "sourceUrl": "https://www.getonecrew.com/post/jobber-prices"
+      },
+      {
+        "plan": "Connect (1 user, annual)",
+        "amountUsd": 99,
+        "unit": "per_month",
+        "asStated": "$99/month (billed annually) for one user",
+        "sourceUrl": "https://www.getonecrew.com/post/jobber-prices"
+      },
+      {
+        "plan": "Plus-Teams",
+        "amountUsd": 599,
+        "unit": "per_month",
+        "asStated": "$599.00/mo billed monthly, up to 15 users",
+        "sourceUrl": "https://www.softwareadvice.com/field-service-management/jobber-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "tiered subscription, monthly or annual",
+    "reviews": [],
+    "strengths": [
+      "Client Hub self-service",
+      "Automated follow-ups",
+      "QuickBooks integration"
+    ],
+    "weaknesses": ["Costs rise quickly as teams grow"],
+    "integrations": [
+      "QuickBooks Online",
+      "Zapier",
+      "Google Calendar",
+      "CompanyCam",
+      "Square",
+      "ArcSite",
+      "Trello"
+    ],
+    "aiCapabilities": ["AI Receptionist that chats and books jobs"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://getjobber.com/features/",
+        "title": "Jobber features",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.getonecrew.com/post/jobber-prices",
+        "title": "OneCrew: Jobber prices (competitor)",
+        "kind": "other"
+      },
+      {
+        "url": "https://www.softwareadvice.com/field-service-management/jobber-profile/",
+        "title": "Jobber on Software Advice",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Housecall Pro",
+    "vendor": "Housecall Pro",
+    "website": "https://www.housecallpro.com",
+    "category": "appointment_scheduling",
+    "industries": ["home services"],
+    "targetCustomers": ["home service contractors"],
+    "description": "Home service software with online booking, AI call handling, reminders, invoicing and mobile access.",
+    "primaryFunctionality": "Field service scheduling and management",
+    "features": [
+      "online_booking",
+      "reminders_sms_email",
+      "online_payments",
+      "ai_receptionist",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Basic",
+        "amountUsd": 79,
+        "unit": "per_month",
+        "asStated": "$79.00/mo billed monthly (another tracker shows $59)",
+        "sourceUrl": "https://www.softwareadvice.com/field-service/housecall-profile/"
+      },
+      {
+        "plan": "Essentials",
+        "amountUsd": 189,
+        "unit": "per_month",
+        "asStated": "$189.00/mo billed monthly (tracker shows $149)",
+        "sourceUrl": "https://www.softwareadvice.com/field-service/housecall-profile/"
+      },
+      {
+        "plan": "MAX",
+        "amountUsd": 329,
+        "unit": "per_month",
+        "asStated": "$329.00/mo billed monthly (tracker shows $299)",
+        "sourceUrl": "https://www.softwareadvice.com/field-service/housecall-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "tiered monthly subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 2741,
+        "sourceUrl": "https://www.capterra.com/p/140363/HouseCall-Pro/"
+      }
+    ],
+    "strengths": ["Automated SMS/email reminders", "On-my-way notifications"],
+    "weaknesses": [
+      "Relatively high cost",
+      "Mobile app sync and notification gaps",
+      "Limited email customization"
+    ],
+    "integrations": [
+      "QuickBooks Online",
+      "Google Calendar",
+      "Zapier",
+      "CallRail",
+      "Gusto",
+      "Meta for Business"
+    ],
+    "aiCapabilities": ["CSR AI answers calls and web chats and books jobs (add-on)"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.housecallpro.com/features",
+        "title": "Housecall Pro features",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.softwareadvice.com/field-service/housecall-profile/",
+        "title": "Housecall Pro on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://pricingsaas.com/companies/housecallpro",
+        "title": "PricingSaaS: Housecall Pro",
+        "kind": "other"
+      },
+      {
+        "url": "https://www.capterra.com/p/140363/HouseCall-Pro/",
+        "title": "Capterra",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "ServiceTitan",
+    "vendor": "ServiceTitan",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["home services", "trades"],
+    "targetCustomers": ["larger field service contractors"],
+    "description": "Field service platform for trades with job scheduling, dispatch and technician availability.",
+    "primaryFunctionality": "Trades scheduling and dispatch",
+    "features": ["staff_scheduling"],
+    "pricing": [
+      {
+        "plan": "Custom",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "plans listed as Custom Quote Available, per user",
+        "sourceUrl": "https://www.capterra.com/p/150053/ServiceTitan/pricing/"
+      },
+      {
+        "plan": "Listed starting price (unconfirmed)",
+        "amountUsd": 39,
+        "unit": "per_user_month",
+        "asStated": "$39.00 per user, per month",
+        "sourceUrl": "https://www.softwareadvice.com/field-service-management/servicetitan-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "quote-based subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.3,
+        "outOf": 5,
+        "count": 327,
+        "sourceUrl": "https://www.capterra.com/p/135797/ServiceTitan/reviews/"
+      }
+    ],
+    "strengths": ["Dispatching and scheduling praised"],
+    "weaknesses": ["High and variable pricing", "Steep learning curve"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/150053/ServiceTitan/pricing/",
+        "title": "ServiceTitan pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/field-service-management/servicetitan-profile/",
+        "title": "ServiceTitan on Software Advice",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Calendly",
+    "vendor": "Calendly",
+    "website": "https://calendly.com",
+    "category": "appointment_scheduling",
+    "industries": ["professional services"],
+    "targetCustomers": ["individuals", "teams"],
+    "description": "Meeting scheduling links with calendar sync, reminders, payments and AI meeting tools.",
+    "primaryFunctionality": "Meeting and appointment scheduling",
+    "features": [
+      "online_booking",
+      "calendar_sync",
+      "reminders_sms_email",
+      "online_payments"
+    ],
+    "pricing": [
+      {
+        "plan": "Standard (annual)",
+        "amountUsd": 10,
+        "unit": "per_user_month",
+        "asStated": "$10 per seat per month billed annually ($12 monthly)",
+        "sourceUrl": "https://capterra.com/p/148036/Calendly/pricing/"
+      },
+      {
+        "plan": "Teams (annual)",
+        "amountUsd": 16,
+        "unit": "per_user_month",
+        "asStated": "$16 per seat per month billed annually ($20 monthly)",
+        "sourceUrl": "https://capterra.com/p/148036/Calendly/pricing/"
+      },
+      {
+        "plan": "Enterprise",
+        "amountUsd": 15000,
+        "unit": "per_year",
+        "asStated": "starting at $15k per year",
+        "sourceUrl": "https://www.withorb.com/pricing-atlas/calendly"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "free tier plus per-seat subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 4169,
+        "sourceUrl": "https://www.capterra.com/p/148036/Calendly/"
+      }
+    ],
+    "strengths": ["Ease of use", "150+ integrations"],
+    "weaknesses": ["Standard lacks round-robin"],
+    "integrations": [
+      "Google Calendar",
+      "Outlook",
+      "Office 365",
+      "iCloud",
+      "Zoom",
+      "Google Meet",
+      "Microsoft Teams",
+      "Webex",
+      "Stripe",
+      "PayPal",
+      "Zapier"
+    ],
+    "aiCapabilities": ["Callie scheduling assistant", "Notetaker meeting summaries"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://calendly.com/blog/calendly-versus-acuity",
+        "title": "Calendly vs Acuity",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://capterra.com/p/148036/Calendly/pricing/",
+        "title": "Calendly pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://zapier.com/blog/calendly-vs-acuity/",
+        "title": "Zapier comparison",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Acuity Scheduling",
+    "vendor": "Acuity Scheduling",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["professional services", "salons", "wellness"],
+    "targetCustomers": ["small businesses"],
+    "description": "Client self-scheduling with calendar sync, reminders, payments and packages; HIPAA support on top tier.",
+    "primaryFunctionality": "Online appointment scheduling",
+    "features": [
+      "online_booking",
+      "calendar_sync",
+      "reminders_sms_email",
+      "online_payments",
+      "memberships_packages"
+    ],
+    "pricing": [
+      {
+        "plan": "Starter",
+        "amountUsd": 20,
+        "unit": "per_month",
+        "asStated": "$20.00/mo billed monthly",
+        "sourceUrl": "https://www.softwareadvice.com/scheduling/acuity-profile/"
+      },
+      {
+        "plan": "Standard",
+        "amountUsd": 34,
+        "unit": "per_month",
+        "asStated": "$34.00/mo",
+        "sourceUrl": "https://www.softwareadvice.com/scheduling/acuity-profile/"
+      },
+      {
+        "plan": "Premium",
+        "amountUsd": 61,
+        "unit": "per_month",
+        "asStated": "$61.00/mo",
+        "sourceUrl": "https://www.softwareadvice.com/scheduling/acuity-profile/"
+      },
+      {
+        "plan": "Enterprise",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "custom-priced",
+        "sourceUrl": "https://www.softwareadvice.com/scheduling/acuity-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "tiered monthly",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 5746,
+        "sourceUrl": "https://www.capterra.com/p/191978/Acuity-Scheduling/"
+      }
+    ],
+    "strengths": ["Highly rated", "Payments integrations"],
+    "weaknesses": ["SMS reminders and HIPAA require higher tiers"],
+    "integrations": [
+      "Google Calendar",
+      "Outlook",
+      "iCloud",
+      "Zoom",
+      "Google Meet",
+      "Stripe",
+      "PayPal",
+      "Square"
+    ],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.softwareadvice.com/scheduling/acuity-profile/",
+        "title": "Acuity on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.com/p/191978/Acuity-Scheduling/",
+        "title": "Acuity on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://zapier.com/blog/calendly-vs-acuity/",
+        "title": "Zapier comparison",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "SimplyBook.me",
+    "vendor": "SimplyBook.me",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["professional services", "wellness"],
+    "targetCustomers": ["service businesses"],
+    "description": "Online booking system with free tier and plans limited by monthly booking volume.",
+    "primaryFunctionality": "Online booking",
+    "features": ["online_booking"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "per_month",
+        "asStated": "Free plan, 50 monthly bookings",
+        "sourceUrl": "https://koalendar.com/blog/simplybook-me-pricing"
+      },
+      {
+        "plan": "Basic",
+        "amountUsd": 13.9,
+        "unit": "per_month",
+        "asStated": "paid plans start at $13.90 per month",
+        "sourceUrl": "https://koalendar.com/blog/simplybook-me-pricing"
+      },
+      {
+        "plan": "Listed starting price",
+        "amountUsd": 19.99,
+        "unit": "per_user_month",
+        "asStated": "starting price of $19.99 per user, per month",
+        "sourceUrl": "https://www.capterra.com/p/140086/Simplybook-me/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium monthly or annual",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 1283,
+        "sourceUrl": "https://www.capterra.com/p/140086/Simplybook-me/pricing/"
+      }
+    ],
+    "strengths": ["Free option"],
+    "weaknesses": [
+      "Booking caps per plan",
+      "No two-way Google/Exchange sync reported",
+      "Time zone and calendar view limits"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/140086/Simplybook-me/pricing/",
+        "title": "SimplyBook.me pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://koalendar.com/blog/simplybook-me-pricing",
+        "title": "Koalendar: SimplyBook.me pricing (competitor)",
+        "kind": "other"
+      },
+      {
+        "url": "https://www.softwareadvice.com/appointments/simplybookme-profile/",
+        "title": "Software Advice (EUR pricing)",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Setmore",
+    "vendor": "Setmore",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["professional services"],
+    "targetCustomers": ["small teams"],
+    "description": "Appointment scheduling with a free tier for small teams and per-user paid plans.",
+    "primaryFunctionality": "Appointment scheduling",
+    "features": ["online_booking"],
+    "pricing": [
+      {
+        "plan": "Free (up to 4 users)",
+        "amountUsd": 0,
+        "unit": "per_month",
+        "asStated": "free plan for up to 4 users",
+        "sourceUrl": "https://capterra.com/p/122035/SetMore/pricing/"
+      },
+      {
+        "plan": "Team",
+        "amountUsd": 9,
+        "unit": "per_user_month",
+        "asStated": "$9 per user per month",
+        "sourceUrl": "https://capterra.com/p/122035/SetMore/pricing/"
+      },
+      {
+        "plan": "Pro",
+        "amountUsd": 12,
+        "unit": "per_user_month",
+        "asStated": "$12 per user per month",
+        "sourceUrl": "https://capterra.com/p/122035/SetMore/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium per-user",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 960,
+        "sourceUrl": "https://www.capterra.com/p/122035/SetMore/"
+      },
+      {
+        "site": "G2",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 268,
+        "sourceUrl": "https://www.g2.com/products/setmore/reviews?page=7"
+      }
+    ],
+    "strengths": ["Mostly positive reviews"],
+    "weaknesses": ["Technical glitches", "Paid tiers costly for light use"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://capterra.com/p/122035/SetMore/pricing/",
+        "title": "Setmore pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.softwareadvice.com/appointment-scheduling/setmore-profile/",
+        "title": "Setmore on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/setmore/reviews?page=7",
+        "title": "Setmore on G2",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Cal.com",
+    "vendor": "Cal.com",
+    "website": "https://cal.com",
+    "category": "appointment_scheduling",
+    "industries": ["professional services"],
+    "targetCustomers": ["individuals", "teams", "organizations"],
+    "description": "Scheduling platform with free individual tier and paid team plans; open-source status disputed by sources.",
+    "primaryFunctionality": "Scheduling links and team booking",
+    "features": ["online_booking"],
+    "pricing": [
+      {
+        "plan": "Free (1 user)",
+        "amountUsd": 0,
+        "unit": "per_month",
+        "asStated": "free tier covers one user",
+        "sourceUrl": "https://zeeg.me/en/blog/post/cal-com-pricing"
+      },
+      {
+        "plan": "Teams (annual)",
+        "amountUsd": 12,
+        "unit": "per_user_month",
+        "asStated": "$12 per user monthly billed yearly",
+        "sourceUrl": "https://zeeg.me/en/blog/post/cal-com-pricing"
+      },
+      {
+        "plan": "Organizations",
+        "amountUsd": 28,
+        "unit": "per_user_month",
+        "asStated": "$28",
+        "sourceUrl": "https://zeeg.me/en/blog/post/cal-com-pricing"
+      },
+      {
+        "plan": "Enterprise",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "custom quote",
+        "sourceUrl": "https://zeeg.me/en/blog/post/cal-com-pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium per-user",
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 150,
+        "sourceUrl": "https://www.g2.com/products/cal-com/pricing"
+      }
+    ],
+    "strengths": ["Customizability", "Value"],
+    "weaknesses": [
+      "Setup difficulty",
+      "Production code reportedly moved private in April 2026"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "hybrid",
+    "licensing": "mixed",
+    "sources": [
+      {
+        "url": "https://zeeg.me/en/blog/post/cal-com-pricing",
+        "title": "Zeeg: Cal.com pricing (competitor)",
+        "kind": "other"
+      },
+      {
+        "url": "https://www.g2.com/products/cal-com/pricing",
+        "title": "Cal.com on G2",
+        "kind": "directory"
+      },
+      {
+        "url": "https://toolradar.com/tools/cal-com.md",
+        "title": "Toolradar",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Easy!Appointments",
+    "vendor": "Alex Tselegidis (open-source project)",
+    "website": "https://easyappointments.org/",
+    "category": "appointment_scheduling",
+    "industries": ["professional services"],
+    "targetCustomers": ["self-hosting businesses", "developers"],
+    "description": "Free GPL-3.0 self-hosted appointment scheduler with multiple providers, services and Google Calendar sync.",
+    "primaryFunctionality": "Self-hosted appointment scheduling",
+    "features": ["online_booking", "calendar_sync", "reminders_sms_email"],
+    "pricing": [
+      {
+        "plan": "Open source",
+        "amountUsd": 0,
+        "unit": "one_time",
+        "asStated": "100% free and open source under GPL-3.0, unlimited users",
+        "sourceUrl": "https://easyappointments.org/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "none",
+    "reviews": [],
+    "strengths": ["No seat pricing", "Own your data", "40+ languages"],
+    "weaknesses": ["Requires your own server"],
+    "integrations": ["Google Calendar"],
+    "aiCapabilities": [],
+    "deployment": "on_premise",
+    "licensing": "open_source",
+    "sources": [
+      {
+        "url": "https://easyappointments.org/",
+        "title": "Easy!Appointments",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/alextselegidis/easyappointments/main/README.md",
+        "title": "README",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "medium"
+  },
+  {
+    "name": "Mindbody",
+    "vendor": "Mindbody",
+    "website": "https://www.mindbodyonline.com",
+    "category": "appointment_scheduling",
+    "industries": ["fitness", "wellness", "salons", "spas"],
+    "targetCustomers": ["studios", "salons"],
+    "description": "Business software for wellness and fitness businesses with tiered per-location plans.",
+    "primaryFunctionality": "Wellness business booking and management",
+    "features": [],
+    "pricing": [
+      {
+        "plan": "Starter",
+        "amountUsd": 79,
+        "unit": "per_location_month",
+        "asStated": "starts at $79 per month per location (one listing shows $99)",
+        "sourceUrl": "https://www.capterra.com/p/40229/MINDBODY/pricing/"
+      },
+      {
+        "plan": "Accelerate / Ultimate",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "custom-quoted",
+        "sourceUrl": "https://www.capterra.com/p/40229/MINDBODY/pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "per-location monthly",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.0,
+        "outOf": 5,
+        "count": 2997,
+        "sourceUrl": "https://www.capterra.com/p/40229/Mindbody/"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": [
+      "Expensive for small businesses",
+      "Frequent changes and complexity",
+      "Lower support and value scores"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/40229/MINDBODY/pricing/",
+        "title": "Mindbody pricing on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.mindbodyonline.com/en-gb/business/education/blog/is-mindbody-worth-it-for-single-location-businesses-in-2026",
+        "title": "Mindbody blog",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Workiz",
+    "vendor": "Workiz",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": ["home services"],
+    "targetCustomers": ["small field service businesses"],
+    "description": "Field service scheduling and dispatch with optional AI call answering.",
+    "primaryFunctionality": "Field service scheduling and dispatch",
+    "features": ["staff_scheduling", "ai_receptionist"],
+    "pricing": [
+      {
+        "plan": "Plans",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "Pricing available upon request",
+        "sourceUrl": "https://www.softwareadvice.com/field-service-management/workiz-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription with add-ons",
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 218,
+        "sourceUrl": "https://www.softwareadvice.com/field-service-management/workiz-profile/"
+      }
+    ],
+    "strengths": ["Easier to use than ServiceTitan per a reviewer"],
+    "weaknesses": ["Hidden or add-on costs reported", "Support complaints"],
+    "integrations": [],
+    "aiCapabilities": [
+      "Genius Answering AI dispatcher (add-on)",
+      "AI call insights",
+      "AI writer"
+    ],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.softwareadvice.com/field-service-management/workiz-profile/",
+        "title": "Workiz on Software Advice",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.getjobber.com/comparison/jobber-vs-workiz/",
+        "title": "Jobber vs Workiz (competitor)",
+        "kind": "other"
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "name": "Goodcall",
+    "vendor": "Goodcall",
+    "website": null,
+    "category": "appointment_scheduling",
+    "industries": [],
+    "targetCustomers": ["businesses handling inbound calls"],
+    "description": "AI phone agent priced by unique caller, with unlimited minutes per plan.",
+    "primaryFunctionality": "AI receptionist for phone calls",
+    "features": ["ai_receptionist"],
+    "pricing": [
+      {
+        "plan": "Starter",
+        "amountUsd": 79,
+        "unit": "per_month",
+        "asStated": "Starter $79, billed per unique caller",
+        "sourceUrl": "https://dupple.com/learn/how-much-does-an-ai-receptionist-cost"
+      },
+      {
+        "plan": "Growth",
+        "amountUsd": 129,
+        "unit": "per_month",
+        "asStated": "Growth $129",
+        "sourceUrl": "https://dupple.com/learn/how-much-does-an-ai-receptionist-cost"
+      },
+      {
+        "plan": "Top plan",
+        "amountUsd": 299,
+        "unit": "per_month",
+        "asStated": "$299 (older guide says $249)",
+        "sourceUrl": "https://ainora.lt/md/blog/goodcall-ai-review-alternatives-2026.md"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "monthly by caller volume",
+    "reviews": [],
+    "strengths": ["Unlimited minutes"],
+    "weaknesses": ["Unique-caller limits can add cost"],
+    "integrations": [],
+    "aiCapabilities": ["AI voice agent"],
+    "deployment": "cloud",
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/10031138/Goodcall/",
+        "title": "Goodcall on Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://dupple.com/learn/how-much-does-an-ai-receptionist-cost",
+        "title": "Dupple: AI receptionist costs",
+        "kind": "other"
+      },
+      {
+        "url": "https://ainora.lt/md/blog/goodcall-ai-review-alternatives-2026.md",
+        "title": "AInora review (competitor)",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low"
+  }
+]

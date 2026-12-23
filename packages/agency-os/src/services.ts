@@ -180,6 +180,15 @@ export const SERVICES: Service[] = [
     areas: ["pain", "inefficiency", "technology_change"],
   },
   {
+    id: "hlg_software",
+    name: "HLG software",
+    pipeline: "herman_legacy_digital",
+    status: "provisional",
+    pitch: "software built by Herman Legacy Digital",
+    signals: [],
+    areas: [],
+  },
+  {
     id: "venuewise_hockey_iq",
     name: "Venuewise Hockey IQ",
     pipeline: "venuewise_sports_intelligence",

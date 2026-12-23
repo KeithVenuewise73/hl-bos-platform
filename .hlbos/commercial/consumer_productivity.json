@@ -1,0 +1,2526 @@
+[
+  {
+    "name": "Habitica",
+    "vendor": "HabitRPG, Inc.",
+    "website": "https://apps.apple.com/app/id994882113",
+    "category": "consumer_productivity",
+    "subcategory": "habit tracking",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Task and habit manager that turns to-dos into a role-playing game.",
+    "primaryFunctionality": "Gamified habit and task tracking",
+    "features": ["habit_tracking", "task_lists", "gamification", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "can be fully enjoyed for free",
+        "sourceUrl": "https://apps.apple.com/app/id994882113"
+      },
+      {
+        "plan": "1 month",
+        "amountUsd": 4.99,
+        "unit": "per_month",
+        "asStated": "1 Month Subscription $4.99",
+        "sourceUrl": "https://apps.apple.com/app/id994882113"
+      },
+      {
+        "plan": "12 months",
+        "amountUsd": 47.99,
+        "unit": "per_year",
+        "asStated": "12 months at $47.99",
+        "sourceUrl": "https://apps.apple.com/app/id994882113"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium with optional auto-renewing subscription",
+    "reviews": [
+      {
+        "site": "App Store (via aggregator)",
+        "rating": 4.3,
+        "outOf": 5,
+        "count": 3747,
+        "sourceUrl": "https://toolradar.com/tools/habitica"
+      }
+    ],
+    "strengths": ["Fully usable free"],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/app/id994882113",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://toolradar.com/tools/habitica",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id994882113",
+      "google": null
+    }
+  },
+  {
+    "name": "Habitify",
+    "vendor": "Habitify",
+    "website": "https://apps.apple.com/us/app/habitify-routine-habit-tracker/id1111447047",
+    "category": "consumer_productivity",
+    "subcategory": "habit tracking",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Minimal, data-driven habit tracker offered with premium subscription or lifetime purchase.",
+    "primaryFunctionality": "Habit tracking",
+    "features": ["habit_tracking", "analytics", "progress_tracking", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 7.49,
+        "unit": "per_month",
+        "asStated": "1 Month: $7.49",
+        "sourceUrl": "https://apps.apple.com/us/app/habitify-routine-habit-tracker/id1111447047"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 39.99,
+        "unit": "per_year",
+        "asStated": "12 Months: $39.99",
+        "sourceUrl": "https://apps.apple.com/us/app/habitify-routine-habit-tracker/id1111447047"
+      },
+      {
+        "plan": "Lifetime",
+        "amountUsd": 89.99,
+        "unit": "one_time",
+        "asStated": "Lifetime: $89.99",
+        "sourceUrl": "https://apps.apple.com/us/app/habitify-routine-habit-tracker/id1111447047"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium, subscription or lifetime",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [
+      "Prices differ between website, iOS and Android",
+      "Listings conflict on current price"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://intercom.help/habitify-app/en/articles/6113487-premium-pricing-plans",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/habitify-routine-habit-tracker/id1111447047",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.starterstory.com/businesses/habitify-the-minimal-data-driven-habit-tracker/monetization",
+        "title": "",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/habitify-routine-habit-tracker/id1111447047",
+      "google": null
+    }
+  },
+  {
+    "name": "Streaks",
+    "vendor": "Crunchy Bagel",
+    "website": "https://apps.apple.com/us/app/id963034692",
+    "category": "consumer_productivity",
+    "subcategory": "habit tracking",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Paid-once habit tracker for Apple devices focused on keeping streaks; Apple Design Award winner.",
+    "primaryFunctionality": "Habit streak tracking",
+    "features": ["habit_tracking", "progress_tracking", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "App",
+        "amountUsd": 5.99,
+        "unit": "one_time",
+        "asStated": "Price $5.99",
+        "sourceUrl": "https://www.appbrain.com/appstore/streaks/ios-963034692"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "one-time purchase",
+    "reviews": [
+      {
+        "site": "App Store (via AppBrain)",
+        "rating": 4.81,
+        "outOf": 5,
+        "count": 27000,
+        "sourceUrl": "https://www.appbrain.com/appstore/streaks/ios-963034692"
+      }
+    ],
+    "strengths": ["One-time price, no subscription", "Apple Design Award"],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/id963034692?l=en-us",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.appbrain.com/appstore/streaks/ios-963034692",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://makeheadway.com/blog/streaks-app-review/",
+        "title": "",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/id963034692?l=en-us",
+      "google": null
+    }
+  },
+  {
+    "name": "Loop Habit Tracker",
+    "vendor": "iSoron (open source project)",
+    "website": "https://github.com/iSoron/uhabits",
+    "category": "consumer_productivity",
+    "subcategory": "habit tracking",
+    "industries": ["consumer software"],
+    "targetCustomers": ["Android users"],
+    "description": "Open-source native Android habit tracker distributed through Google Play and F-Droid.",
+    "primaryFunctionality": "Habit tracking on Android",
+    "features": ["habit_tracking", "mobile_app"],
+    "pricing": [],
+    "setupFeeUsd": null,
+    "subscriptionModel": null,
+    "reviews": [
+      {
+        "site": "AlternativeTo",
+        "rating": 4.9,
+        "outOf": 5,
+        "count": 10,
+        "sourceUrl": "https://alternativeto.net/software/uhabits/about"
+      }
+    ],
+    "strengths": ["Completely open source (GPLv3)"],
+    "weaknesses": ["Android only per listing descriptions"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "open_source",
+    "sources": [
+      {
+        "url": "https://github.com/iSoron/uhabits",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://f-droid.org/hu/packages/org.isoron.uhabits/",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://alternativeto.net/software/uhabits/about",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Strides",
+    "vendor": "Strides",
+    "website": "https://apps.apple.com/us/app/strides-habit-tracker-goals/id672401817",
+    "category": "consumer_productivity",
+    "subcategory": "goal setting",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Tracker combining goals and habits, with a paid Plus tier.",
+    "primaryFunctionality": "Goal and habit tracking",
+    "features": ["goal_setting", "habit_tracking", "progress_tracking", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Strides Plus monthly",
+        "amountUsd": 4.99,
+        "unit": "per_month",
+        "asStated": "$4.99/month",
+        "sourceUrl": "https://apps.apple.com/us/app/strides-habit-tracker-goals/id672401817"
+      },
+      {
+        "plan": "Strides Plus annual",
+        "amountUsd": 29.99,
+        "unit": "per_year",
+        "asStated": "$29.99/year",
+        "sourceUrl": "https://apps.apple.com/us/app/strides-habit-tracker-goals/id672401817"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium, subscription or lifetime",
+    "reviews": [],
+    "strengths": ["Reviewers call it one of the best goal trackers"],
+    "weaknesses": [
+      "Free tier limited to one tracker",
+      "Lifetime tier listed; highest listed item $99.99"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/strides-habit-tracker-goals/id672401817",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Premium is way too expensive",
+      "Only one habit/tracker free"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/strides-habit-tracker-goals/id672401817",
+      "google": null
+    }
+  },
+  {
+    "name": "Goalify",
+    "vendor": "onebytezero GmbH",
+    "website": "https://apps.apple.com/us/app/habit-tracker-by-goalify/id950247830",
+    "category": "consumer_productivity",
+    "subcategory": "goal setting",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Goal and habit tracker with a free tier limited to three goals.",
+    "primaryFunctionality": "Goal and habit tracking",
+    "features": ["goal_setting", "habit_tracking", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "free tier has a limit of three goals",
+        "sourceUrl": "https://apps.apple.com/us/app/habit-tracker-by-goalify/id950247830"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [
+      "Free tier capped at three goals",
+      "Very small iOS rating base (26 ratings)"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/habit-tracker-by-goalify/id950247830",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.similarweb.com/app/google/com.onebytezero.Goalify/",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Pricing raised in a review"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/habit-tracker-by-goalify/id950247830",
+      "google": null
+    }
+  },
+  {
+    "name": "GoalsOnTrack",
+    "vendor": "GoalsOnTrack",
+    "website": "https://apps.apple.com/au/app/goalsontrack/id1464072292",
+    "category": "consumer_productivity",
+    "subcategory": "goal setting",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Goal-setting software sold as a single low annual plan.",
+    "primaryFunctionality": "Goal planning and tracking",
+    "features": ["goal_setting", "progress_tracking", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Basic",
+        "amountUsd": 68,
+        "unit": "per_year",
+        "asStated": "$68.00, flat rate, per year",
+        "sourceUrl": "https://www.capterra.com/p/163963/GoalsOn-Track/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "annual subscription",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Almost no public reviews"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/163963/GoalsOn-Track/",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.trustradius.com/products/goalsontrack/pricing",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://apps.apple.com/au/app/goalsontrack/id1464072292",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Subscription too expensive"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/au/app/goalsontrack/id1464072292",
+      "google": null
+    }
+  },
+  {
+    "name": "Todoist",
+    "vendor": "Doist",
+    "website": "https://todoist.com",
+    "category": "consumer_productivity",
+    "subcategory": "productivity",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals", "teams"],
+    "description": "Cross-platform task manager with free, Pro and Business plans.",
+    "primaryFunctionality": "Task management",
+    "features": ["task_lists", "reporting", "subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Beginner",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "5 personal projects, 3 filter views",
+        "sourceUrl": "https://todoist.com/pricing"
+      },
+      {
+        "plan": "Pro monthly",
+        "amountUsd": 7,
+        "unit": "per_month",
+        "asStated": "$7/month",
+        "sourceUrl": "https://www.todoist.com/it/help/account-and-billing/plans/todoist-plans-pricing-and-billing-faq-Vq2z0HWL6"
+      },
+      {
+        "plan": "Pro annual",
+        "amountUsd": 60,
+        "unit": "per_year",
+        "asStated": "$60/year",
+        "sourceUrl": "https://www.todoist.com/it/help/account-and-billing/plans/todoist-plans-pricing-and-billing-faq-Vq2z0HWL6"
+      },
+      {
+        "plan": "Business",
+        "amountUsd": 10,
+        "unit": "per_user_month",
+        "asStated": "$10/user/month",
+        "sourceUrl": "https://www.todoist.com/it/help/account-and-billing/plans/todoist-plans-pricing-and-billing-faq-Vq2z0HWL6"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium subscription",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Free plan limited to 5 personal projects and 1 week of history"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://todoist.com/pricing",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.todoist.com/it/help/account-and-billing/plans/todoist-plans-pricing-and-billing-faq-Vq2z0HWL6",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://routine.co/blog/posts/todoist-pricing",
+        "title": "",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "TickTick",
+    "vendor": "TickTick",
+    "website": "https://ticktick.com",
+    "category": "consumer_productivity",
+    "subcategory": "productivity",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "To-do list and calendar app with a single Premium upgrade.",
+    "primaryFunctionality": "To-do list and calendar",
+    "features": ["task_lists", "calendar", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "Free plan at US$0",
+        "sourceUrl": "https://ticktick.com/upgrade"
+      },
+      {
+        "plan": "Premium",
+        "amountUsd": 49.99,
+        "unit": "per_year",
+        "asStated": "US$49.99/year",
+        "sourceUrl": "https://ticktick.com/upgrade"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium annual subscription",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Premium price recently increased per aggregator"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://ticktick.com/upgrade",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://toolradar.com/tools/ticktick/pricing.md",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://apps.apple.com/app/tick-tick/id626144601",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/tick-tick/id626144601",
+      "google": null
+    }
+  },
+  {
+    "name": "Things 3",
+    "vendor": "Cultured Code",
+    "website": "https://culturedcode.com",
+    "category": "consumer_productivity",
+    "subcategory": "productivity",
+    "industries": ["consumer software"],
+    "targetCustomers": ["Apple users"],
+    "description": "Apple-only task manager sold as separate one-time purchases per device class.",
+    "primaryFunctionality": "Personal task management",
+    "features": ["task_lists", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Mac",
+        "amountUsd": 49.99,
+        "unit": "one_time",
+        "asStated": "Mac version is $49.99",
+        "sourceUrl": "https://apps.apple.com/app/things-3/id904280696"
+      },
+      {
+        "plan": "iPhone and Watch",
+        "amountUsd": 9.99,
+        "unit": "one_time",
+        "asStated": "$9.99",
+        "sourceUrl": "https://apps.apple.com/app/things-3/id904280696"
+      },
+      {
+        "plan": "iPad",
+        "amountUsd": 19.99,
+        "unit": "one_time",
+        "asStated": "$19.99",
+        "sourceUrl": "https://apps.apple.com/app/things-3/id904280696"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "one-time purchase",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": null,
+        "sourceUrl": "https://www.capterra.co.uk/software/119096/things"
+      }
+    ],
+    "strengths": ["Polished", "One-time purchase; Family Sharing"],
+    "weaknesses": ["Separate license per device class", "Seen as pricey"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://culturedcode.com/",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://apps.apple.com/app/things-3/id904280696",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.co.uk/software/119096/things",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/things-3/id904280696",
+      "google": null
+    }
+  },
+  {
+    "name": "Any.do",
+    "vendor": "Any.do",
+    "website": "https://www.capterra.com/p/173614/Any-do/",
+    "category": "consumer_productivity",
+    "subcategory": "productivity",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals", "families"],
+    "description": "To-do, reminders and planning app with individual Premium and Family plans.",
+    "primaryFunctionality": "Tasks and reminders",
+    "features": [
+      "task_lists",
+      "reminders",
+      "shared_accounts",
+      "family_accounts",
+      "mobile_app",
+      "web_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "free plan covering basic needs",
+        "sourceUrl": "https://www.capterra.com/p/173614/Any-do/pricing/"
+      },
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 7.99,
+        "unit": "per_month",
+        "asStated": "$7.99 billed monthly",
+        "sourceUrl": "https://academy.techpresso.co/reviews/is-any-do-worth-it"
+      },
+      {
+        "plan": "Family monthly (up to 4)",
+        "amountUsd": 9.99,
+        "unit": "per_month",
+        "asStated": "$9.99 monthly for up to 4 members",
+        "sourceUrl": "https://academy.techpresso.co/reviews/is-any-do-worth-it"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium subscription with auto-renewing trial",
+    "reviews": [],
+    "strengths": ["Free tier covers basic needs"],
+    "weaknesses": [
+      "Labels, uploads and recurring tasks paywalled",
+      "Sources disagree on price"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/173614/Any-do/pricing/",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://academy.techpresso.co/reviews/is-any-do-worth-it",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://checkthat.ai/brands/any-do/pricing",
+        "title": "",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Premium expensive",
+      "Lost reminders between desktop and mobile",
+      "Refund friction; refunds close 48 hours after payment"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Toggl Track",
+    "vendor": "Toggl",
+    "website": "https://toggl.com/track/",
+    "category": "consumer_productivity",
+    "subcategory": "time management",
+    "industries": ["consumer software"],
+    "targetCustomers": ["freelancers", "teams"],
+    "description": "Time tracker with free plan and per-user paid tiers.",
+    "primaryFunctionality": "Time tracking and reports",
+    "features": ["time_tracking", "reporting"],
+    "pricing": [
+      {
+        "plan": "Starter",
+        "amountUsd": 9,
+        "unit": "per_user_month",
+        "asStated": "$9 per user per month",
+        "sourceUrl": "https://toggl.com/track/pricing/%5C"
+      },
+      {
+        "plan": "Premium",
+        "amountUsd": 18,
+        "unit": "per_user_month",
+        "asStated": "$18 per user",
+        "sourceUrl": "https://toggl.com/track/pricing/%5C"
+      },
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "offers a free version",
+        "sourceUrl": "https://www.capterra.com/p/247745/Toggl/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium per-user subscription",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 2590,
+        "sourceUrl": "https://www.capterra.com/p/247745/Toggl/"
+      }
+    ],
+    "strengths": ["Generous free tier"],
+    "weaknesses": ["Higher per-user cost for larger teams"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://toggl.com/track/pricing/%5C",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.capterra.com/p/247745/Toggl/",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Limited functionality on free tier"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "RescueTime",
+    "vendor": "RescueTime",
+    "website": "https://www.capterra.com/p/103317/RescueTime/",
+    "category": "consumer_productivity",
+    "subcategory": "time management",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Automatic tracker of how computer and phone time is spent.",
+    "primaryFunctionality": "Time and focus tracking",
+    "features": ["time_tracking", "reporting"],
+    "pricing": [
+      {
+        "plan": "Monthly (per Capterra)",
+        "amountUsd": 6.5,
+        "unit": "per_month",
+        "asStated": "$6.50/mo billed monthly",
+        "sourceUrl": "https://www.capterra.com/p/103317/RescueTime/pricing/"
+      },
+      {
+        "plan": "Solo (per CostBench)",
+        "amountUsd": 7,
+        "unit": "per_user_month",
+        "asStated": "Solo at $7",
+        "sourceUrl": "https://www.costbench.com/software/time-tracking/rescuetime/"
+      },
+      {
+        "plan": "Solo+ (per CostBench)",
+        "amountUsd": 12,
+        "unit": "per_user_month",
+        "asStated": "Solo+ at $12",
+        "sourceUrl": "https://www.costbench.com/software/time-tracking/rescuetime/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription with free trial",
+    "reviews": [
+      {
+        "site": "G2 (via CostBench)",
+        "rating": 4.2,
+        "outOf": 5,
+        "count": 93,
+        "sourceUrl": "https://www.costbench.com/software/time-tracking/rescuetime/"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": ["Sources conflict on current price"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/103317/RescueTime/pricing/",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.costbench.com/software/time-tracking/rescuetime/",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.g2.com/products/rescuetime/pricing",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Mobile app limitations",
+      "Data syncing problems",
+      "Privacy concerns",
+      "No two-factor authentication",
+      "Feels expensive"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Forest",
+    "vendor": "Seekrtech",
+    "website": "https://forestapp.cc/",
+    "category": "consumer_productivity",
+    "subcategory": "time management",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Focus timer that grows virtual trees while the user stays off the phone.",
+    "primaryFunctionality": "Gamified focus timer",
+    "features": ["time_tracking", "gamification", "mobile_app"],
+    "pricing": [],
+    "setupFeeUsd": null,
+    "subscriptionModel": "free download with in-app purchases",
+    "reviews": [
+      {
+        "site": "Google Play (via AppBrain)",
+        "rating": 4.37,
+        "outOf": 5,
+        "count": 770000,
+        "sourceUrl": "https://www.appbrain.com/app/forest-focus-for-productivity/cc.forestapp"
+      }
+    ],
+    "strengths": ["Very large install base"],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://forestapp.cc/",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.appbrain.com/app/forest-focus-for-productivity/cc.forestapp",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://play.google.com/store/apps/eventdetails/4828633920974627170",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": "Google Play listing shows 'Contains ads' and in-app purchases",
+    "downloadIndicator": {
+      "asStated": "10M+ downloads (Google Play); developer claims 60M+",
+      "sourceUrl": "https://play.google.com/store/apps/eventdetails/4828633920974627170"
+    },
+    "customerComplaints": ["Subscription ridiculously expensive for a timer app"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": "https://play.google.com/store/apps/eventdetails/4828633920974627170"
+    }
+  },
+  {
+    "name": "Notion",
+    "vendor": "Notion Labs",
+    "website": "https://www.notion.com",
+    "category": "consumer_productivity",
+    "subcategory": "personal organization",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals", "teams", "students"],
+    "description": "Workspace for notes, docs and databases used for personal and team organization.",
+    "primaryFunctionality": "Notes, docs and databases",
+    "features": [
+      "task_lists",
+      "shared_accounts",
+      "document_generation",
+      "ai_assistant",
+      "web_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "individuals to organise personal projects",
+        "sourceUrl": "https://www.notion.com/pricing"
+      },
+      {
+        "plan": "Plus",
+        "amountUsd": 10,
+        "unit": "per_user_month",
+        "asStated": "US$10 per member/month",
+        "sourceUrl": "https://www.notion.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium per-member subscription",
+    "reviews": [],
+    "strengths": ["Free tier aimed at individuals"],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": ["Notion AI (vendor AI pricing page)"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.notion.com/pricing",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.g2.com/products/notion-labs-notion/pricing",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.notion.com/pricing/ai",
+        "title": "",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Evernote",
+    "vendor": "Bending Spoons",
+    "website": "https://evernote.com",
+    "category": "consumer_productivity",
+    "subcategory": "personal organization",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Long-running note-taking app with Free, Starter and Advanced individual plans.",
+    "primaryFunctionality": "Note capture and organization",
+    "features": ["subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "individual plans are Free, Starter, and Advanced",
+        "sourceUrl": "https://www.eesel.ai/blog/evernote-pricing"
+      },
+      {
+        "plan": "Starter annual",
+        "amountUsd": 99,
+        "unit": "per_year",
+        "asStated": "$99/year",
+        "sourceUrl": "https://www.eesel.ai/blog/evernote-pricing"
+      },
+      {
+        "plan": "Advanced annual",
+        "amountUsd": 249.99,
+        "unit": "per_year",
+        "asStated": "$249.99/year",
+        "sourceUrl": "https://www.eesel.ai/blog/evernote-pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium subscription",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [
+      "Starter capped at 1,000 notes",
+      "Free storage sharply reduced",
+      "Sources vary on prices"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://help.evernote.com/hc/en-us/articles/46317642175763",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.eesel.ai/blog/evernote-pricing",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://talk.tidbits.com/t/evernote-2026-price-tiers-floored-me/33792",
+        "title": "",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Price increase not justified by new features",
+      "Long-time users forced to Advanced by note cap"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Day One",
+    "vendor": "Automattic (Day One)",
+    "website": "https://dayoneapp.com",
+    "category": "consumer_productivity",
+    "subcategory": "journaling",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Private digital journal with Silver and AI-enabled Gold annual tiers.",
+    "primaryFunctionality": "Journaling",
+    "features": ["journaling", "ai_assistant", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Silver",
+        "amountUsd": 49.99,
+        "unit": "per_year",
+        "asStated": "Silver ($49.99 USD/year)",
+        "sourceUrl": "https://dayoneapp.com/guides/premium-subscription/day-one-pricing-features-guide/"
+      },
+      {
+        "plan": "Gold",
+        "amountUsd": 74.99,
+        "unit": "per_year",
+        "asStated": "Gold ($74.99 USD/year)",
+        "sourceUrl": "https://dayoneapp.com/guides/premium-subscription/day-one-pricing-features-guide/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "annual subscription",
+    "reviews": [],
+    "strengths": ["200,000 5-star ratings claimed in listing"],
+    "weaknesses": ["No monthly plan", "Paid price rose from $34.99 to $49.99"],
+    "integrations": [],
+    "aiCapabilities": ["AI features in Gold tier"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://dayoneapp.com/guides/premium-subscription/day-one-pricing-features-guide/",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://apps.apple.com/app/id1044867788",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://academy.techpresso.co/reviews/is-day-one-worth-it",
+        "title": "",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Price", "Sync or saving problems"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id1044867788",
+      "google": null
+    }
+  },
+  {
+    "name": "Journey",
+    "vendor": "Journey.Cloud",
+    "website": "https://apps.apple.com/app/id1300202543",
+    "category": "consumer_productivity",
+    "subcategory": "journaling",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Diary and journal app with cloud membership and lifetime options.",
+    "primaryFunctionality": "Journaling with cloud sync",
+    "features": ["journaling", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Membership monthly",
+        "amountUsd": 6.99,
+        "unit": "per_month",
+        "asStated": "US$6.99/monthly",
+        "sourceUrl": "https://apps.apple.com/app/id1300202543"
+      },
+      {
+        "plan": "Membership annual",
+        "amountUsd": 49.99,
+        "unit": "per_year",
+        "asStated": "US$49.99/year",
+        "sourceUrl": "https://apps.apple.com/app/id1300202543"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium subscription or lifetime",
+    "reviews": [],
+    "strengths": ["Long-term users praise diary writing"],
+    "weaknesses": ["Restrictive free tier"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/app/id1300202543",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Charged after cancelling",
+      "Cannot unsubscribe inside the app",
+      "Deleted entries unrecoverable"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id1300202543",
+      "google": null
+    }
+  },
+  {
+    "name": "Daylio",
+    "vendor": "Daylio",
+    "website": "https://play.google.com/store/apps/details?id=net.daylio",
+    "category": "consumer_productivity",
+    "subcategory": "journaling",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Micro-journal and mood tracker with optional Premium.",
+    "primaryFunctionality": "Mood tracking and journaling",
+    "features": ["journaling", "mood_tracking", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 4.99,
+        "unit": "per_month",
+        "asStated": "$4.99 monthly",
+        "sourceUrl": "https://www.choosingtherapy.com/daylio-app-review/"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 35.99,
+        "unit": "per_year",
+        "asStated": "$35.99 annually",
+        "sourceUrl": "https://www.choosingtherapy.com/daylio-app-review/"
+      },
+      {
+        "plan": "Lifetime",
+        "amountUsd": 59.99,
+        "unit": "one_time",
+        "asStated": "PREMIUM $59.99",
+        "sourceUrl": "https://apps.apple.com/us/app/daylio-journal-mood-tracker/id1194023242"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium, subscription or lifetime; also in Google Play Pass",
+    "reviews": [
+      {
+        "site": "Google Play (via ChoosingTherapy)",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 393000,
+        "sourceUrl": "https://www.choosingtherapy.com/daylio-app-review/"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://play.google.com/store/apps/details?id=net.daylio",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/daylio-journal-mood-tracker/id1194023242",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.choosingtherapy.com/daylio-app-review/",
+        "title": "",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": {
+      "asStated": "10M+ downloads",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=net.daylio"
+    },
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/daylio-journal-mood-tracker/id1194023242",
+      "google": "https://play.google.com/store/apps/details?id=net.daylio"
+    }
+  },
+  {
+    "name": "stoic.",
+    "vendor": "Stoic app inc.",
+    "website": "https://apps.apple.com/us/app/stoic/id1312926037",
+    "category": "consumer_productivity",
+    "subcategory": "journaling",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Guided journaling and mental-health app with free journaling and premium tiers.",
+    "primaryFunctionality": "Guided journaling",
+    "features": ["journaling", "mood_tracking", "ai_assistant", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Lifetime premium",
+        "amountUsd": 249.99,
+        "unit": "one_time",
+        "asStated": "lifetime premium $249.99",
+        "sourceUrl": "https://apps.apple.com/us/app/stoic/id1312926037"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium in-app subscriptions",
+    "reviews": [
+      {
+        "site": "App Store",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 34000,
+        "sourceUrl": "https://apps.apple.com/us/app/stoic/id1312926037"
+      }
+    ],
+    "strengths": ["Journaling usable free"],
+    "weaknesses": [
+      "Many price points; billing period not always clear",
+      "Listing shows premium items from about $6.99 to $49.99 without clear billing periods"
+    ],
+    "integrations": [],
+    "aiCapabilities": ["AI tier listed"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/stoic/id1312926037",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/stoic/id1312926037",
+      "google": null
+    }
+  },
+  {
+    "name": "Finch",
+    "vendor": "Finch Care",
+    "website": "https://apps.apple.com/app/id1528595748",
+    "category": "consumer_productivity",
+    "subcategory": "motivation",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Self-care app where completing activities raises a virtual pet.",
+    "primaryFunctionality": "Gamified self-care",
+    "features": ["journaling", "gamification", "habit_tracking", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "Free to download",
+        "sourceUrl": "https://www.bustle.com/wellness/finch-app-review-features-price"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium Finch Plus subscription (billing period of listed items not stated)",
+    "reviews": [],
+    "strengths": ["Strong user reviews"],
+    "weaknesses": [
+      "Listing shows Finch Plus items at $9.99 and $39.99 without a stated billing period"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/app/id1528595748",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.bustle.com/wellness/finch-app-review-features-price",
+        "title": "",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Some content must be paid for",
+      "Plus unaffordable in lower-income markets"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id1528595748",
+      "google": null
+    }
+  },
+  {
+    "name": "Motivation - Daily quotes",
+    "vendor": "Monkey Taps",
+    "website": "https://apps.apple.com/app/876080126",
+    "category": "consumer_productivity",
+    "subcategory": "motivation",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Daily motivational quote app with reminders and themes, monetized via premium.",
+    "primaryFunctionality": "Daily quotes and reminders",
+    "features": ["reminders", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "Free · In-App Purchases",
+        "sourceUrl": "https://apps.apple.com/app/876080126"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium; period of listed price not stated",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [
+      "Listing shows Motivation Premium at USD 19.99 and 4.99 without a stated billing period"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/app/876080126",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": "Premium tier removes ads",
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/876080126",
+      "google": null
+    }
+  },
+  {
+    "name": "I am - Daily Affirmations",
+    "vendor": "Monkey Taps",
+    "website": "https://apps.apple.com/us/app/874656917",
+    "category": "consumer_productivity",
+    "subcategory": "motivation",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Daily affirmations app with monthly, yearly and lifetime premium.",
+    "primaryFunctionality": "Affirmation reminders",
+    "features": ["reminders", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "1 month",
+        "amountUsd": 4.99,
+        "unit": "per_month",
+        "asStated": "USD 4.99",
+        "sourceUrl": "https://apps.apple.com/us/app/874656917"
+      },
+      {
+        "plan": "1 year",
+        "amountUsd": 19.99,
+        "unit": "per_year",
+        "asStated": "USD 19.99",
+        "sourceUrl": "https://apps.apple.com/us/app/874656917"
+      },
+      {
+        "plan": "Lifetime",
+        "amountUsd": 99.99,
+        "unit": "one_time",
+        "asStated": "USD 99.99",
+        "sourceUrl": "https://apps.apple.com/us/app/874656917"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium subscription or lifetime",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Trial converts to annual billing"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/874656917",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["3-day trial followed by annual billing"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/874656917",
+      "google": null
+    }
+  },
+  {
+    "name": "Sunsama",
+    "vendor": "Sunsama",
+    "website": "https://www.capterra.com/p/145616/Sunsama/",
+    "category": "consumer_productivity",
+    "subcategory": "digital planners",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Guided daily planner that pulls tasks and calendar into one plan.",
+    "primaryFunctionality": "Daily planning",
+    "features": ["task_lists", "calendar", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Pro monthly",
+        "amountUsd": 22,
+        "unit": "per_user_month",
+        "asStated": "$22 per user",
+        "sourceUrl": "https://www.usecarly.com/blog/sunsama-review/"
+      },
+      {
+        "plan": "Pro annual (monthly equivalent)",
+        "amountUsd": 17,
+        "unit": "per_user_month",
+        "asStated": "$17 per user billed yearly",
+        "sourceUrl": "https://www.usecarly.com/blog/sunsama-review/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription with 14-day trial",
+    "reviews": [],
+    "strengths": ["Helps with ADHD and overwhelm per reviewer"],
+    "weaknesses": ["No free plan", "Weak mobile planning", "No offline mode"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.morgen.so/blog-posts/sunsama-pricing",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.usecarly.com/blog/sunsama-review/",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.com/p/145616/Sunsama/",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Too expensive",
+      "Mobile app limitations",
+      "Slow feature delivery"
+    ],
+    "requestedFeatures": [
+      "Advanced planning and daily review on mobile",
+      "Offline mode"
+    ],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Structured",
+    "vendor": "unorderly GmbH",
+    "website": "https://apps.apple.com/US/app/id1499198946",
+    "category": "consumer_productivity",
+    "subcategory": "digital planners",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Visual timeline day planner with drag-and-drop and a Pro upgrade.",
+    "primaryFunctionality": "Visual day planning",
+    "features": ["calendar", "task_lists", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Pro lifetime",
+        "amountUsd": 64.99,
+        "unit": "one_time",
+        "asStated": "Structured Pro (Lifetime) $64.99",
+        "sourceUrl": "https://apps.apple.com/US/app/id1499198946"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium; Pro monthly, annual or lifetime",
+    "reviews": [
+      {
+        "site": "App Store",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 157000,
+        "sourceUrl": "https://apps.apple.com/US/app/id1499198946"
+      }
+    ],
+    "strengths": ["Intuitive drag-and-drop timeline"],
+    "weaknesses": ["Price differs widely by region"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/US/app/id1499198946",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/US/app/id1499198946",
+      "google": null
+    }
+  },
+  {
+    "name": "Goodnotes",
+    "vendor": "Goodnotes",
+    "website": "https://www.goodnotes.com",
+    "category": "consumer_productivity",
+    "subcategory": "digital planners",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Handwriting note and PDF app popular for digital planners, with AI add-on.",
+    "primaryFunctionality": "Handwritten notes and planners",
+    "features": ["ai_assistant", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "a free tier",
+        "sourceUrl": "https://goodnotes.com/llms.txt"
+      },
+      {
+        "plan": "Essential",
+        "amountUsd": 11.99,
+        "unit": "per_year",
+        "asStated": "$11.99 USD per year",
+        "sourceUrl": "https://goodnotes.com/llms.txt"
+      },
+      {
+        "plan": "Pro",
+        "amountUsd": 35.99,
+        "unit": "per_year",
+        "asStated": "$35.99 USD per year",
+        "sourceUrl": "https://goodnotes.com/llms.txt"
+      },
+      {
+        "plan": "AI Pass add-on",
+        "amountUsd": 9.99,
+        "unit": "per_month",
+        "asStated": "$9.99 USD per month",
+        "sourceUrl": "https://goodnotes.com/llms.txt"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium annual subscription plus AI add-on",
+    "reviews": [
+      {
+        "site": "G2",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 123,
+        "sourceUrl": "https://www.g2.com/products/goodnotes/reviews?page=9"
+      }
+    ],
+    "strengths": ["Apple Pencil writing experience"],
+    "weaknesses": ["Cross-platform access limits", "Lag and sync delays"],
+    "integrations": [],
+    "aiCapabilities": ["AI handwriting spellcheck and autocomplete", "AI Pass add-on"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://goodnotes.com/llms.txt",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/goodnotes-6-ai-notes-docs/id1444383602?at=+&uo=4",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://techissuestoday.com/goodnotes-faces-backlash-as-users-demand-the-goodnotes-6-ui-back",
+        "title": "",
+        "kind": "news"
+      },
+      {
+        "url": "https://www.g2.com/products/goodnotes/reviews?page=9",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "AI feels like bloatware and cannot be turned off",
+      "Redesign bugs in lasso, eraser, duplicate",
+      "Expensive and complicated"
+    ],
+    "requestedFeatures": ["Option to turn off AI", "Return of simpler interface"],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/goodnotes-6-ai-notes-docs/id1444383602?at=+&uo=4",
+      "google": null
+    }
+  },
+  {
+    "name": "Focusmate",
+    "vendor": "Focusmate",
+    "website": "https://www.focusmate.com",
+    "category": "consumer_productivity",
+    "subcategory": "accountability",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Video body-doubling sessions that pair users to work with a partner.",
+    "primaryFunctionality": "Virtual coworking accountability",
+    "features": ["calendar", "community", "web_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "3 sessions per week",
+        "sourceUrl": "https://toolradar.com/tools/focusmate/pricing"
+      },
+      {
+        "plan": "Plus monthly",
+        "amountUsd": 12,
+        "unit": "per_month",
+        "asStated": "$12/month billed monthly",
+        "sourceUrl": "https://toolradar.com/tools/focusmate/pricing"
+      },
+      {
+        "plan": "Plus annual (monthly equivalent)",
+        "amountUsd": 8,
+        "unit": "per_month",
+        "asStated": "$8/month billed annually",
+        "sourceUrl": "https://toolradar.com/tools/focusmate/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium subscription",
+    "reviews": [],
+    "strengths": ["Free tier keeps same match quality"],
+    "weaknesses": ["Camera required during sessions"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.focusmate.com/business/",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://toolradar.com/tools/focusmate/pricing",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://lifestack.ai/blog/focusmate-pricing",
+        "title": "",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "stickK",
+    "vendor": "stickK",
+    "website": "https://stickk.com",
+    "category": "consumer_productivity",
+    "subcategory": "accountability",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Commitment contracts with optional money stakes and referees.",
+    "primaryFunctionality": "Commitment contracts",
+    "features": ["goal_setting", "progress_tracking", "mobile_app", "web_app"],
+    "pricing": [
+      {
+        "plan": "Contract (stakes charged only on failure)",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "creating a contract is free",
+        "sourceUrl": "https://stickk.com/faq/commitment/Commitment+Contracts"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "free; optional forfeitable stakes",
+    "reviews": [
+      {
+        "site": "Trustpilot",
+        "rating": 2,
+        "outOf": 5,
+        "count": 10,
+        "sourceUrl": "https://ca.trustpilot.com/review/www.stickk.com"
+      }
+    ],
+    "strengths": ["Legally binding stakes, stated clearly"],
+    "weaknesses": ["Hard to exit contracts"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://stickk.com/faq/commitment/Commitment+Contracts",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://stickk.zendesk.com/hc/en-us/articles/206109308-What-is-stickK",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://ca.trustpilot.com/review/www.stickk.com",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://apps.apple.com/app/stickk/id776128765",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Poor or no customer service",
+      "Cannot get released from commitments",
+      "One reviewer alleges fraud"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/stickk/id776128765",
+      "google": null
+    }
+  },
+  {
+    "name": "Beeminder",
+    "vendor": "Beeminder",
+    "website": "https://beeminder.com",
+    "category": "consumer_productivity",
+    "subcategory": "accountability",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals"],
+    "description": "Data-tracking commitment service that charges pledges when users fall off their goal line.",
+    "primaryFunctionality": "Goal tracking with financial pledges",
+    "features": ["goal_setting", "progress_tracking", "reminders", "web_app"],
+    "pricing": [
+      {
+        "plan": "Core",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "Core Beeminder ($0/month)",
+        "sourceUrl": "https://beeminder.com/premium"
+      },
+      {
+        "plan": "Beemium (as stated in 2025 post)",
+        "amountUsd": 64,
+        "unit": "per_month",
+        "asStated": "$64/month",
+        "sourceUrl": "https://blog.beeminder.com/premium"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium plus pledges",
+    "reviews": [],
+    "strengths": ["Free core features; revenue mainly from pledges"],
+    "weaknesses": ["Premium prices raised over time"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://beeminder.com/premium",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://blog.beeminder.com/premium",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://forum.beeminder.com/t/help-us-decide-about-a-price-hike-for-beeminder-premium-plans/1512",
+        "title": "",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["How price increases are announced"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Cozi",
+    "vendor": "Cozi",
+    "website": "https://www.cozi.com",
+    "category": "consumer_productivity",
+    "subcategory": "family organization",
+    "industries": ["consumer software"],
+    "targetCustomers": ["families"],
+    "description": "Shared family calendar, lists and recipes with Gold and Max paid tiers.",
+    "primaryFunctionality": "Family calendar and lists",
+    "features": [
+      "calendar",
+      "task_lists",
+      "shared_accounts",
+      "family_accounts",
+      "ai_assistant",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "shared calendar, lists, and recipes",
+        "sourceUrl": "https://www.cozi.com/?p=44527"
+      },
+      {
+        "plan": "Gold",
+        "amountUsd": 39,
+        "unit": "per_year",
+        "asStated": "$39 or $40 per year",
+        "sourceUrl": "https://unanswered.io/guide/cozi-app-pricing-free-vs-paid"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium annual subscription",
+    "reviews": [
+      {
+        "site": "App Store (via Adapty)",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 334000,
+        "sourceUrl": "https://adapty.io/paywall-library/cozi-family-organizer/"
+      }
+    ],
+    "strengths": ["Shared calendar and lists free", "Very large rating base"],
+    "weaknesses": ["Free calendar view reportedly limited to 30 days"],
+    "integrations": [],
+    "aiCapabilities": ["Cozi Max: AI event import, recipe creator, meal planner"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.cozi.com/?p=44527",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://apps.apple.com/app/id407108860",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://adapty.io/paywall-library/cozi-family-organizer/",
+        "title": "",
+        "kind": "other"
+      },
+      {
+        "url": "https://ca.trustpilot.com/review/cozi.com",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://unanswered.io/guide/cozi-app-pricing-free-vs-paid",
+        "title": "",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": "Gold gives an ad-free experience (free tier has ads)",
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Free calendar cut to 30 days",
+      "Alexa grocery sync removed then charged"
+    ],
+    "requestedFeatures": ["Alexa grocery-list sync"],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id407108860",
+      "google": null
+    }
+  },
+  {
+    "name": "FamilyWall",
+    "vendor": "Family & Co",
+    "website": "https://www.familywall.com",
+    "category": "consumer_productivity",
+    "subcategory": "family organization",
+    "industries": ["consumer software"],
+    "targetCustomers": ["families"],
+    "description": "Family organizer with shared planning and location, plus Premium subscription.",
+    "primaryFunctionality": "Family organizer",
+    "features": ["calendar", "shared_accounts", "family_accounts", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 4.99,
+        "unit": "per_month",
+        "asStated": "4.99 USD / month",
+        "sourceUrl": "https://apps.apple.com/us/app/id496889629"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 44.99,
+        "unit": "per_year",
+        "asStated": "44.99 USD / Year",
+        "sourceUrl": "https://apps.apple.com/us/app/id496889629"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium subscription with 30-day trial",
+    "reviews": [
+      {
+        "site": "App Store (via AlternativeTo)",
+        "rating": 4.84,
+        "outOf": 5,
+        "count": null,
+        "sourceUrl": "https://alternativeto.net/software/familywall/about"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": [
+      "Location use can drain battery",
+      "Listings conflict on monthly price"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://support.familywall.com/en/support/solutions/articles/47001239196-what-is-included-in-familywall-premium-",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/id496889629",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://alternativeto.net/software/familywall/about",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/id496889629",
+      "google": null
+    }
+  },
+  {
+    "name": "Maple",
+    "vendor": "Maple",
+    "website": "https://apps.apple.com/us/app/maple-family-organizer/id1551070188",
+    "category": "consumer_productivity",
+    "subcategory": "family organization",
+    "industries": ["consumer software"],
+    "targetCustomers": ["families"],
+    "description": "Free family organizer and household planner with a Maple+ paid tier.",
+    "primaryFunctionality": "Household planning",
+    "features": [
+      "calendar",
+      "task_lists",
+      "shared_accounts",
+      "family_accounts",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "free but offers in-app purchases",
+        "sourceUrl": "https://apps.apple.com/us/app/maple-family-organizer/id1551070188"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium",
+    "reviews": [
+      {
+        "site": "App tracker (UK)",
+        "rating": 4.35,
+        "outOf": 5,
+        "count": 40,
+        "sourceUrl": "https://apptail.io/app/maple-family-organizer-gpib/united-kingdom"
+      }
+    ],
+    "strengths": ["Meal planning", "Positioned as Cozi replacement by a reviewer"],
+    "weaknesses": ["Small rating base"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/maple-family-organizer/id1551070188",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://apptail.io/app/maple-family-organizer-gpib/united-kingdom",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.quicken.com/blog/best-apps-to-manage-family-responsibilities-and-collaboration-in-2026/",
+        "title": "",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Problems adding family members",
+      "Shared calendar access issues",
+      "Login code never arrived"
+    ],
+    "requestedFeatures": ["Desktop version"],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/maple-family-organizer/id1551070188",
+      "google": null
+    }
+  },
+  {
+    "name": "Skylight Calendar (Plus)",
+    "vendor": "Skylight",
+    "website": "https://www.bestbuy.com/site/reviews/skylight-calendar-15-inch-touchscreen-smart-calendar-and-chore-chart-white/6567807",
+    "category": "consumer_productivity",
+    "subcategory": "family organization",
+    "industries": ["consumer software"],
+    "targetCustomers": ["families"],
+    "description": "Touchscreen family calendar device with chore chart and optional Plus subscription.",
+    "primaryFunctionality": "Hardware family calendar with chores",
+    "features": [
+      "calendar",
+      "task_lists",
+      "achievements",
+      "ai_assistant",
+      "family_accounts"
+    ],
+    "pricing": [
+      {
+        "plan": "Plus annual",
+        "amountUsd": 79,
+        "unit": "per_year",
+        "asStated": "$79 USD annually",
+        "sourceUrl": "https://www.bestbuy.com/site/reviews/skylight-calendar-15-inch-touchscreen-smart-calendar-and-chore-chart-white/6567807"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "hardware plus optional annual subscription",
+    "reviews": [
+      {
+        "site": "Best Buy (hardware)",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": null,
+        "sourceUrl": "https://www.bestbuy.com/site/reviews/skylight-calendar-15-inch-touchscreen-smart-calendar-and-chore-chart-white/6567807"
+      }
+    ],
+    "strengths": [
+      "Calendar and chore chart streamline family life",
+      "Photo-to-calendar capture"
+    ],
+    "weaknesses": [
+      "Expensive hardware",
+      "No battery backup",
+      "Sources show differing Plus prices"
+    ],
+    "integrations": [],
+    "aiCapabilities": ["Sidekick AI assistant"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.bestbuy.com/site/reviews/skylight-calendar-15-inch-touchscreen-smart-calendar-and-chore-chart-white/6567807",
+        "title": "",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Basic features require subscription",
+      "Hardware flimsy for the price"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "ChatGPT",
+    "vendor": "OpenAI",
+    "website": "https://chatgpt.com",
+    "category": "consumer_productivity",
+    "subcategory": "personal AI assistants",
+    "industries": ["consumer software"],
+    "targetCustomers": ["individuals", "businesses"],
+    "description": "General-purpose AI assistant with free, Go, Plus and Pro tiers.",
+    "primaryFunctionality": "Conversational AI assistant",
+    "features": ["ai_assistant", "document_generation", "web_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "Free ($0/mo)",
+        "sourceUrl": "https://chatgpt.com/en-us/pricing/"
+      },
+      {
+        "plan": "Go",
+        "amountUsd": 8,
+        "unit": "per_month",
+        "asStated": "Go ($8/mo)",
+        "sourceUrl": "https://www.openai.com/blog/introducing-chatgpt-go"
+      },
+      {
+        "plan": "Plus",
+        "amountUsd": 20,
+        "unit": "per_month",
+        "asStated": "$20 USD/month",
+        "sourceUrl": "https://www.openai.com/blog/introducing-chatgpt-go"
+      },
+      {
+        "plan": "Pro",
+        "amountUsd": 200,
+        "unit": "per_month",
+        "asStated": "$200/month",
+        "sourceUrl": "https://www.openai.com/blog/introducing-chatgpt-go"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium subscription",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [
+      "Ads on Free and Go tiers",
+      "Third-party sources disagree on Pro lineup"
+    ],
+    "integrations": [],
+    "aiCapabilities": ["General LLM assistant"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://chatgpt.com/en-us/pricing/",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.openai.com/blog/introducing-chatgpt-go",
+        "title": "",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.macrumors.com/2026/01/16/chatgpt-go-now-available-worldwide/",
+        "title": "",
+        "kind": "news"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": "Ads in Free (since Feb 2026) and Go tiers; Plus and above ad-free",
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Motion",
+    "vendor": "Motion",
+    "website": "https://www.capterra.com/p/214264/Motion/",
+    "category": "consumer_productivity",
+    "subcategory": "personal AI assistants",
+    "industries": ["consumer software"],
+    "targetCustomers": ["professionals", "teams"],
+    "description": "AI scheduler that auto-plans tasks and calendar.",
+    "primaryFunctionality": "AI auto-scheduling",
+    "features": ["ai_assistant", "calendar", "task_lists"],
+    "pricing": [
+      {
+        "plan": "Pro AI monthly",
+        "amountUsd": 49,
+        "unit": "per_month",
+        "asStated": "$49/month monthly",
+        "sourceUrl": "https://www.lindy.ai/blog/motion-app-pricing"
+      },
+      {
+        "plan": "Pro AI annual (monthly equivalent)",
+        "amountUsd": 29,
+        "unit": "per_month",
+        "asStated": "$29/month annual",
+        "sourceUrl": "https://www.lindy.ai/blog/motion-app-pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "subscription with card-required trial",
+    "reviews": [],
+    "strengths": ["Core AI scheduling engine praised"],
+    "weaknesses": ["No free plan", "Pricing increases and feature bloat"],
+    "integrations": [],
+    "aiCapabilities": ["AI auto-scheduling"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://www.lindy.ai/blog/motion-app-pricing",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.usecarly.com/blog/motion-ai-review/",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.com/p/214264/Motion/",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Charged twice and could not cancel",
+      "Schedules tasks over busy events",
+      "No human customer service"
+    ],
+    "requestedFeatures": ["Respect busy calendar events"],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Reclaim.ai",
+    "vendor": "Reclaim",
+    "website": "https://reclaim.ai",
+    "category": "consumer_productivity",
+    "subcategory": "personal AI assistants",
+    "industries": ["consumer software"],
+    "targetCustomers": ["professionals", "teams"],
+    "description": "AI calendar assistant with free Lite and paid per-seat tiers.",
+    "primaryFunctionality": "AI calendar scheduling",
+    "features": ["ai_assistant", "calendar", "habit_tracking"],
+    "pricing": [
+      {
+        "plan": "Lite",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "free forever for a single user",
+        "sourceUrl": "https://www.morgen.so/blog-posts/reclaim-pricing"
+      },
+      {
+        "plan": "Starter",
+        "amountUsd": 12,
+        "unit": "per_user_month",
+        "asStated": "$12 per seat/month",
+        "sourceUrl": "https://reclaim.ai/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "freemium per-seat subscription",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Starter price rose from $8 to $12 per seat"],
+    "integrations": [],
+    "aiCapabilities": ["AI scheduling"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://reclaim.ai/pricing",
+        "title": "",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://toolradar.com/tools/reclaim?alert=reclaim",
+        "title": "",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.morgen.so/blog-posts/reclaim-pricing",
+        "title": "",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Lindy",
+    "vendor": "Lindy",
+    "website": "https://www.lindy.ai",
+    "category": "consumer_productivity",
+    "subcategory": "personal AI assistants",
+    "industries": ["consumer software"],
+    "targetCustomers": ["professionals", "businesses"],
+    "description": "AI assistant/agent service with credit-based paid plans.",
+    "primaryFunctionality": "AI assistant and automation",
+    "features": ["ai_assistant"],
+    "pricing": [
+      {
+        "plan": "Plus",
+        "amountUsd": 29.99,
+        "unit": "per_user_month",
+        "asStated": "$29.99 per user per month",
+        "sourceUrl": "https://dupple.com/learn/lindy-ai-pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "credit-based subscription with 7-day trial",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [
+      "Credit-based billing",
+      "Sources conflict ($29.99 vs $49.99)",
+      "Free plan discontinued in 2026"
+    ],
+    "integrations": [],
+    "aiCapabilities": ["AI agents"],
+    "deployment": null,
+    "licensing": "proprietary",
+    "sources": [
+      {
+        "url": "https://zapier.com/blog/lindy-pricing/",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://dupple.com/learn/lindy-ai-pricing",
+        "title": "",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.com/p/10027702/Lindy/",
+        "title": "",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Expensive", "Opaque credit billing"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  }
+]

@@ -18,6 +18,7 @@ export * from "./research-data";
 export * from "./niches";
 export * from "./niche-data";
 export * from "./npm-discovery";
+export * from "./connectors";
 export * from "./catalog";
 export * from "./scoring";
 export * from "./portfolios";

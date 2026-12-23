@@ -1,6 +1,12 @@
 import { forecast, type Forecast } from "./pipeline.ts";
 import { priorityOf } from "./score.ts";
-import type { AgencyState, BillingKind, Pipeline, Stage } from "./types.ts";
+import type {
+  AgencyState,
+  BillingKind,
+  Pipeline,
+  RevenueKind,
+  Stage,
+} from "./types.ts";
 
 export interface DashboardFilter {
   /** Business division (commercial pipeline). */
@@ -23,8 +29,8 @@ export interface Dashboard {
   proposalsOutstanding: number;
   forecast: Forecast;
   /** Amounts by money kind for placement fees and commissions, kept separate from other revenue. */
-  placementFees: Record<"contracted" | "earned" | "received", number>;
-  commissions: Record<"contracted" | "earned" | "received", number>;
+  placementFees: Record<RevenueKind, number>;
+  commissions: Record<RevenueKind, number>;
   /** Plain statement of what the numbers cover. */
   scope: string;
 }
@@ -59,7 +65,7 @@ export function dashboard(
     revenue: (state.revenue ?? []).filter((r) => ids.has(r.opportunityId)),
   };
   const sum = (billing: BillingKind) => {
-    const out = { contracted: 0, earned: 0, received: 0 };
+    const out = { contracted: 0, invoiced: 0, earned: 0, received: 0 };
     for (const r of sub.revenue ?? [])
       if (r.billing === billing) out[r.kind] += r.amountCents;
     return out;

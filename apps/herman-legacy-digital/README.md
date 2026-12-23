@@ -25,3 +25,13 @@ Release 1 is built and validated but **not deployed**. See
 `docs/products/herman-legacy-digital/release-1/` for the reuse map, deployment/DNS
 runbook, validation report, and CEO walkthrough. DNS to the domain awaits CEO
 authorization.
+
+## Store
+
+`/store` lists sales listings from `@hl-bos/catalog` (`storefront.ts`); the Enterprise
+Catalog is the only product inventory. A product is purchasable only when every release
+gate is true. There is no live payment provider.
+
+Test purchases exist only when `NODE_ENV` and `HL_BOS_ENV` are not `production` and
+`HLD_STORE_TEST_MODE=1`. Test records are held in memory and are lost when the server
+stops.

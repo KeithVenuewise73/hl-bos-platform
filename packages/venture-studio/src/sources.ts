@@ -2,15 +2,17 @@
  * Discovery source registry — IN-CODE.
  *
  * Powers the read-only "source status" page. A source is `connected` ONLY when
- * something in this repository really fetches from it (today: GitHub and npm,
- * through the Fetch buttons on the Discovery page, saving results on the
- * computer that ran them). Every other source is `not_connected` and produces no
- * data — honestly, never a fabricated count. Results are not yet stored in the
+ * something in this repository really fetches from it: GitHub and npm (the
+ * Fetch buttons on the Discovery page), and GitLab, PyPI, Docker Hub and
+ * Hugging Face (connectors.ts, run by scripts/technical-discovery.mts).
+ * `restricted` means automated collection has not been cleared for that site,
+ * so nothing here fetches from it. Neither it nor `not_connected` produces data
+ * on its own — never a fabricated count. Results are not yet stored in the
  * database; that needs a migration and the CEO's approval.
  */
 
 export type SourceTier = "public" | "auth" | "sensitive";
-export type SourceStatus = "not_connected" | "connected";
+export type SourceStatus = "not_connected" | "connected" | "restricted";
 
 export interface DiscoverySource {
   key: string;
@@ -21,7 +23,26 @@ export interface DiscoverySource {
   status: SourceStatus;
 }
 
-/** The sources from the architecture. Only GitHub and npm are connected so far. */
+/** Commercial sites are read by a researcher, not by code. */
+const EVIDENCE =
+  "Not connected automatically. Records arrive only as researched evidence files in .hlbos/commercial/.";
+
+const commercial = (
+  key: string,
+  name: string,
+  status: "not_connected" | "restricted" = "restricted",
+): DiscoverySource => ({
+  key,
+  name,
+  tier: status === "restricted" ? "sensitive" : "public",
+  posture:
+    status === "restricted"
+      ? `${EVIDENCE} Automated collection is not cleared under the site's terms.`
+      : EVIDENCE,
+  status,
+});
+
+/** The sources from the architecture, plus the commercial sites researched by hand. */
 export const DISCOVERY_SOURCES: DiscoverySource[] = [
   {
     key: "github",
@@ -37,6 +58,38 @@ export const DISCOVERY_SOURCES: DiscoverySource[] = [
     tier: "public",
     posture:
       "Public registry search with real weekly install counts. No sign-in needed.",
+    status: "connected",
+  },
+  {
+    key: "gitlab",
+    name: "GitLab",
+    tier: "public",
+    posture:
+      "Public project search, no sign-in. Collected by the technical discovery script; no button in the app yet.",
+    status: "connected",
+  },
+  {
+    key: "pypi",
+    name: "PyPI (Python packages)",
+    tier: "public",
+    posture:
+      "LOOKUP ONLY: PyPI has no search API, so only packages named in advance are checked. Run by the technical discovery script.",
+    status: "connected",
+  },
+  {
+    key: "docker_hub",
+    name: "Docker Hub",
+    tier: "public",
+    posture:
+      "Public image search with pull counts, no sign-in. Collected by the technical discovery script.",
+    status: "connected",
+  },
+  {
+    key: "hugging_face",
+    name: "Hugging Face",
+    tier: "public",
+    posture:
+      "Public search of model, dataset and app names, no sign-in (rate limited). Collected by the technical discovery script.",
     status: "connected",
   },
   {
@@ -103,13 +156,6 @@ export const DISCOVERY_SOURCES: DiscoverySource[] = [
     status: "not_connected",
   },
   {
-    key: "acquire",
-    name: "Acquire.com",
-    tier: "sensitive",
-    posture: "ToS-restricted; requires explicit legal go-ahead.",
-    status: "not_connected",
-  },
-  {
     key: "indie_hackers",
     name: "IndieHackers",
     tier: "sensitive",
@@ -123,6 +169,17 @@ export const DISCOVERY_SOURCES: DiscoverySource[] = [
     posture: "Commercial licensing likely required.",
     status: "not_connected",
   },
+  commercial("software_advice", "Software Advice"),
+  commercial("capterra", "Capterra"),
+  commercial("getapp", "GetApp"),
+  commercial("g2", "G2"),
+  commercial("trustradius", "TrustRadius"),
+  commercial("alternativeto", "AlternativeTo"),
+  commercial("apple_app_store", "Apple App Store", "not_connected"),
+  commercial("google_play", "Google Play"),
+  commercial("appsumo", "AppSumo"),
+  commercial("acquire", "Acquire.com"),
+  commercial("flippa", "Flippa"),
 ];
 
 export function sourceByKey(key: string): DiscoverySource | undefined {
