@@ -128,6 +128,21 @@ export function exportPacket(
 
 const RATINGS: readonly Rating[] = ["pass", "concern", "fail", "not_assessed"];
 
+/** A review is only accepted whole: a verdict and a finding on every point. */
+export function parseReview(j: unknown): Pick<Review, "verdict" | "findings"> {
+  const r = (j ?? {}) as Partial<Review>;
+  if (!["approve", "revise", "reject"].includes(r.verdict ?? ""))
+    throw new Error("The review has no verdict.");
+  const findings = {} as Review["findings"];
+  for (const d of REVIEW_DIMENSIONS) {
+    const x = r.findings?.[d];
+    if (!x || !RATINGS.includes(x.rating) || typeof x.note !== "string")
+      throw new Error(`The review does not address: ${d.replaceAll("_", " ")}.`);
+    findings[d] = { rating: x.rating, note: x.note.slice(0, 1000) };
+  }
+  return { verdict: r.verdict!, findings };
+}
+
 export function parseReply(text: string): BridgeReply {
   const block = /```ace-reply\s*\n([\s\S]*?)\n```/.exec(text)?.[1];
   if (!block) throw new Error("No ace-reply block was found in that text.");
@@ -154,19 +169,7 @@ export function parseReply(text: string): BridgeReply {
     type: type as ReplyType,
     body,
   };
-  if (type === "review") {
-    if (!["approve", "revise", "reject"].includes(j.verdict ?? ""))
-      throw new Error("The review has no verdict.");
-    const f = {} as Review["findings"];
-    for (const d of REVIEW_DIMENSIONS) {
-      const x = j.findings?.[d];
-      if (!x || !RATINGS.includes(x.rating) || typeof x.note !== "string")
-        throw new Error(`The review does not address: ${d.replaceAll("_", " ")}.`);
-      f[d] = { rating: x.rating, note: x.note.slice(0, 1000) };
-    }
-    out.verdict = j.verdict!;
-    out.findings = f;
-  }
+  if (type === "review") Object.assign(out, parseReview(j));
   return out;
 }
 

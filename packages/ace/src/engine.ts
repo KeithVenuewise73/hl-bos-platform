@@ -56,6 +56,8 @@ export const emptyState = (): AceState => ({
   },
   stop: { active: false },
   audit: [],
+  reports: [],
+  activeEmployees: ["HLG-AI-001"],
 });
 
 const hashOf = (e: Omit<AceState["audit"][number], "hash">) =>

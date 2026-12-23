@@ -49,3 +49,11 @@ deployable service: the console must never be published.
 
 Double-click `scripts\control-center.bat`, open **AI Command Center**, press **Load the pilot**. For developers:
 `pnpm install`, then `pnpm --filter @hl-bos/ace test`.
+
+## Unattended operation
+
+`runCycle` (packages/ace) schedules due employee work, delivers it, runs and cross-reviews what has an API key, and
+saves one report a day. `apps/ace-hub` runs it on a timer and serves the same record to AI clients over MCP (one key
+per provider) and to Keith (approval and stop page). Work with no API key waits for that provider to connect; nothing
+is simulated. Parallel code work uses a suggested branch `ace/<task id>`; the hub itself does not touch Git, and
+automatic test-and-correct of code relies on CI plus the review loop, not on the hub.

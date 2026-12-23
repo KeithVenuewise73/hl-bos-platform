@@ -65,6 +65,12 @@ export async function replyAction(fd: FormData): Promise<void> {
 export async function packetAction(fd: FormData): Promise<void> {
   done(await writePacket(repo(), REPO_ROOT, f(fd, "id")));
 }
+export async function employeeAction(fd: FormData): Promise<void> {
+  done(await aceActions.employee(repo(), f(fd, "id"), f(fd, "active") === "1"));
+}
+export async function startWorkAction(fd: FormData): Promise<void> {
+  done(await aceActions.startWork(repo(), f(fd, "id"), f(fd, "workflow")));
+}
 export async function inboxAction(): Promise<void> {
   done(await importInbox(repo(), REPO_ROOT));
 }

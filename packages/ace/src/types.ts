@@ -6,9 +6,12 @@ export type Vendor = "openai" | "anthropic";
 /**
  * How a message actually travelled. Every message carries one, so a rehearsal can never be read as a real exchange.
  * simulated: written by the engine or a mock, no AI service involved. github_bridge: carried by hand through files or
- * the console; authorship cannot be verified by software. live_api: returned by a provider API call.
+ * the console; authorship cannot be verified by software. connector: submitted to the ACE hub by a client holding that
+ * provider's key, so the provider slot is authenticated but the model behind it is not. live_api: returned by a
+ * provider API call.
  */
-export type Channel = "simulated" | "github_bridge" | "live_api" | "console";
+export type Channel =
+  "simulated" | "github_bridge" | "connector" | "live_api" | "console";
 
 export type RoleKey =
   | "chief_of_staff"
@@ -244,6 +247,10 @@ export interface AceState {
   spend: SpendSettings;
   stop: { active: boolean; at?: string; reason?: string };
   audit: AuditEntry[];
+  /** Morning reports, one a day, newest last. */
+  reports: { date: string; at: string; markdown: string }[];
+  /** AI employee ids whose daily work is scheduled. */
+  activeEmployees: string[];
 }
 
 export interface Ctx {

@@ -22,3 +22,13 @@ Also run for the pilot: pull request 192 at `1679b7e`, `packages/catalog` and `a
 
 Not run: pgTAP (no database change), Windows, any live AI call, the live HomeHuddle site or database. No
 independent review of the ACE code has happened.
+
+## 2026-12-23, hub and employees
+
+- `npx vitest run`: 255 files (2 skipped), 3058 passed and 24 skipped before the 5 worker tests were added.
+- `packages/ace`: 26 passed. `apps/ace-hub`: 6 passed.
+- `pnpm typecheck`: 35 of 35. `npx eslint .` and `npx prettier --check .`: clean.
+- Container built from `apps/ace-hub/Dockerfile` (with the build session's proxy certificate added), ran as user
+  `node`, answered `/health`, refused a request with no key, and kept its record across a restart.
+- Browser: hub CEO page at phone size and console `/ace`, all checks passed.
+- Not done: any connection from real ChatGPT or Claude, any paid request, any call to Coolify.

@@ -295,6 +295,33 @@ export const APPLICATIONS: ApplicationRecord[] = [
       "apps/ats-resume-optimizer + packages/ats-resume; migration 0048 written UNAPPLIED; verified by running the app (generate, edit, validate, export)",
   },
   {
+    key: "ace-hub",
+    name: "ACE Hub",
+    description:
+      "The always-on part of the AI Collaboration Engine: AI clients connect with their own key to receive and return work, a worker runs on a timer under spend limits, and a CEO page approves, stops and reports.",
+    category: "executive_tooling",
+    repository: REPO,
+    owner: "KeithVenuewise73",
+    executiveOwner: "Keith Herman (CEO)",
+    currentBranch: "claude/festive-clarke-d241v0",
+    environment: "local",
+    developmentStatus: "built_undeployed",
+    deploymentStatus: "not_deployed",
+    productionUrl: null,
+    stagingUrl: null,
+    localUrl: null,
+    supabaseProject: null,
+    version: "0.1.0",
+    health: "unknown",
+    hosting: "none yet (Dockerfile ready for Coolify)",
+    dependencies: ["@hl-bos/ace", "@hl-bos/agency-os"],
+    reusableModules: [],
+    softwareFactoryIntegration:
+      "Uses the Collaboration Engine (@hl-bos/ace). No live AI client has connected.",
+    notes: "Deploying it needs the CEO's approval.",
+    evidence: "apps/ace-hub",
+  },
+  {
     key: "sceneflow",
     name: "SceneFlow",
     description:

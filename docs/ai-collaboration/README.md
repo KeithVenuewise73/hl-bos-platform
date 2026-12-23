@@ -18,3 +18,5 @@ For ChatGPT, Claude and any later provider, so work can resume without Keith reb
 
 Per-session completion reports stay in `docs/handoff/` (see its README). These files are updated by the AI doing
 the work; the live task record is in the console (`apps/control-center/.data/ace/`, never committed).
+
+AI employees: [EMPLOYEE_BACKLOG.md](./EMPLOYEE_BACKLOG.md). Cloud hub: `apps/ace-hub/README.md`.

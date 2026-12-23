@@ -84,3 +84,6 @@ Shared cross-division capability in `packages/ace`, reusing this engine's AI pro
 second Agency build, and the Agency employee runtime is unchanged. State: coded and tested locally. See
 `docs/ai-collaboration/CURRENT_STATE.md`. Open item: the Agency budget check does not yet count ACE spend; close it
 before any paid AI is connected.
+
+Later 2026-12-23: the engine gained an unattended worker, a cloud hub (not deployed) and ten AI employee
+definitions, Business Development Manager first. Open item unchanged: Agency budget check does not count ACE spend.

@@ -9,6 +9,7 @@ import {
   cancel,
   createInitiative,
   decide,
+  deliverAssignments,
   emergencyStop,
   exportPacket,
   importReply,
@@ -16,6 +17,8 @@ import {
   resume,
   ROLE_KEYS,
   runPilot,
+  setEmployeeActive,
+  startWorkflow,
   unblock,
   type AceState,
   type Ctx,
@@ -123,6 +126,19 @@ export const aceActions = {
         throw new Error("Unknown role or provider.");
       assignVendor(s, PERSON, role as RoleKey, vendor as Vendor, c);
       return "Provider changed.";
+    }),
+  employee: (repo: FileAceRepository, id: string, active: boolean) =>
+    change(repo, (s, c) => {
+      setEmployeeActive(s, PERSON, id, active, c);
+      return active ? "Switched on." : "Switched off.";
+    }),
+  startWork: (repo: FileAceRepository, id: string, workflow: string) =>
+    change(repo, (s, c) => {
+      const t = startWorkflow(s, PERSON, id, workflow, c);
+      deliverAssignments(s, c);
+      return t.status === "assigned"
+        ? "Assigned. No AI is connected here, so use its packet to hand it over."
+        : `Already on record: ${t.status.replaceAll("_", " ")}.`;
     }),
   reply: (repo: FileAceRepository, text: string) =>
     change(repo, (s, c) =>

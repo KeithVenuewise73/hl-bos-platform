@@ -1,7 +1,9 @@
 import {
   catalogProducts,
   commandCenter,
+  EMPLOYEES,
   exportPacket,
+  morningReport,
   ROLE_TITLES,
   type AceState,
   type Task,
@@ -11,12 +13,14 @@ import {
   assignAction,
   cancelAction,
   decideAction,
+  employeeAction,
   inboxAction,
   initiativeAction,
   packetAction,
   pilotAction,
   replyAction,
   resumeAction,
+  startWorkAction,
   stopAction,
   unblockAction,
   vendorAction,
@@ -26,6 +30,7 @@ import { C, input } from "@/components/presence-style";
 import { Card, Empty, Row } from "@/components/ui";
 import { FileAceRepository } from "@/lib/ace-store";
 import { FileAgencyRepository } from "@/lib/agency-store";
+import { bdmBrief } from "@/lib/bdm";
 
 export const dynamic = "force-dynamic";
 
@@ -143,7 +148,9 @@ export default async function AcePage({
   const { msg, err } = await searchParams;
   const s = await new FileAceRepository().load();
   const v = commandCenter(s, new Date());
-  const revenue = (await new FileAgencyRepository().load()).revenue ?? [];
+  const agency = await new FileAgencyRepository().load();
+  const bdm = bdmBrief(agency, new Date());
+  const revenue = agency.revenue ?? [];
   const received = revenue
     .filter((r) => r.kind === "received")
     .reduce((a, r) => a + r.amountCents, 0);
@@ -236,6 +243,85 @@ export default async function AcePage({
           </p>
         </Card>
       ) : null}
+
+      <Card
+        title="Business Development Manager: today"
+        sub="From your Agency records. No AI is used and nothing is sent."
+      >
+        {!bdm.hasData ? (
+          <Empty>
+            The Agency has no companies on record, so there is nothing to work from yet.
+          </Empty>
+        ) : (
+          <>
+            {bdm.counts.map(([k, n]) => (
+              <Row key={k} k={k} v={String(n)} />
+            ))}
+            {(
+              [
+                ["High priority, not yet claimed", bdm.unclaimed],
+                ["Follow-ups due", bdm.followUps],
+                ["Drafts to approve in the Agency", bdm.drafts],
+              ] as const
+            ).map(([title, lines]) =>
+              lines.length ? (
+                <div key={title} style={item}>
+                  <p style={small}>{title}</p>
+                  {lines.map((l) => (
+                    <div key={l} style={{ fontSize: 13 }}>
+                      {l}
+                    </div>
+                  ))}
+                </div>
+              ) : null,
+            )}
+          </>
+        )}
+      </Card>
+
+      <Card
+        title="AI employees"
+        sub="Ten positions on one framework. They draft and analyse only."
+      >
+        {EMPLOYEES.map((e) => {
+          const on = s.activeEmployees.includes(e.id);
+          return (
+            <div key={e.id} style={item}>
+              <div style={{ fontSize: 13.5, fontWeight: 600 }}>
+                {e.id} {e.title} · {on ? "scheduled" : "off"}
+              </div>
+              <p style={small}>{e.mission}</p>
+              <div style={actions}>
+                <form action={employeeAction}>
+                  <input type="hidden" name="id" value={e.id} />
+                  <input type="hidden" name="active" value={on ? "" : "1"} />
+                  <button style={btn}>{on ? "Switch off" : "Switch on"}</button>
+                </form>
+                {e.workflows.map((w) => (
+                  <form key={w.key} action={startWorkAction}>
+                    <input type="hidden" name="id" value={e.id} />
+                    <input type="hidden" name="workflow" value={w.key} />
+                    <button style={btn}>Start: {w.title.split(": ")[1]}</button>
+                  </form>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        <p style={small}>
+          &quot;Scheduled&quot; takes effect on the cloud hub, which is not deployed
+          yet. Start works here now.
+        </p>
+      </Card>
+
+      <Card title="Report" sub="What this record shows right now.">
+        <details>
+          <summary style={{ ...small, cursor: "pointer" }}>Read the report</summary>
+          <pre style={{ whiteSpace: "pre-wrap", fontSize: 12, lineHeight: 1.55 }}>
+            {morningReport(s, new Date())}
+          </pre>
+        </details>
+      </Card>
 
       <div style={two}>
         <div>

@@ -13,7 +13,8 @@
 2. Keep this repository public, or make it private.
 3. HomeHuddle: one price, one founder limit (100 or 150), one trial length (14 or 30 days).
 4. Approve building the HomeHuddle release items.
-5. Allow a fix to the HomeHuddle admin pages.
+5. Deploy the HomeHuddle admin sign-in function, then merge `homehuddle` pull request 5.
+6. Deploy the ACE hub to Coolify.
 
 ## Engineering decisions (by Claude, open to challenge)
 
@@ -22,3 +23,5 @@
 - No database migration yet: 0062 to 0070 are not approved or applied, and 0070 is taken by open PR 192.
 - Tasks in no approval category (analysis, drafting) start without asking, because ACE cannot deploy, pay or send.
 - A reply carried by hand can never approve anything.
+- The live bridge is one hub that both providers connect to (MCP). Each key only reaches its own provider's roles.
+  Consumer chat screens are not automated.
