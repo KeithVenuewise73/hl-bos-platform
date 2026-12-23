@@ -77,3 +77,10 @@ Search for the 1,011 records, for the record: `grep` over the working tree; `git
 | $495 package               | Drafted (delivery template, payment workflow). Stripe unconfirmed                                                                                      | `09-assessment-offer-package.md`                     |
 | Discovery export profiler  | **Coded, tested** on fictional data. Waiting for the real files. Finding: a 1,011-record file exceeds the 1,000 single-import cap, so it must be split | `discovery-profile.ts`                               |
 | Console approval inbox UI  | Not built                                                                                                                                              |                                                      |
+
+## Update 2026-12-23: AI Collaboration Engine
+
+Shared cross-division capability in `packages/ace`, reusing this engine's AI provider and budget code. It is not a
+second Agency build, and the Agency employee runtime is unchanged. State: coded and tested locally. See
+`docs/ai-collaboration/CURRENT_STATE.md`. Open item: the Agency budget check does not yet count ACE spend; close it
+before any paid AI is connected.

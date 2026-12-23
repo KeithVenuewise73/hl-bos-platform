@@ -12,6 +12,7 @@ const config: NextConfig = {
     "@hl-bos/sceneflow",
     "@hl-bos/presence-scanner",
     "@hl-bos/agency-os",
+    "@hl-bos/ace",
     "@hl-bos/site-builder",
     "@hl-bos/jersey-sort",
     "@hl-bos/bti-engine",
