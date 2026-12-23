@@ -2,7 +2,7 @@
 
 **NONPRODUCTION TEST FIXTURE. Not a real product.**
 
-Generated 2026-12-23 · reference `dcd975608d1c0397` · Tier 1: 24-72 hours
+Generated 2026-12-23 · reference `01f269d3200cddbc` · Tier 1: 24-72 hours
 
 ## Executive recommendation
 

@@ -45,3 +45,11 @@ repository was not changed.
 
 The database protects decisions from alteration, but a user with manage permission could edit other parts of the
 stored document. The Factory re-computes the prospectus reference and refuses a build if it was altered.
+
+## Pages read directly (added after network access was granted)
+
+On 2026-12-23 the Software Advice and Capterra fleet listings and Samsara's pricing page loaded; G2 refused automated
+requests and was left alone. Nine researched fleet products are named on each listing, and their records now cite it.
+Product prices were **not** re-matched page by page, so they remain unverified. Software Advice's page states, from its
+own advisor calls, a flat monthly price median near $170 (typical $50-300) and a one-time setup median of $1,000.
+The console still does not collect from these sites by itself.

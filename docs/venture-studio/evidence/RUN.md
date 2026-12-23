@@ -21,7 +21,7 @@ Products on record: 166
 
 ## Factory run on the nonproduction fixture
 
-Status: released; commit 9477e2538aa5f5a7893f1ce1ff6180f8ff293c3d; branch factory/test-fixture-shop-log
+Status: released; commit 6256775cc88c581b3f4d63d703b3047b4535137a; branch factory/test-fixture-shop-log
 
 - specification (attempt 1): passed. 3 record types specified; 0 requirements need a developer.
 - reconciliation (attempt 1): passed. 0 reusable, 3 partial, 0 missing, 0 external.
@@ -34,4 +34,4 @@ Status: released; commit 9477e2538aa5f5a7893f1ce1ff6180f8ff293c3d; branch factor
 - acceptance (attempt 2): passed. All 3 required features are delivered and tested.
 - artifacts (attempt 2): passed. Container file and deployment settings written. Nothing was deployed.
 - documentation (attempt 2): passed. Product and operating notes written.
-- report (attempt 2): passed. Committed 9477e253.
+- report (attempt 2): passed. Committed 6256775c.

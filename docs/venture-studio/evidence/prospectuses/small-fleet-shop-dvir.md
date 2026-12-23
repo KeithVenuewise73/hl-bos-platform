@@ -1,6 +1,6 @@
 # Product prospectus: Small-fleet shop and DVIR log
 
-Generated 2026-12-23 · reference `da780a4befa910a0` · Tier 3: 8-14 days
+Generated 2026-12-23 · reference `c376af472eaeb9e5` · Tier 3: 8-14 days
 
 ## Executive recommendation
 
