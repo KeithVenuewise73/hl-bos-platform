@@ -25,7 +25,7 @@ in production: none.
 
 ## 6. Repository, branch and commit references
 
-KeithVenuewise73/hl-bos-platform, branch `claude/festive-clarke-d241v0`, from `main` at `2a01897`.
+KeithVenuewise73/hl-bos-platform, branch `claude/festive-clarke-d241v0`, from `main` at `2a01897`. Draft pull request #193.
 
 ## 7. Files created or modified
 
