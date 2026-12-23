@@ -389,6 +389,15 @@ function loadPlaywright() {
     await owner.goto(`${BASE}/galleries/${varsity.id}`);
     await act(owner, () => owner.click("text=Switch the link back on"));
     await act(owner, () => owner.click("text=Make a new link"));
+    // The page can redraw after the reply arrives; reading too early gives the old link. If it never changes, the
+    // check below fails as it should.
+    await owner
+      .waitForFunction(
+        (old) => document.querySelector("[data-testid=gallery-link]")?.value !== old,
+        varsity.link,
+        { timeout: 30000 },
+      )
+      .catch(() => undefined);
     const fresh = await owner.inputValue("[data-testid=gallery-link]");
     await parent.goto(varsity.link);
     check(
