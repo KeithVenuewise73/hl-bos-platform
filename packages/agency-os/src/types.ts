@@ -187,6 +187,12 @@ export interface AgencyState {
   /** Owner edits and approvals of launch offers, by offer id. Environment-local; activates nothing in production. */
   catalog?: Record<string, import("./catalog.ts").Offer>;
   proposals?: Proposal[];
+  /** Offers for HLG's own software, added when a product passes release validation. */
+  productOffers?: import("./catalog.ts").Offer[];
+  /** Money spent on a product. */
+  expenses?: import("./software.ts").Expense[];
+  /** Opportunities whose subscription ended (churn). */
+  churned?: { opportunityId: string; at: string }[];
   /** Sender details a person has set. Without a postal address nothing can be prepared for sending. */
   settings?: {
     senderName?: string;
@@ -284,6 +290,8 @@ export interface Opportunity {
   pipeline: Pipeline;
   /** Service catalog id this opportunity is for, if known. */
   service?: string;
+  /** HLG software product key, when this opportunity sells one. */
+  product?: string;
   stage: Stage;
   /** Expected revenue in cents over the first year. Unset means not estimated, never zero. */
   valueCents?: number;
@@ -326,7 +334,8 @@ export interface OpportunityLine {
 
 export type BillingKind =
   "one_time" | "setup" | "subscription" | "retainer" | "commission" | "placement_fee";
-export type RevenueKind = "contracted" | "earned" | "received";
+/** "invoiced" is billed but not paid. Only "received" is collected money. */
+export type RevenueKind = "contracted" | "invoiced" | "earned" | "received";
 
 export interface RevenueEntry {
   id: string;

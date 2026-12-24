@@ -9,9 +9,10 @@ export default function Settings() {
     <StudioShell view="settings">
       <h1 style={{ fontSize: 20 }}>Sources & Settings</h1>
       <p style={{ color: colors.dim, fontSize: 13 }}>
-        <strong>GitHub</strong> and <strong>npm</strong> are connected: the Discovery
-        page fetches from them and saves the results on this computer. Every other
-        source is <strong>not connected</strong> and produces no data — honestly.
+        <strong>GitHub</strong> and <strong>npm</strong> are fetched from the Discovery
+        page. <strong>GitLab</strong>, <strong>PyPI</strong> (named packages only),{" "}
+        <strong>Docker Hub</strong> and <strong>Hugging Face</strong> are fetched by the
+        technical discovery script. No other source is fetched automatically.
       </p>
       <Card
         title="Discovery sources"
@@ -35,7 +36,7 @@ export default function Settings() {
                   {s.tier}
                 </Badge>
                 <Badge tone={s.status === "connected" ? "good" : "neutral"}>
-                  {s.status === "connected" ? "connected" : "not connected"}
+                  {s.status.replace("_", " ")}
                 </Badge>
               </span>
             }

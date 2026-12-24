@@ -19,6 +19,7 @@
     "@hl-bos/presence-scanner": "workspace:*",
     "@hl-bos/sceneflow": "workspace:*",
     "@hl-bos/site-builder": "workspace:*",
+    "@hl-bos/venture-studio": "workspace:*",
     "@hl-bos/video-studio": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",

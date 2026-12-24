@@ -307,6 +307,7 @@ export default async function PipelinePage({
                 <input type="hidden" name="opp" value={o.id} />
                 <select name="kind" style={{ ...input, width: 120 }}>
                   <option value="contracted">Contracted</option>
+                  <option value="invoiced">Invoiced</option>
                   <option value="earned">Earned</option>
                   <option value="received">Received</option>
                 </select>

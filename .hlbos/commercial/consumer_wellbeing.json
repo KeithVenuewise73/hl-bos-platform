@@ -1,0 +1,3109 @@
+[
+  {
+    "name": "YNAB",
+    "vendor": "YNAB",
+    "website": "https://www.ynab.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "budgeting",
+    "industries": [],
+    "targetCustomers": ["individuals", "households"],
+    "description": "Paid budgeting app with shared plans and debt payoff tools.",
+    "primaryFunctionality": "Budgeting",
+    "features": [
+      "budgeting",
+      "goal_setting",
+      "shared_accounts",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Monthly",
+        "amountUsd": 14.99,
+        "unit": "per_month",
+        "asStated": "$14.99 monthly plus tax where applicable",
+        "sourceUrl": "https://www.ynab.com/pricing"
+      },
+      {
+        "plan": "Annual",
+        "amountUsd": 109,
+        "unit": "per_year",
+        "asStated": "$109 USD paid annually",
+        "sourceUrl": "https://www.ynab.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription, 34-day trial, no permanent free tier",
+    "reviews": [],
+    "strengths": ["One subscription shareable with up to five additional people"],
+    "weaknesses": ["No permanent free tier"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.ynab.com/pricing",
+        "title": "YNAB Pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.youneedabudget.evergreen.app",
+        "title": "YNAB on Google Play",
+        "kind": "directory"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/ynab-you-need-a-budget/id1010865877",
+        "title": "YNAB on App Store",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/ynab-you-need-a-budget/id1010865877",
+      "google": "https://play.google.com/store/apps/details?id=com.youneedabudget.evergreen.app"
+    }
+  },
+  {
+    "name": "Monarch",
+    "vendor": "Monarch",
+    "website": "https://www.monarch.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "budgeting",
+    "industries": [],
+    "targetCustomers": ["households", "couples"],
+    "description": "Household money app with bank sync, budgets, savings goals and shared logins.",
+    "primaryFunctionality": "Budgeting and net-worth tracking",
+    "features": [
+      "budgeting",
+      "bank_sync",
+      "savings_goals",
+      "family_accounts",
+      "shared_accounts",
+      "reporting",
+      "analytics",
+      "subscription_billing",
+      "mobile_app",
+      "web_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Core monthly",
+        "amountUsd": 14.99,
+        "unit": "per_month",
+        "asStated": "Core $14.99 per month",
+        "sourceUrl": "https://www.monarch.com/pricing"
+      },
+      {
+        "plan": "Core annual",
+        "amountUsd": 99.99,
+        "unit": "per_year",
+        "asStated": "Core $99.99 per year",
+        "sourceUrl": "https://www.monarch.com/pricing"
+      },
+      {
+        "plan": "Plus",
+        "amountUsd": 199.99,
+        "unit": "per_year",
+        "asStated": "Plus $199.99 per year",
+        "sourceUrl": "https://www.monarch.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription with free trial",
+    "reviews": [],
+    "strengths": ["Unlimited household members at no extra cost"],
+    "weaknesses": [
+      "Accounts cannot be hidden from specific household members",
+      "Price"
+    ],
+    "integrations": ["Plaid", "MX", "Mastercard Data Connect"],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.monarch.com/pricing",
+        "title": "Monarch Pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://help.monarch.com/hc/en-us/articles/19985735202068-Monarch-FAQs",
+        "title": "Monarch FAQs",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.fool.com/money/personal-finance/monarch-money-review",
+        "title": "Monarch review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Price", "Bank syncing hiccups"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Goodbudget",
+    "vendor": null,
+    "website": "https://goodbudget.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "budgeting",
+    "industries": [],
+    "targetCustomers": ["individuals", "couples"],
+    "description": "Envelope budgeting app with a free manual tier and paid bank sync.",
+    "primaryFunctionality": "Envelope budgeting",
+    "features": [
+      "budgeting",
+      "savings_goals",
+      "bank_sync",
+      "subscription_billing",
+      "mobile_app",
+      "community"
+    ],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "20 envelopes, 1 account, 2 devices",
+        "sourceUrl": "https://goodbudget.com/signup"
+      },
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 10,
+        "unit": "per_month",
+        "asStated": "$10/mo",
+        "sourceUrl": "https://goodbudget.com/signup"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 80,
+        "unit": "per_year",
+        "asStated": "$80/year",
+        "sourceUrl": "https://goodbudget.com/signup"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [
+      {
+        "site": "Apple App Store (US)",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 14000,
+        "sourceUrl": "https://apps.apple.com/us/app/goodbudget-budget-planner/id471112395"
+      },
+      {
+        "site": "Google Play",
+        "rating": 3.3,
+        "outOf": 5,
+        "count": 19300,
+        "sourceUrl": "https://play.google.com/store/apps/details?id=com.dayspringtech.envelopes&hl=en_US"
+      }
+    ],
+    "strengths": ["Free tier with no time limit"],
+    "weaknesses": ["Free tier is manual entry only", "Bank sync limited to US banks"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://goodbudget.com/signup",
+        "title": "Goodbudget sign up",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/goodbudget-budget-planner/id471112395",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.dayspringtech.envelopes&hl=en_US",
+        "title": "Google Play listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": {
+      "asStated": "1M+ downloads (Google Play)",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.dayspringtech.envelopes&hl=en_US"
+    },
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/goodbudget-budget-planner/id471112395",
+      "google": "https://play.google.com/store/apps/details?id=com.dayspringtech.envelopes&hl=en_US"
+    }
+  },
+  {
+    "name": "EveryDollar",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "budgeting",
+    "industries": [],
+    "targetCustomers": ["households"],
+    "description": "Ramsey-method budgeting app; bank sync and coaching in the paid tier.",
+    "primaryFunctionality": "Zero-based budgeting",
+    "features": [
+      "budgeting",
+      "bank_sync",
+      "coaching_content",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 17.99,
+        "unit": "per_month",
+        "asStated": "$17.99/mo ($215.88/yr)",
+        "sourceUrl": "https://www.fincomparelab.com/guides/everydollar-pricing/"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 79.99,
+        "unit": "per_year",
+        "asStated": "$79.99 a year",
+        "sourceUrl": "https://www.fincomparelab.com/guides/everydollar-pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [],
+    "strengths": [
+      "Lessons and live group coaching for paid users",
+      "Margin Finder tool"
+    ],
+    "weaknesses": [
+      "Bank sync paywalled",
+      "Free tier very limited",
+      "Clunky budget adjustments"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.fincomparelab.com/guides/everydollar-pricing/",
+        "title": "EveryDollar pricing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.nerdwallet.com/finance/learn/everydollar-app-review",
+        "title": "NerdWallet review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.moneycrashers.com/everydollar-review/",
+        "title": "Money Crashers review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Monthly price",
+      "Paywalled bank sync",
+      "Sync reliability (older reviews)",
+      "Android experience less polished"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "PocketGuard",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "budgeting",
+    "industries": [],
+    "targetCustomers": ["individuals"],
+    "description": "Budget and bill tracker focused on spendable money.",
+    "primaryFunctionality": "Spending and budget tracking",
+    "features": ["budgeting", "bank_sync", "goal_setting", "subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Plus monthly",
+        "amountUsd": 12.99,
+        "unit": "per_month",
+        "asStated": "$12.99 per month",
+        "sourceUrl": "https://www.thepennyhoarder.com/budgeting/pocketguard-review/"
+      },
+      {
+        "plan": "Plus annual",
+        "amountUsd": 74.99,
+        "unit": "per_year",
+        "asStated": "$74.99 per year",
+        "sourceUrl": "https://www.thepennyhoarder.com/budgeting/pocketguard-review/"
+      },
+      {
+        "plan": "Lifetime",
+        "amountUsd": 149.99,
+        "unit": "one_time",
+        "asStated": "lifetime subscription at $149.99",
+        "sourceUrl": "https://www.thepennyhoarder.com/budgeting/pocketguard-review/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [],
+    "strengths": ["Debt payoff planning and subscription tracking in Plus"],
+    "weaknesses": ["Free tier limits", "Limited analysis tools"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.thepennyhoarder.com/budgeting/pocketguard-review/",
+        "title": "Penny Hoarder review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.nerdwallet.com/finance/learn/pocketguard-app-review",
+        "title": "NerdWallet review",
+        "kind": "review"
+      },
+      {
+        "url": "https://apps.apple.com/app/949414211",
+        "title": "App Store listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Bank sync disconnects", "Delayed transaction imports"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/949414211",
+      "google": null
+    }
+  },
+  {
+    "name": "Copilot Money",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "budgeting",
+    "industries": [],
+    "targetCustomers": ["iPhone and Mac users"],
+    "description": "Subscription money tracker for Apple devices with a newer web version.",
+    "primaryFunctionality": "Budgeting and spending tracking",
+    "features": ["budgeting", "mobile_app", "web_app", "subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Monthly",
+        "amountUsd": 13,
+        "unit": "per_month",
+        "asStated": "$13 monthly plan",
+        "sourceUrl": "https://www.fincomparelab.com/guides/copilot-money-pricing/"
+      },
+      {
+        "plan": "Annual",
+        "amountUsd": 95,
+        "unit": "per_year",
+        "asStated": "$95 annual plan",
+        "sourceUrl": "https://www.fincomparelab.com/guides/copilot-money-pricing/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription with 1-month trial, no free tier",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["No Android app", "Web app lacks some iOS features", "No free tier"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.fincomparelab.com/guides/copilot-money-pricing/",
+        "title": "Copilot pricing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.thepennyhoarder.com/budgeting/budgeting-copilot-money-review/",
+        "title": "Penny Hoarder review",
+        "kind": "review"
+      },
+      {
+        "url": "https://apps.apple.com/app/id1447330651",
+        "title": "App Store listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": ["Android app", "Web parity with iOS"],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id1447330651",
+      "google": null
+    }
+  },
+  {
+    "name": "Rocket Money",
+    "vendor": null,
+    "website": "https://www.rocketmoney.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "financial wellness",
+    "industries": [],
+    "targetCustomers": ["individuals"],
+    "description": "Bill, subscription and budget app with pay-what-you-choose premium and bill negotiation.",
+    "primaryFunctionality": "Subscription tracking and budgeting",
+    "features": ["budgeting", "subscription_billing", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Premium+",
+        "amountUsd": 15,
+        "unit": "per_month",
+        "asStated": "$15 a month plus tax, with bill negotiation",
+        "sourceUrl": "https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium; sliding-scale premium (sources give ranges of $6-$12 or $7-$14 per month)",
+    "reviews": [
+      {
+        "site": "Apple App Store",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 418000,
+        "sourceUrl": "https://apps.apple.com/us/app/rocket-money-bills-budgets/id1130616675"
+      },
+      {
+        "site": "Google Play",
+        "rating": 4.5,
+        "outOf": 5,
+        "count": 138000,
+        "sourceUrl": "https://play.google.com/store/apps/details?id=com.truebill"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": ["Bill negotiation fee of 35-60% of savings (reported)"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost",
+        "title": "Rocket Money cost",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/rocket-money-bills-budgets/id1130616675",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.truebill",
+        "title": "Google Play listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://pirg.org/updates/rocket-money-settles-case-alleging-it-deceived-consumers-about-its-subscription-service/",
+        "title": "PIRG on settlement",
+        "kind": "news"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": "App Store lists 'Contains Advertising'",
+    "downloadIndicator": {
+      "asStated": "10M+ downloads (Google Play)",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.truebill"
+    },
+    "customerComplaints": [
+      "Hard cancellation (settlement allegation)",
+      "Surprise charges after trial",
+      "Alleged deceptive enrollment flow"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/rocket-money-bills-budgets/id1130616675",
+      "google": "https://play.google.com/store/apps/details?id=com.truebill"
+    }
+  },
+  {
+    "name": "Cleo",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "financial wellness",
+    "industries": [],
+    "targetCustomers": ["individuals"],
+    "description": "Chat-based AI money assistant with budgeting and cash advances.",
+    "primaryFunctionality": "AI money coaching and cash advance",
+    "features": ["budgeting", "ai_assistant", "subscription_billing", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "free plan called 'Free'",
+        "sourceUrl": "https://toolradar.com/tools/cleo-ai/pricing"
+      },
+      {
+        "plan": "Plus",
+        "amountUsd": 5.99,
+        "unit": "per_month",
+        "asStated": "$5.99/month",
+        "sourceUrl": "https://toolradar.com/tools/cleo-ai/pricing"
+      },
+      {
+        "plan": "Builder",
+        "amountUsd": 14.99,
+        "unit": "per_month",
+        "asStated": "$14.99 / month",
+        "sourceUrl": "https://toolradar.com/tools/cleo-ai/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [],
+    "strengths": ["Free basic tier"],
+    "weaknesses": ["Higher advance limits gated to top tier"],
+    "integrations": [],
+    "aiCapabilities": ["AI chat assistant"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://toolradar.com/tools/cleo-ai/pricing",
+        "title": "Toolradar pricing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.finder.com/meet-cleo-review",
+        "title": "Finder review",
+        "kind": "review"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/cleo/id1447274646",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.meetcleo.cleo&hl=en",
+        "title": "Google Play listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": {
+      "asStated": "5M+ downloads (Google Play)",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.meetcleo.cleo&hl=en"
+    },
+    "customerComplaints": ["Fees for faster cash advance transfers"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/cleo/id1447274646",
+      "google": "https://play.google.com/store/apps/details?id=com.meetcleo.cleo&hl=en"
+    }
+  },
+  {
+    "name": "Qapital",
+    "vendor": null,
+    "website": "https://qapital.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "savings",
+    "industries": [],
+    "targetCustomers": ["savers", "couples"],
+    "description": "Automated saving app with low-cost monthly membership.",
+    "primaryFunctionality": "Rule-based automatic saving",
+    "features": [
+      "savings_goals",
+      "subscription_billing",
+      "shared_accounts",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Basic",
+        "amountUsd": 3,
+        "unit": "per_month",
+        "asStated": "$3/monthly, 30-day free trial",
+        "sourceUrl": "https://qapital.com/pricing"
+      },
+      {
+        "plan": "Complete",
+        "amountUsd": 6,
+        "unit": "per_month",
+        "asStated": "$6 a month (third-party guide)",
+        "sourceUrl": "https://joingerald.com/learn/saving--investing/automatic-savings-apps-paid-features"
+      },
+      {
+        "plan": "Master",
+        "amountUsd": 12,
+        "unit": "per_month",
+        "asStated": "$12 a month (third-party guide)",
+        "sourceUrl": "https://joingerald.com/learn/saving--investing/automatic-savings-apps-paid-features"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription",
+    "reviews": [],
+    "strengths": ["Pause or cancel anytime"],
+    "weaknesses": ["Basic plan earns users no interest (reviewer report)"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://qapital.com/pricing",
+        "title": "Qapital pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.bankrate.com/banking/savings/best-money-savings-apps",
+        "title": "Bankrate roundup",
+        "kind": "review"
+      },
+      {
+        "url": "https://walletgrower.com/blog/qapital-review-2026",
+        "title": "WalletGrower review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id969977669",
+      "google": null
+    }
+  },
+  {
+    "name": "Plum",
+    "vendor": null,
+    "website": "https://withplum.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "savings",
+    "industries": [],
+    "targetCustomers": ["UK and EU savers"],
+    "description": "UK saving and investing app with tiered monthly plans.",
+    "primaryFunctionality": "Automated saving and investing",
+    "features": ["subscription_billing", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Basic",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "Basic (Free)",
+        "sourceUrl": "https://help.withplum.com/en/articles/8711801-what-is-a-plum-subscription"
+      },
+      {
+        "plan": "Plus",
+        "amountUsd": null,
+        "unit": "per_month",
+        "asStated": "£3.99 per month (GBP)",
+        "sourceUrl": "https://help.withplum.com/en/articles/8711801-what-is-a-plum-subscription"
+      },
+      {
+        "plan": "Boost",
+        "amountUsd": null,
+        "unit": "per_month",
+        "asStated": "£7.99 per month (GBP)",
+        "sourceUrl": "https://help.withplum.com/en/articles/8711801-what-is-a-plum-subscription"
+      },
+      {
+        "plan": "Max",
+        "amountUsd": null,
+        "unit": "per_month",
+        "asStated": "£14.99 per month (GBP)",
+        "sourceUrl": "https://help.withplum.com/en/articles/8711801-what-is-a-plum-subscription"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium tiers",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Plan names differ for legacy and non-UK users"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://help.withplum.com/en/articles/8711801-what-is-a-plum-subscription",
+        "title": "Plum subscriptions",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://help.withplum.com/en/articles/11721138-new-subscriptions-comparison-table",
+        "title": "Plum plan comparison",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://apps.apple.com/gb/app/plum-smart-saving-investing/id1456139507",
+        "title": "App Store listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/gb/app/plum-smart-saving-investing/id1456139507",
+      "google": null
+    }
+  },
+  {
+    "name": "Acorns",
+    "vendor": null,
+    "website": "https://acorns.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "savings",
+    "industries": [],
+    "targetCustomers": ["beginner investors"],
+    "description": "Flat-fee micro-investing and saving subscription.",
+    "primaryFunctionality": "Automated investing and saving",
+    "features": ["subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Bronze",
+        "amountUsd": 3,
+        "unit": "per_month",
+        "asStated": "Bronze $3 (most sources; some list $4)",
+        "sourceUrl": "https://www.nerdwallet.com/investing/reviews/acorns"
+      },
+      {
+        "plan": "Silver",
+        "amountUsd": 6,
+        "unit": "per_month",
+        "asStated": "Silver $6 (some list $8)",
+        "sourceUrl": "https://www.nerdwallet.com/investing/reviews/acorns"
+      },
+      {
+        "plan": "Gold",
+        "amountUsd": 12,
+        "unit": "per_month",
+        "asStated": "Gold $12",
+        "sourceUrl": "https://www.nerdwallet.com/investing/reviews/acorns"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Flat monthly subscription",
+    "reviews": [],
+    "strengths": [
+      "Flat fee does not rise with balance",
+      "IRA match on Silver and Gold"
+    ],
+    "weaknesses": ["Conflicting published tier prices"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.nerdwallet.com/investing/reviews/acorns",
+        "title": "NerdWallet review",
+        "kind": "review"
+      },
+      {
+        "url": "https://acorns.com/pricing",
+        "title": "Acorns pricing (search listing)",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://thecollegeinvestor.com/39254/gohenry-review/",
+        "title": "College Investor",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Strava",
+    "vendor": "Strava",
+    "website": "https://strava.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "fitness",
+    "industries": [],
+    "targetCustomers": ["runners", "cyclists"],
+    "description": "Social activity tracking for endurance athletes with a paid subscription.",
+    "primaryFunctionality": "Activity tracking and social fitness",
+    "features": [
+      "community",
+      "progress_tracking",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Monthly",
+        "amountUsd": 11.99,
+        "unit": "per_month",
+        "asStated": "$11.99/month",
+        "sourceUrl": "https://strava.com/pricing"
+      },
+      {
+        "plan": "Annual",
+        "amountUsd": 79.99,
+        "unit": "per_year",
+        "asStated": "$79.99/year",
+        "sourceUrl": "https://strava.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Features moved behind paywall", "Price increases"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://strava.com/pricing",
+        "title": "Strava pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://www.bikeradar.com/news/strava-hikes-monthly-subscription-cost-by-more-than-25-per-cent/",
+        "title": "BikeRadar on price rise",
+        "kind": "news"
+      },
+      {
+        "url": "https://road.cc/content/news/strava-year-sport-now-only-subscribers-317425",
+        "title": "road.cc on recap paywall",
+        "kind": "news"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Poorly communicated, inconsistent price rises",
+      "Year in Sport recap paywalled",
+      "Developer API now requires paid subscription"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Hevy",
+    "vendor": "Hevy Gym Workout Tracker",
+    "website": "https://www.hevyapp.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "fitness",
+    "industries": [],
+    "targetCustomers": ["lifters"],
+    "description": "Gym workout logger with social feed and low-cost Pro tier.",
+    "primaryFunctionality": "Strength workout logging",
+    "features": [
+      "workout_plans",
+      "progress_tracking",
+      "community",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Pro monthly",
+        "amountUsd": 2.99,
+        "unit": "per_month",
+        "asStated": "Monthly $2.99",
+        "sourceUrl": "https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350"
+      },
+      {
+        "plan": "Pro yearly",
+        "amountUsd": 23.99,
+        "unit": "per_year",
+        "asStated": "Yearly $23.99",
+        "sourceUrl": "https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350"
+      },
+      {
+        "plan": "Lifetime",
+        "amountUsd": 74.99,
+        "unit": "one_time",
+        "asStated": "Lifetime $74.99",
+        "sourceUrl": "https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [
+      {
+        "site": "Apple App Store (US)",
+        "rating": 4.9,
+        "outOf": 5,
+        "count": 110000,
+        "sourceUrl": "https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350"
+      },
+      {
+        "site": "Google Play",
+        "rating": 4.9,
+        "outOf": 5,
+        "count": 305000,
+        "sourceUrl": "https://play.google.com/store/apps/details?id=com.hevy"
+      }
+    ],
+    "strengths": ["Free tier described as fully functional", "Low price"],
+    "weaknesses": [
+      "Free tier capped on routines, custom exercises and graph history (single source)",
+      "No Garmin integration"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.hevy",
+        "title": "Google Play listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.hevyapp.com/hevy-pricing-comparison/",
+        "title": "Hevy pricing comparison",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": {
+      "asStated": "5M+ downloads (Google Play)",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.hevy"
+    },
+    "customerComplaints": ["Social feed cannot be switched off"],
+    "requestedFeatures": ["Garmin integration"],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350",
+      "google": "https://play.google.com/store/apps/details?id=com.hevy"
+    }
+  },
+  {
+    "name": "Strong",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "fitness",
+    "industries": [],
+    "targetCustomers": ["lifters"],
+    "description": "Simple strength-training log with a template cap on the free tier.",
+    "primaryFunctionality": "Workout logging",
+    "features": [
+      "workout_plans",
+      "progress_tracking",
+      "analytics",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "unlimited workouts, limited to 3 custom routines",
+        "sourceUrl": "https://apps.apple.com/app/id464254577"
+      },
+      {
+        "plan": "PRO monthly",
+        "amountUsd": 4.99,
+        "unit": "per_month",
+        "asStated": "$4.99/month",
+        "sourceUrl": "https://apps.apple.com/app/id464254577"
+      },
+      {
+        "plan": "PRO annual",
+        "amountUsd": 29.99,
+        "unit": "per_year",
+        "asStated": "$29.99/year",
+        "sourceUrl": "https://apps.apple.com/app/id464254577"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium with lifetime option",
+    "reviews": [],
+    "strengths": [
+      "Unlimited workout logging free",
+      "Data remains available without PRO"
+    ],
+    "weaknesses": ["Three-template free cap", "Several different prices listed"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/app/id464254577",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://aitoolsbakery.com/blog/strong-app-review/",
+        "title": "Strong review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Three-template cap"],
+    "requestedFeatures": ["Automatic weight and rep progression in routines"],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id464254577",
+      "google": "https://play.google.com/store/apps/details?id=io.strongapp.strong&hl=en_US"
+    }
+  },
+  {
+    "name": "Fitbod",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "fitness",
+    "industries": [],
+    "targetCustomers": ["gym users"],
+    "description": "Generates and adjusts strength workouts on subscription.",
+    "primaryFunctionality": "Adaptive workout generation",
+    "features": ["workout_plans", "subscription_billing", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Monthly",
+        "amountUsd": 15.99,
+        "unit": "per_month",
+        "asStated": "$15.99/month (June 2026 review; others $12.99)",
+        "sourceUrl": "https://www.garagegymreviews.com/fitbod-review"
+      },
+      {
+        "plan": "Annual",
+        "amountUsd": 95.99,
+        "unit": "per_year",
+        "asStated": "$95.99/year",
+        "sourceUrl": "https://www.garagegymreviews.com/fitbod-review"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription with 7-day trial",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["No full free tier", "Price increase"],
+    "integrations": [],
+    "aiCapabilities": ["Generated and adjusted sessions"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.garagegymreviews.com/fitbod-review",
+        "title": "Garage Gym Reviews",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.techradar.com/health-fitness/fitbod-app-review",
+        "title": "TechRadar review",
+        "kind": "review"
+      },
+      {
+        "url": "https://apple.co/2EmOESE",
+        "title": "App Store listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Price", "Bugs", "Android glitches", "Ticket-only support"],
+    "requestedFeatures": ["More exercise variations for advanced lifters"],
+    "appStore": {
+      "apple": "https://apple.co/2EmOESE",
+      "google": null
+    }
+  },
+  {
+    "name": "MyFitnessPal",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "nutrition",
+    "industries": [],
+    "targetCustomers": ["dieters"],
+    "description": "Calorie and macro tracker with ad-supported free tier and two paid tiers.",
+    "primaryFunctionality": "Food and calorie logging",
+    "features": [
+      "nutrition_logging",
+      "progress_tracking",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 19.99,
+        "unit": "per_month",
+        "asStated": "$19.99/month",
+        "sourceUrl": "https://nutrola.app/en/blog/how-much-does-myfitnesspal-cost-now-2026"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 79.99,
+        "unit": "per_year",
+        "asStated": "$79.99/year",
+        "sourceUrl": "https://nutrola.app/en/blog/how-much-does-myfitnesspal-cost-now-2026"
+      },
+      {
+        "plan": "Premium+ annual",
+        "amountUsd": 99.99,
+        "unit": "per_year",
+        "asStated": "$99.99/year",
+        "sourceUrl": "https://nutrola.app/en/blog/how-much-does-myfitnesspal-cost-now-2026"
+      },
+      {
+        "plan": "Premium+ monthly",
+        "amountUsd": 24.99,
+        "unit": "per_month",
+        "asStated": "$24.99/month",
+        "sourceUrl": "https://nutrola.app/en/blog/how-much-does-myfitnesspal-cost-now-2026"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [
+      {
+        "site": "Google Play (varies 4.0-4.4 by region)",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 2900000,
+        "sourceUrl": "https://play.google.com/store/apps/details?id=com.myfitnesspal.android&hl=en_IN"
+      }
+    ],
+    "strengths": ["Reviewers call it better than popular alternatives"],
+    "weaknesses": ["Barcode scanner paywalled"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.myfitnesspal.android&hl=en_IN",
+        "title": "Google Play listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://nutrola.app/en/blog/how-much-does-myfitnesspal-cost-now-2026",
+        "title": "Competitor price breakdown",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": "Ads on free tier",
+    "downloadIndicator": {
+      "asStated": "100M+ downloads (Google Play)",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.myfitnesspal.android&hl=en_IN"
+    },
+    "customerComplaints": [
+      "Barcode scanning requires Premium",
+      "Logged food or saved meals disappearing after updates",
+      "Inaccurate calorie entries",
+      "Recipe saving failures"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": "https://play.google.com/store/apps/details?id=com.myfitnesspal.android&hl=en_IN"
+    }
+  },
+  {
+    "name": "Cronometer",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "nutrition",
+    "industries": [],
+    "targetCustomers": ["nutrition-focused users"],
+    "description": "Nutrition tracker emphasising micronutrients, with a Gold upgrade.",
+    "primaryFunctionality": "Food and nutrient logging",
+    "features": ["nutrition_logging", "subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Gold monthly",
+        "amountUsd": 8.99,
+        "unit": "per_month",
+        "asStated": "USD 8.99/month",
+        "sourceUrl": "https://subger.com/en/service/cronometer-pro"
+      },
+      {
+        "plan": "Gold annual",
+        "amountUsd": 49.99,
+        "unit": "per_year",
+        "asStated": "USD 49.99/year",
+        "sourceUrl": "https://subger.com/en/service/cronometer-pro"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [
+      "Manual logging",
+      "Steep learning curve",
+      "Lacks accountability features",
+      "Photo logging only in Gold"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.fortune.com/article/cronometer-review/",
+        "title": "Fortune review",
+        "kind": "review"
+      },
+      {
+        "url": "https://subger.com/en/service/cronometer-pro",
+        "title": "Subger listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Logging speed", "Price increases (competitor report)"],
+    "requestedFeatures": ["Accountability features"],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "MacroFactor",
+    "vendor": null,
+    "website": "https://macrofactor.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "nutrition",
+    "industries": [],
+    "targetCustomers": ["macro trackers"],
+    "description": "Adaptive macro tracker with a companion workouts app.",
+    "primaryFunctionality": "Macro tracking and coaching",
+    "features": ["nutrition_logging", "subscription_billing", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Monthly",
+        "amountUsd": 11.99,
+        "unit": "per_month",
+        "asStated": "$11.99/month",
+        "sourceUrl": "https://apps.apple.com/us/app/macrofactor-macro-tracker/id1553503471"
+      },
+      {
+        "plan": "Annual",
+        "amountUsd": 71.99,
+        "unit": "per_year",
+        "asStated": "$71.99/year",
+        "sourceUrl": "https://apps.apple.com/us/app/macrofactor-macro-tracker/id1553503471"
+      },
+      {
+        "plan": "Bundle annual",
+        "amountUsd": 89.99,
+        "unit": "per_year",
+        "asStated": "$89.99/year Nutrition + Workouts",
+        "sourceUrl": "https://macrofactor.com/workouts/price/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription with free trial, no free tier",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["No free tier"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/macrofactor-macro-tracker/id1553503471",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://macrofactor.com/workouts/price/",
+        "title": "MacroFactor Workouts price",
+        "kind": "vendor_pricing"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/macrofactor-macro-tracker/id1553503471",
+      "google": null
+    }
+  },
+  {
+    "name": "Lose It!",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "nutrition",
+    "industries": [],
+    "targetCustomers": ["weight-loss users"],
+    "description": "Calorie counter with free tier and premium features including photo food identification.",
+    "primaryFunctionality": "Calorie counting",
+    "features": ["nutrition_logging", "subscription_billing", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Premium",
+        "amountUsd": 39.99,
+        "unit": "per_year",
+        "asStated": "Premium Features $39.99 (annual per competitor blog)",
+        "sourceUrl": "https://apps.apple.com/us/app/-/id297368629"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium; lifetime option listed",
+    "reviews": [
+      {
+        "site": "Apple App Store (reported by review site)",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 765000,
+        "sourceUrl": "https://www.weightlossrankings.org/reviews/lose-it"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": ["Ads and paywalls on free tier"],
+    "integrations": [],
+    "aiCapabilities": ["Photo food identification (Premium)"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/-/id297368629",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.weightlossrankings.org/reviews/lose-it",
+        "title": "Rankings review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.trustpilot.com/review/www.loseit.com",
+        "title": "Trustpilot",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": "Ads on free tier",
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "UI redesign",
+      "Ads and paywalls",
+      "App stopped working, unresponsive support"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/-/id297368629",
+      "google": null
+    }
+  },
+  {
+    "name": "TrainingPeaks",
+    "vendor": null,
+    "website": "https://www.trainingpeaks.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "athletic development",
+    "industries": [],
+    "targetCustomers": ["endurance athletes", "coaches"],
+    "description": "Endurance training planning and analysis for athletes and coaches.",
+    "primaryFunctionality": "Training plans and performance analysis",
+    "features": [
+      "workout_plans",
+      "progress_tracking",
+      "analytics",
+      "calendar",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 19.95,
+        "unit": "per_month",
+        "asStated": "$19.95 monthly",
+        "sourceUrl": "https://www.trainingpeaks.com/pricing"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 134.99,
+        "unit": "per_year",
+        "asStated": "$134.99/yr",
+        "sourceUrl": "https://www.trainingpeaks.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium with coach editions",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [
+      "Free tier restricts workout scheduling",
+      "Refunds only within 7 days (third-party quote)"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.trainingpeaks.com/pricing",
+        "title": "TrainingPeaks pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://uk.trustpilot.com/review/www.trainingpeaks.com",
+        "title": "Trustpilot",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Repeated premium upsell prompt",
+      "Poor customer service",
+      "Inconsistent Android/iOS experience"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Runna",
+    "vendor": "Strava",
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "athletic development",
+    "industries": [],
+    "targetCustomers": ["runners"],
+    "description": "Running plan and coaching app owned by Strava.",
+    "primaryFunctionality": "Personalized running plans",
+    "features": [
+      "workout_plans",
+      "coaching_content",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Monthly",
+        "amountUsd": 19.99,
+        "unit": "per_month",
+        "asStated": "$19.99 a month (at acquisition)",
+        "sourceUrl": "https://the5krunner.com/runna/"
+      },
+      {
+        "plan": "Annual",
+        "amountUsd": 119.99,
+        "unit": "per_year",
+        "asStated": "$119.99 a year",
+        "sourceUrl": "https://the5krunner.com/runna/"
+      },
+      {
+        "plan": "Strava + Runna bundle",
+        "amountUsd": 149.99,
+        "unit": "per_year",
+        "asStated": "$149.99 a year",
+        "sourceUrl": "https://the5krunner.com/runna/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription with 7-day trial",
+    "reviews": [],
+    "strengths": ["Plans and support praised", "Apple Watch integration"],
+    "weaknesses": [],
+    "integrations": ["Apple Watch"],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://the5krunner.com/runna/",
+        "title": "the5krunner overview",
+        "kind": "review"
+      },
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.runbuddy.prod",
+        "title": "Google Play listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.trustpilot.com/review/runna.com?page=2",
+        "title": "Trustpilot",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Price",
+      "App bugs",
+      "Audio prompts stop unless screen stays on",
+      "Slow fixes"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id1594204443",
+      "google": "https://play.google.com/store/apps/details?id=com.runbuddy.prod"
+    }
+  },
+  {
+    "name": "TrainHeroic",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "athletic development",
+    "industries": [],
+    "targetCustomers": ["strength coaches", "athletes"],
+    "description": "Strength and conditioning programming platform linking coaches and athletes.",
+    "primaryFunctionality": "Coach-delivered training programs",
+    "features": ["workout_plans", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Coach plan",
+        "amountUsd": null,
+        "unit": "quote",
+        "asStated": "custom-priced (Software Advice)",
+        "sourceUrl": "https://www.softwareadvice.com/fitness/trainheroic-profile/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Coach subscription; athletes pay coach",
+    "reviews": [
+      {
+        "site": "Software Advice",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 8,
+        "sourceUrl": "https://www.softwareadvice.com/fitness/trainheroic-profile/"
+      }
+    ],
+    "strengths": ["Ease of use"],
+    "weaknesses": [
+      "Smaller exercise library",
+      "Pricing jumps at athlete tiers",
+      "Cumbersome client and billing management"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.softwareadvice.com/fitness/trainheroic-profile/",
+        "title": "Software Advice profile",
+        "kind": "directory"
+      },
+      {
+        "url": "https://capterra.com/p/202308/TrainHeroic/",
+        "title": "Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.fitbudd.com/post/how-much-does-trainheroic-costs",
+        "title": "Competitor pricing post",
+        "kind": "other"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": ["Two-way workout comments and video/photo review"],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Headspace",
+    "vendor": null,
+    "website": "https://headspace.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "mindfulness",
+    "industries": [],
+    "targetCustomers": ["individuals", "students"],
+    "description": "Guided meditation subscription app.",
+    "primaryFunctionality": "Meditation and mindfulness content",
+    "features": ["meditation_content", "subscription_billing", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Monthly",
+        "amountUsd": 12.99,
+        "unit": "per_month",
+        "asStated": "$12.99/mo",
+        "sourceUrl": "https://recurdash.com/subscription-pricing/headspace"
+      },
+      {
+        "plan": "Annual",
+        "amountUsd": 69.99,
+        "unit": "per_year",
+        "asStated": "$69.99/year",
+        "sourceUrl": "https://lifestack.ai/blog/headspace-pricing"
+      },
+      {
+        "plan": "Student",
+        "amountUsd": 9.99,
+        "unit": "per_year",
+        "asStated": "$9.99/year, verification required",
+        "sourceUrl": "https://lifestack.ai/blog/headspace-pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription with trial",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://headspace.com/",
+        "title": "Headspace",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://lifestack.ai/blog/headspace-pricing",
+        "title": "Headspace pricing blog",
+        "kind": "other"
+      },
+      {
+        "url": "https://recurdash.com/subscription-pricing/headspace",
+        "title": "Price tracker",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Unexpected annual renewal charges",
+      "Discount not honored at renewal",
+      "Cancellation confusion between app store and direct",
+      "Refund refusals",
+      "Laggy Android app"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Calm",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "mindfulness",
+    "industries": [],
+    "targetCustomers": ["individuals", "families"],
+    "description": "Meditation and sleep content subscription with family and lifetime options.",
+    "primaryFunctionality": "Meditation content",
+    "features": ["meditation_content", "family_accounts", "subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 14.99,
+        "unit": "per_month",
+        "asStated": "USD 14.99/month",
+        "sourceUrl": "https://www.thepricer.org/how-much-does-calm-app-cost/"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 69.99,
+        "unit": "per_year",
+        "asStated": "USD 69.99/year",
+        "sourceUrl": "https://www.thepricer.org/how-much-does-calm-app-cost/"
+      },
+      {
+        "plan": "Family",
+        "amountUsd": 99.99,
+        "unit": "per_year",
+        "asStated": "Family (6 accounts) USD 99.99/year",
+        "sourceUrl": "https://www.thepricer.org/how-much-does-calm-app-cost/"
+      },
+      {
+        "plan": "Lifetime",
+        "amountUsd": 499.99,
+        "unit": "one_time",
+        "asStated": "$499.99 lifetime (help center, as reported)",
+        "sourceUrl": "https://www.thepricer.org/how-much-does-calm-app-cost/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Price varies by checkout channel"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.thepricer.org/how-much-does-calm-app-cost/",
+        "title": "ThePricer",
+        "kind": "other"
+      },
+      {
+        "url": "https://subger.com/en/service/calm-meditation",
+        "title": "Subger listing",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Insight Timer",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "mindfulness",
+    "industries": [],
+    "targetCustomers": ["meditators"],
+    "description": "Large free meditation library with optional MemberPlus.",
+    "primaryFunctionality": "Meditation library and timer",
+    "features": [
+      "meditation_content",
+      "offline",
+      "family_accounts",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "MemberPlus monthly",
+        "amountUsd": 9.99,
+        "unit": "per_month",
+        "asStated": "$9.99 monthly",
+        "sourceUrl": "https://recurdash.com/subscription-pricing/insight-timer"
+      },
+      {
+        "plan": "MemberPlus annual",
+        "amountUsd": 59.99,
+        "unit": "per_year",
+        "asStated": "$59.99 a year",
+        "sourceUrl": "https://recurdash.com/subscription-pricing/insight-timer"
+      },
+      {
+        "plan": "MemberPlus Family",
+        "amountUsd": 89.99,
+        "unit": "per_year",
+        "asStated": "$89.99/year",
+        "sourceUrl": "https://recurdash.com/subscription-pricing/insight-timer"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [],
+    "strengths": ["Very large free library"],
+    "weaknesses": ["Courses and offline listening require MemberPlus"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://recurdash.com/subscription-pricing/insight-timer",
+        "title": "Price tracker",
+        "kind": "directory"
+      },
+      {
+        "url": "https://makeheadway.com/blog/insight-timer-app/",
+        "title": "Headway review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.choosingtherapy.com/insight-timer-review/",
+        "title": "ChoosingTherapy review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Choice overload", "Hidden paywall", "Billing surprises"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Duolingo",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "education",
+    "industries": [],
+    "targetCustomers": ["language learners"],
+    "description": "Gamified language learning with ad-supported free tier and paid tiers.",
+    "primaryFunctionality": "Language lessons",
+    "features": [
+      "gamification",
+      "progress_tracking",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Super monthly",
+        "amountUsd": 12.99,
+        "unit": "per_month",
+        "asStated": "~$12.99/month",
+        "sourceUrl": "https://www.myengineeringbuddy.com/blog/duolingo-reviews-pricing-alternatives-2026/"
+      },
+      {
+        "plan": "Super annual",
+        "amountUsd": 83.99,
+        "unit": "per_year",
+        "asStated": "~$83.99/year",
+        "sourceUrl": "https://www.myengineeringbuddy.com/blog/duolingo-reviews-pricing-alternatives-2026/"
+      },
+      {
+        "plan": "Max annual",
+        "amountUsd": 168,
+        "unit": "per_year",
+        "asStated": "~$168/year",
+        "sourceUrl": "https://www.myengineeringbuddy.com/blog/duolingo-reviews-pricing-alternatives-2026/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [
+      {
+        "site": "Google Play (varies by region)",
+        "rating": 4.7,
+        "outOf": 5,
+        "count": 51600000,
+        "sourceUrl": "https://play.google.com/store/apps/details?id=com.duolingo&hl=en_US&gl=US"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": ["AI features in Max tier"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.duolingo&hl=en_US&gl=US",
+        "title": "Google Play listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.myengineeringbuddy.com/blog/duolingo-reviews-pricing-alternatives-2026/",
+        "title": "Pricing review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.androidauthority.com/quitting-duolingo-energy-system-3599842/",
+        "title": "Android Authority on energy system",
+        "kind": "news"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": "Contains ads; no ads on paid tier",
+    "downloadIndicator": {
+      "asStated": "500M+ downloads on US Google Play page (tier shown varies by region)",
+      "sourceUrl": "https://play.google.com/store/apps/details?id=com.duolingo&hl=en_US&gl=US"
+    },
+    "customerComplaints": ["Energy system limiting free users", "Pushy paywall"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": "https://play.google.com/store/apps/details?id=com.duolingo&hl=en_US&gl=US"
+    }
+  },
+  {
+    "name": "Anki",
+    "vendor": null,
+    "website": "https://docs.ankiweb.net",
+    "category": "consumer_wellbeing",
+    "subcategory": "education",
+    "industries": [],
+    "targetCustomers": ["students"],
+    "description": "Open-source spaced-repetition flashcards; only the iOS app is paid.",
+    "primaryFunctionality": "Spaced-repetition flashcards",
+    "features": ["mobile_app", "web_app"],
+    "pricing": [
+      {
+        "plan": "Desktop, AnkiWeb, AnkiDroid",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "Free",
+        "sourceUrl": "https://www.mindomax.com/is-anki-free"
+      },
+      {
+        "plan": "AnkiMobile (iOS)",
+        "amountUsd": 24.99,
+        "unit": "one_time",
+        "asStated": "USD 24.99, no in-app purchases",
+        "sourceUrl": "https://apps.apple.com/app/id373493387"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "One-time purchase on iOS; otherwise free",
+    "reviews": [],
+    "strengths": ["No subscription", "Open source desktop and Android"],
+    "weaknesses": ["High iOS price"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": "mixed",
+    "sources": [
+      {
+        "url": "https://docs.ankiweb.net/faqs/why-does-ankimobile-cost-more-than-a-typical-mobile-app",
+        "title": "Anki docs",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://apps.apple.com/app/id373493387",
+        "title": "AnkiMobile App Store",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.mindomax.com/is-anki-free",
+        "title": "Price survey",
+        "kind": "other"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": {
+      "asStated": "10M+ installs (AnkiDroid Play listing, as reported)",
+      "sourceUrl": "https://www.mindomax.com/is-anki-free"
+    },
+    "customerComplaints": ["iOS pricing"],
+    "requestedFeatures": ["Free iPhone version"],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id373493387",
+      "google": null
+    }
+  },
+  {
+    "name": "Quizlet",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "education",
+    "industries": [],
+    "targetCustomers": ["students"],
+    "description": "Digital flashcards and study modes with paid tiers.",
+    "primaryFunctionality": "Study sets and practice tests",
+    "features": ["offline", "subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Plus monthly",
+        "amountUsd": 7.99,
+        "unit": "per_month",
+        "asStated": "$7.99 a month",
+        "sourceUrl": "https://www.myengineeringbuddy.com/blog/quizlet-reviews-alternatives-pricing-offerings/"
+      },
+      {
+        "plan": "Plus annual",
+        "amountUsd": 35.99,
+        "unit": "per_year",
+        "asStated": "$35.99 a year",
+        "sourceUrl": "https://www.myengineeringbuddy.com/blog/quizlet-reviews-alternatives-pricing-offerings/"
+      },
+      {
+        "plan": "Plus Unlimited monthly",
+        "amountUsd": 9.99,
+        "unit": "per_month",
+        "asStated": "$9.99 a month",
+        "sourceUrl": "https://www.myengineeringbuddy.com/blog/quizlet-reviews-alternatives-pricing-offerings/"
+      },
+      {
+        "plan": "Plus Unlimited annual",
+        "amountUsd": 44.99,
+        "unit": "per_year",
+        "asStated": "$44.99 a year",
+        "sourceUrl": "https://www.myengineeringbuddy.com/blog/quizlet-reviews-alternatives-pricing-offerings/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [
+      {
+        "site": "Trustpilot (reported)",
+        "rating": 1.4,
+        "outOf": 5,
+        "count": 500,
+        "sourceUrl": "https://www.myengineeringbuddy.com/blog/quizlet-reviews-alternatives-pricing-offerings/"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": [
+      "Previously free Learn/Test modes paywalled",
+      "Monthly caps on Plus (per detailed sources)"
+    ],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.myengineeringbuddy.com/blog/quizlet-reviews-alternatives-pricing-offerings/",
+        "title": "Quizlet pricing review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.capterra.co.uk/software/202775/quizlet",
+        "title": "Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://ca.trustpilot.com/review/www.quizlet.com?page=10",
+        "title": "Trustpilot",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["New paywalls on Learn and Test"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Brilliant",
+    "vendor": null,
+    "website": "https://brilliant.org",
+    "category": "consumer_wellbeing",
+    "subcategory": "education",
+    "industries": [],
+    "targetCustomers": ["adult learners"],
+    "description": "Interactive STEM lessons on subscription.",
+    "primaryFunctionality": "Interactive math and science learning",
+    "features": ["family_accounts", "subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 25,
+        "unit": "per_month",
+        "asStated": "around $25 a month",
+        "sourceUrl": "https://coddy.tech/vs/brilliant-pricing"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 150,
+        "unit": "per_year",
+        "asStated": "roughly $150 a year",
+        "sourceUrl": "https://coddy.tech/vs/brilliant-pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription with trial; family plan up to six",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Price not listed in help center"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://brilliant.org/help/pricing-and-plans/how-much-does-brilliant-premium-cost/",
+        "title": "Brilliant help",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://coddy.tech/vs/brilliant-pricing",
+        "title": "Coddy pricing guide",
+        "kind": "other"
+      },
+      {
+        "url": "https://uk.trustpilot.com/review/brilliant.org?page=2",
+        "title": "Trustpilot",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Hidden pricing during trial",
+      "Refund difficulty",
+      "Upsell prompts",
+      "Lessons too easy"
+    ],
+    "requestedFeatures": ["More science courses"],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Khan Academy / Khanmigo",
+    "vendor": "Khan Academy",
+    "website": "https://khanmigo.ai",
+    "category": "consumer_wellbeing",
+    "subcategory": "education",
+    "industries": [],
+    "targetCustomers": ["students", "parents", "teachers"],
+    "description": "Free lessons and practice, with a paid AI tutor add-on.",
+    "primaryFunctionality": "Free learning with AI tutoring",
+    "features": [
+      "ai_assistant",
+      "coaching_content",
+      "family_accounts",
+      "subscription_billing"
+    ],
+    "pricing": [
+      {
+        "plan": "Core platform",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "free for every learner and teacher",
+        "sourceUrl": "https://khanmigo.ai/pricing"
+      },
+      {
+        "plan": "Khanmigo monthly",
+        "amountUsd": 4,
+        "unit": "per_month",
+        "asStated": "$4 a month",
+        "sourceUrl": "https://khanmigo.ai/pricing"
+      },
+      {
+        "plan": "Khanmigo annual",
+        "amountUsd": 44,
+        "unit": "per_year",
+        "asStated": "$44 a year",
+        "sourceUrl": "https://khanmigo.ai/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Free plus add-on",
+    "reviews": [],
+    "strengths": ["Core content free"],
+    "weaknesses": ["Consumer AI plan US only (reported)"],
+    "integrations": [],
+    "aiCapabilities": ["Khanmigo AI tutor"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://khanmigo.ai/pricing",
+        "title": "Khanmigo pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://blog.khanacademy.org/?p=15554",
+        "title": "Khan Academy blog",
+        "kind": "vendor"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Teal",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "career development",
+    "industries": [],
+    "targetCustomers": ["job seekers"],
+    "description": "Job application tracker and resume tool with paid Teal+.",
+    "primaryFunctionality": "Job search tracking and resumes",
+    "features": [
+      "progress_tracking",
+      "document_generation",
+      "subscription_billing",
+      "web_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Teal+ monthly",
+        "amountUsd": 29,
+        "unit": "per_month",
+        "asStated": "$29/month",
+        "sourceUrl": "https://resumly.ai/answers/teal-review"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium; also weekly and quarterly billing",
+    "reviews": [
+      {
+        "site": "Trustpilot",
+        "rating": 4,
+        "outOf": 5,
+        "count": 106,
+        "sourceUrl": "https://www.trustpilot.com/review/tealhq.com?page=3"
+      }
+    ],
+    "strengths": ["Generous free tracker", "Clean interface"],
+    "weaknesses": ["Basic templates", "Weak non-US features"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://resumly.ai/answers/teal-review",
+        "title": "Resumly review",
+        "kind": "review"
+      },
+      {
+        "url": "https://www.trustpilot.com/review/tealhq.com?page=3",
+        "title": "Trustpilot",
+        "kind": "review"
+      },
+      {
+        "url": "https://blog.loopcv.pro/teal-hq-review/amp/",
+        "title": "LoopCV review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Weekly price feels like bait-and-switch",
+      "Billing mechanics",
+      "Formatting issues"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Huntr",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "career development",
+    "industries": [],
+    "targetCustomers": ["job seekers"],
+    "description": "Job application tracker with resume and autofill tools.",
+    "primaryFunctionality": "Job tracking",
+    "features": [
+      "progress_tracking",
+      "document_generation",
+      "subscription_billing",
+      "web_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Pro monthly",
+        "amountUsd": 40,
+        "unit": "per_month",
+        "asStated": "$40 billed monthly",
+        "sourceUrl": "https://academy.techpresso.co/reviews/is-huntr-worth-it"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium; 3- and 6-month discounts",
+    "reviews": [],
+    "strengths": ["Keeps applications organized"],
+    "weaknesses": ["Expensive for most job seekers"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://resumehog.com/blog/posts/huntr-review-2026-is-this-job-tracker-worth-it.html",
+        "title": "ResumeHog review",
+        "kind": "review"
+      },
+      {
+        "url": "https://academy.techpresso.co/reviews/is-huntr-worth-it",
+        "title": "Techpresso review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["Too bare-bones for high-volume applying", "Price"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Simplify Copilot",
+    "vendor": null,
+    "website": "https://simplify.jobs",
+    "category": "consumer_wellbeing",
+    "subcategory": "career development",
+    "industries": [],
+    "targetCustomers": ["job seekers"],
+    "description": "Free job-application autofill extension with a paid AI tier.",
+    "primaryFunctionality": "Application autofill and tracking",
+    "features": [
+      "progress_tracking",
+      "ai_assistant",
+      "document_generation",
+      "subscription_billing",
+      "web_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Free autofill",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "unlimited free autofill and tracking",
+        "sourceUrl": "https://careery.pro/blog/ai-job-search/simplify-copilot-review"
+      },
+      {
+        "plan": "Simplify+ monthly",
+        "amountUsd": 39.99,
+        "unit": "per_month",
+        "asStated": "$39.99 per month",
+        "sourceUrl": "https://careery.pro/blog/ai-job-search/simplify-copilot-review"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium; weekly and quarterly billing too",
+    "reviews": [
+      {
+        "site": "Chrome Web Store (reported)",
+        "rating": 4.8,
+        "outOf": 5,
+        "count": 3700,
+        "sourceUrl": "https://careery.pro/blog/ai-job-search/simplify-copilot-review"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": ["Lower accuracy on Workday"],
+    "integrations": [],
+    "aiCapabilities": [
+      "AI cover letters and open-ended answers",
+      "Autopilot application submission"
+    ],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://careery.pro/blog/ai-job-search/simplify-copilot-review",
+        "title": "Careery review",
+        "kind": "review"
+      },
+      {
+        "url": "https://addons.mozilla.org/addon/simplify-jobs/",
+        "title": "Firefox add-on",
+        "kind": "directory"
+      },
+      {
+        "url": "https://jobright.ai/blog/simplify-copilot-review-2026-features-pricing-and-top-alternatives/",
+        "title": "Jobright review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Generic AI answers",
+      "No-refund policy",
+      "Weekly auto-renewal"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "LinkedIn Learning",
+    "vendor": "LinkedIn",
+    "website": "https://www.linkedin.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "career development",
+    "industries": [],
+    "targetCustomers": ["professionals"],
+    "description": "Subscription video course library with certificates.",
+    "primaryFunctionality": "Professional courses",
+    "features": ["coaching_content", "achievements", "subscription_billing"],
+    "pricing": [
+      {
+        "plan": "Individual monthly",
+        "amountUsd": 39.99,
+        "unit": "per_month",
+        "asStated": "$39.99/month",
+        "sourceUrl": "https://www.linkedhelper.com/blog/linkedin-learning-cost/"
+      },
+      {
+        "plan": "Individual annual",
+        "amountUsd": 239.88,
+        "unit": "per_year",
+        "asStated": "$239.88 per year",
+        "sourceUrl": "https://www.linkedhelper.com/blog/linkedin-learning-cost/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription, one-month trial",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Cost", "Some outdated or low-value courses"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.linkedin.com/help/learning/answer/71919",
+        "title": "LinkedIn help",
+        "kind": "vendor"
+      },
+      {
+        "url": "https://www.linkedhelper.com/blog/linkedin-learning-cost/",
+        "title": "Cost article",
+        "kind": "other"
+      },
+      {
+        "url": "https://www.g2.com/products/linkedin-linkedin-learning",
+        "title": "G2",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": ["High price", "Imprecise search"],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Fabulous",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "life coaching",
+    "industries": [],
+    "targetCustomers": ["self-improvement users"],
+    "description": "Habit and daily-routine coaching app with premium subscription.",
+    "primaryFunctionality": "Routine coaching",
+    "features": [
+      "habit_tracking",
+      "coaching_content",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Premium annual",
+        "amountUsd": 49.99,
+        "unit": "per_year",
+        "asStated": "Fabulous Annual Subscription $49.99 (listing may be dated)",
+        "sourceUrl": "https://apps.apple.com/US/app/id1203637303"
+      },
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "free to download",
+        "sourceUrl": "https://apps.apple.com/US/app/id1203637303"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [
+      {
+        "site": "Apple App Store (reported by review)",
+        "rating": 4.4,
+        "outOf": 5,
+        "count": 90000,
+        "sourceUrl": "https://www.autonomous.ai/en-IE/ourblog/is-the-fabulous-app-worth-it-full-review-inside"
+      },
+      {
+        "site": "Google Play (reported by review)",
+        "rating": 3.8,
+        "outOf": 5,
+        "count": 590000,
+        "sourceUrl": "https://www.autonomous.ai/en-IE/ourblog/is-the-fabulous-app-worth-it-full-review-inside"
+      }
+    ],
+    "strengths": [],
+    "weaknesses": [],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/US/app/id1203637303",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.autonomous.ai/en-IE/ourblog/is-the-fabulous-app-worth-it-full-review-inside",
+        "title": "Autonomous review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [
+      "Auto-renewal after trial",
+      "Confusing navigation",
+      "Notification issues",
+      "Premium pushed as reward incentive"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/US/app/id1203637303",
+      "google": null
+    }
+  },
+  {
+    "name": "Rocky.ai",
+    "vendor": "Rocky Robots Ltd",
+    "website": "https://rocky.ai",
+    "category": "consumer_wellbeing",
+    "subcategory": "life coaching",
+    "industries": [],
+    "targetCustomers": ["individuals", "coaches", "teams"],
+    "description": "AI coaching chatbot for individuals, teams and white-label coaches.",
+    "primaryFunctionality": "AI self-development coaching",
+    "features": [
+      "ai_assistant",
+      "coaching_content",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Unlimited Coaching",
+        "amountUsd": 10,
+        "unit": "per_month",
+        "asStated": "$10/mo flat",
+        "sourceUrl": "https://help.rocky.ai/rocky-for-creators/business-pricing-packages"
+      },
+      {
+        "plan": "Small team",
+        "amountUsd": 99,
+        "unit": "per_month",
+        "asStated": "$99/mo",
+        "sourceUrl": "https://help.rocky.ai/rocky-for-creators/business-pricing-packages"
+      },
+      {
+        "plan": "Medium team",
+        "amountUsd": 199,
+        "unit": "per_month",
+        "asStated": "$199/mo",
+        "sourceUrl": "https://help.rocky.ai/rocky-for-creators/business-pricing-packages"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium; in-app weekly option $2.99",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Published prices inconsistent across sources"],
+    "integrations": [],
+    "aiCapabilities": ["AI coach"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/app/id1492680249",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://help.rocky.ai/rocky-for-creators/business-pricing-packages",
+        "title": "Rocky business pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://appsumo.com/products/rocky-ai",
+        "title": "AppSumo",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id1492680249",
+      "google": null
+    }
+  },
+  {
+    "name": "CoachAccountable",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "life coaching",
+    "industries": [],
+    "targetCustomers": ["coaches"],
+    "description": "Coaching practice platform priced by active client count.",
+    "primaryFunctionality": "Coach-client management and accountability",
+    "features": ["subscription_billing"],
+    "pricing": [
+      {
+        "plan": "2 clients",
+        "amountUsd": 20,
+        "unit": "per_month",
+        "asStated": "$20 for 0-2 clients",
+        "sourceUrl": "https://www.capterra.in/software/156610/coachaccountable"
+      },
+      {
+        "plan": "3-5 clients",
+        "amountUsd": 40,
+        "unit": "per_month",
+        "asStated": "$40 for 3-5",
+        "sourceUrl": "https://www.capterra.in/software/156610/coachaccountable"
+      },
+      {
+        "plan": "6-10 clients",
+        "amountUsd": 70,
+        "unit": "per_month",
+        "asStated": "$70 for 6-10",
+        "sourceUrl": "https://www.capterra.in/software/156610/coachaccountable"
+      },
+      {
+        "plan": "11-20 clients",
+        "amountUsd": 120,
+        "unit": "per_month",
+        "asStated": "$120 for 11-20",
+        "sourceUrl": "https://www.capterra.in/software/156610/coachaccountable"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Tiered by active clients, 30-day trial",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 5.0,
+        "outOf": 5,
+        "count": 65,
+        "sourceUrl": "https://www.capterra.com/p/156610/CoachAccountable/reviews/"
+      }
+    ],
+    "strengths": ["Only active clients count", "Value for money rated 4.9"],
+    "weaknesses": ["Gets expensive with many clients"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/156610/CoachAccountable/pricing/",
+        "title": "Capterra pricing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.capterra.in/software/156610/coachaccountable",
+        "title": "Capterra India",
+        "kind": "directory"
+      },
+      {
+        "url": "https://toolradar.com/tools/coachaccountable/pricing",
+        "title": "Toolradar",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Paired",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "relationship management",
+    "industries": [],
+    "targetCustomers": ["couples"],
+    "description": "Couples app with daily questions and quizzes; one premium covers both partners.",
+    "primaryFunctionality": "Relationship prompts and quizzes",
+    "features": [
+      "shared_accounts",
+      "coaching_content",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 14.99,
+        "unit": "per_month",
+        "asStated": "about USD 14.99 monthly (listing may be dated)",
+        "sourceUrl": "https://apps.apple.com/app/id1469609343"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [
+      {
+        "site": "AppFollow (store unspecified)",
+        "rating": 4.6,
+        "outOf": 5,
+        "count": 11245,
+        "sourceUrl": "https://apps.appfollow.io/ios/paired-couples-relationship/1469609343?country=ca"
+      }
+    ],
+    "strengths": ["One subscription unlocks both partners"],
+    "weaknesses": ["Free tier limited to a daily question and Sunday quiz"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/app/id1469609343",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://unstar.app/blog/paired-lasting-love-nudge-evergreen-cupla-couples-apps-ranked-2026",
+        "title": "Unstar review analysis",
+        "kind": "review"
+      },
+      {
+        "url": "https://apps.appfollow.io/ios/paired-couples-relationship/1469609343?country=ca",
+        "title": "AppFollow",
+        "kind": "directory"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": {
+      "asStated": "8 million downloads (developer's App Store description)",
+      "sourceUrl": "https://apps.apple.com/app/id1469609343"
+    },
+    "customerComplaints": [
+      "Paywall",
+      "Notifications not firing",
+      "Partner sync problems",
+      "Surface-level questions",
+      "Steep price"
+    ],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id1469609343",
+      "google": null
+    }
+  },
+  {
+    "name": "Lasting",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "relationship management",
+    "industries": [],
+    "targetCustomers": ["couples"],
+    "description": "Self-guided marriage and couples counselling exercises.",
+    "primaryFunctionality": "Guided relationship program",
+    "features": ["coaching_content", "subscription_billing", "mobile_app"],
+    "pricing": [
+      {
+        "plan": "Subscription",
+        "amountUsd": 11.99,
+        "unit": "per_month",
+        "asStated": "Free, then ~$11.99/mo (third-party guide)",
+        "sourceUrl": "https://learnofchrist.com/resources/lasting"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["No human therapist", "Not a replacement for therapy"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/app/id1225049619",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.choosingtherapy.com/lasting-app-review/",
+        "title": "ChoosingTherapy review",
+        "kind": "review"
+      },
+      {
+        "url": "https://healthreporter.com/?p=280876",
+        "title": "Healthreporter review",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/app/id1225049619",
+      "google": null
+    }
+  },
+  {
+    "name": "Cupla",
+    "vendor": null,
+    "website": null,
+    "category": "consumer_wellbeing",
+    "subcategory": "relationship management",
+    "industries": [],
+    "targetCustomers": ["couples"],
+    "description": "Shared calendar, lists and date planner for couples.",
+    "primaryFunctionality": "Couples shared calendar",
+    "features": [
+      "calendar",
+      "task_lists",
+      "shared_accounts",
+      "ai_assistant",
+      "subscription_billing",
+      "mobile_app"
+    ],
+    "pricing": [
+      {
+        "plan": "Free",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "day view, to-dos, countdowns, date planner",
+        "sourceUrl": "https://apps.apple.com/us/app/cupla/id1557764033"
+      },
+      {
+        "plan": "Premium monthly",
+        "amountUsd": 4.99,
+        "unit": "per_month",
+        "asStated": "From $4.99/month",
+        "sourceUrl": "https://www.morgen.so/blog-posts/shared-calendar-app-for-couple"
+      },
+      {
+        "plan": "Premium annual",
+        "amountUsd": 44.99,
+        "unit": "per_year",
+        "asStated": "Yearly $44.99 (NZ listing)",
+        "sourceUrl": "https://apps.apple.com/nz/app/cupla-couples-shared-calendar/id1557764033"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Freemium",
+    "reviews": [],
+    "strengths": [],
+    "weaknesses": ["Limited partner-item viewing window on free tier"],
+    "integrations": [],
+    "aiCapabilities": ["Cupla AI (fair-use limits)"],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://apps.apple.com/us/app/cupla/id1557764033",
+        "title": "App Store listing",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.morgen.so/blog-posts/shared-calendar-app-for-couple",
+        "title": "Morgen roundup",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": [],
+    "appStore": {
+      "apple": "https://apps.apple.com/us/app/cupla/id1557764033",
+      "google": null
+    }
+  },
+  {
+    "name": "Dex",
+    "vendor": null,
+    "website": "https://getdex.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "relationship management",
+    "industries": [],
+    "targetCustomers": ["networkers"],
+    "description": "Personal CRM for keeping up with contacts.",
+    "primaryFunctionality": "Contact relationship tracking",
+    "features": ["reminders", "subscription_billing", "mobile_app", "web_app"],
+    "pricing": [
+      {
+        "plan": "Premium",
+        "amountUsd": 12,
+        "unit": "per_month",
+        "asStated": "$12/mo",
+        "sourceUrl": "https://www.capterra.com/p/275020/Dex/"
+      },
+      {
+        "plan": "Professional",
+        "amountUsd": 20,
+        "unit": "per_month",
+        "asStated": "$20/mo",
+        "sourceUrl": "https://www.itechguides.com/products/dex/"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Subscription with trial; free tier disputed",
+    "reviews": [
+      {
+        "site": "Capterra",
+        "rating": 5.0,
+        "outOf": 5,
+        "count": 3,
+        "sourceUrl": "https://www.capterra.com/p/275020/Dex/"
+      }
+    ],
+    "strengths": ["Relationship tracking praised"],
+    "weaknesses": [],
+    "integrations": ["Gmail", "Outlook", "Google Contacts", "iCloud Contacts"],
+    "aiCapabilities": [],
+    "deployment": null,
+    "licensing": null,
+    "sources": [
+      {
+        "url": "https://www.capterra.com/p/275020/Dex/",
+        "title": "Capterra",
+        "kind": "directory"
+      },
+      {
+        "url": "https://www.itechguides.com/products/dex/",
+        "title": "iTechGuides",
+        "kind": "review"
+      }
+    ],
+    "confidence": "low",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": ["macOS Mail and Apple Messages integration"],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  },
+  {
+    "name": "Monica",
+    "vendor": null,
+    "website": "https://monicahq.com",
+    "category": "consumer_wellbeing",
+    "subcategory": "relationship management",
+    "industries": [],
+    "targetCustomers": ["individuals"],
+    "description": "Open-source personal CRM, self-hosted free or hosted.",
+    "primaryFunctionality": "Personal relationship records",
+    "features": ["web_app"],
+    "pricing": [
+      {
+        "plan": "Self-hosted",
+        "amountUsd": 0,
+        "unit": "free",
+        "asStated": "install Monica on your server, for free",
+        "sourceUrl": "https://monicahq.com/pricing"
+      }
+    ],
+    "setupFeeUsd": null,
+    "subscriptionModel": "Hosted plan or free self-host",
+    "reviews": [],
+    "strengths": ["Open source (AGPLv3)", "No per-contact fees"],
+    "weaknesses": ["Single-user", "No native mobile apps yet (reported)"],
+    "integrations": [],
+    "aiCapabilities": [],
+    "deployment": "hybrid",
+    "licensing": "open_source",
+    "sources": [
+      {
+        "url": "https://monicahq.com/pricing",
+        "title": "Monica pricing",
+        "kind": "vendor_pricing"
+      },
+      {
+        "url": "https://itsfoss.com/monica",
+        "title": "It's FOSS",
+        "kind": "review"
+      }
+    ],
+    "confidence": "medium",
+    "adModel": null,
+    "downloadIndicator": null,
+    "customerComplaints": [],
+    "requestedFeatures": ["Native iOS and Android apps"],
+    "appStore": {
+      "apple": null,
+      "google": null
+    }
+  }
+]

@@ -17,7 +17,8 @@ export default function MarketplacePage() {
           plan, always.
         </p>
         <div style={{ marginTop: 10 }}>
-          <CTA href="/book">Talk to an advisor</CTA>
+          <CTA href="/book">Talk to an advisor</CTA>{" "}
+          <CTA href="/store">Visit the store</CTA>
         </div>
       </Section>
       {groups.map((g) => (

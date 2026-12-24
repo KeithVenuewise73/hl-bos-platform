@@ -27,6 +27,8 @@ export * from "./graph-model";
 export * from "./graph-projection";
 export * from "./graph-traverse";
 export * from "./graph-serialize";
+export * from "./factory-products";
+export * from "./storefront";
 
 import type { Asset, AssetKind, Catalog } from "./types";
 import { CATALOG } from "./registry";

@@ -16,6 +16,8 @@
  */
 
 import type { Asset, Catalog } from "./types";
+import { mergeFactoryProducts } from "./factory-products";
+import factoryProducts from "./factory-products.json";
 
 const ASSETS: Asset[] = [
   // ======================================================================
@@ -159,6 +161,23 @@ const ASSETS: Asset[] = [
       { kind: "owned_by", to: "prod.hl-bos" },
     ],
     evidence: "apps/control-center registry.ts (not-started)",
+  },
+
+  {
+    id: "prod.homehuddle",
+    kind: "product",
+    name: "HomeHuddle",
+    summary:
+      "Family sports and events calendar, 'powered by Venuewise'. An external static site in its own repository. Subscription purchase has not been verified end to end.",
+    maturity: "live",
+    reuse: ["commercial", "requires_testing", "requires_documentation"],
+    owner: "Herman Legacy Software Ventures",
+    layer: "Legacy",
+    location: "KeithVenuewise73/homehuddle (venuewise.net)",
+    tags: ["sports", "family", "calendar", "consumer", "subscription"],
+    relationships: [],
+    evidence:
+      "homehuddle repo source and CNAME; app registry key 'homehuddle'. The live URL was not checked when this was registered.",
   },
 
   // ======================================================================
@@ -2044,4 +2063,12 @@ function workflow(
   ];
 }
 
-export const CATALOG: Catalog = { assets: ASSETS };
+const FACTORY = mergeFactoryProducts(factoryProducts, new Set(ASSETS.map((a) => a.id)));
+
+/** Factory entries that were left out of the catalog, and why. */
+export const FACTORY_REJECTED: readonly string[] = FACTORY.rejected;
+export const FACTORY_ASSET_IDS: ReadonlySet<string> = new Set(
+  FACTORY.assets.map((a) => a.id),
+);
+
+export const CATALOG: Catalog = { assets: [...ASSETS, ...FACTORY.assets] };

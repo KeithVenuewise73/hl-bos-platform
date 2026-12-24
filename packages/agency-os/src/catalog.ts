@@ -157,7 +157,9 @@ export const LAUNCH_OFFERS: Offer[] = [
 
 /** The offers as they stand: launch defaults with any owner edits applied. */
 export function offers(s: AgencyState): Offer[] {
-  return LAUNCH_OFFERS.map((o) => s.catalog?.[o.id] ?? o);
+  return [...LAUNCH_OFFERS, ...(s.productOffers ?? [])].map(
+    (o) => s.catalog?.[o.id] ?? o,
+  );
 }
 
 export function priceApproved(s: AgencyState, serviceId: string): boolean {

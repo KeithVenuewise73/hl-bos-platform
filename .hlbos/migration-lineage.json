@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 69,
+  "count": 70,
   "migrations": [
     {
       "ordinal": 1,
@@ -555,6 +555,14 @@
       "filename": "20261219120000_hlbos_0069_ai_budget_reservations.sql",
       "version": "20261219120000",
       "sha256": "f4e64d5b0b4ca014cf23b256e3fcc35e08a6c1ec164231d55036a660caf9337b",
+      "foundation": false
+    },
+    {
+      "ordinal": 70,
+      "name": "hlbos_0070_venture_lifecycle_state",
+      "filename": "20261223100000_hlbos_0070_venture_lifecycle_state.sql",
+      "version": "20261223100000",
+      "sha256": "5092aa524f7883161477bc91b903669107d3d90ff932598aa057a714de5396fe",
       "foundation": false
     }
   ]

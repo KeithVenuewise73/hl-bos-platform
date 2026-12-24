@@ -27,4 +27,6 @@ export async function register(): Promise<void> {
   // Deliberately not awaited: the icons must never delay the console starting,
   // and a failure to make one must never stop it.
   void placeDesktopIcons();
+  const { startVenturesSchedule } = await import("./lib/ventures-scheduler");
+  startVenturesSchedule();
 }

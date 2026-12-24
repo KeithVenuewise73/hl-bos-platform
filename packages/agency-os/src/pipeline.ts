@@ -254,6 +254,7 @@ export interface Forecast {
   weightedCents: number;
   unestimated: number;
   contractedCents: number;
+  invoicedCents: number;
   earnedCents: number;
   receivedCents: number;
   /** Monthly recurring revenue from contracted subscriptions and retainers on won opportunities. */
@@ -279,6 +280,7 @@ export function forecast(
     weightedCents: 0,
     unestimated: 0,
     contractedCents: 0,
+    invoicedCents: 0,
     earnedCents: 0,
     receivedCents: 0,
     mrrCents: 0,
@@ -330,7 +332,8 @@ export function forecast(
         (r.billing === "subscription" || r.billing === "retainer")
       )
         f.mrrCents += r.amountCents;
-    } else if (r.kind === "earned") f.earnedCents += r.amountCents;
+    } else if (r.kind === "invoiced") f.invoicedCents += r.amountCents;
+    else if (r.kind === "earned") f.earnedCents += r.amountCents;
     else f.receivedCents += r.amountCents;
   }
   return f;
