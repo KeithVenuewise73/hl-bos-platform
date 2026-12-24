@@ -22,10 +22,11 @@ const dataDir = path.join(process.cwd(), ".data", "lifecycle");
 export const lifecycleRepo = () => new FileLifecycleRepository(dataDir);
 
 // A cycle and a decision must never write the file at the same time.
-let queue: Promise<unknown> = Promise.resolve();
+// Kept on globalThis: the scheduler and the server actions can load separate copies of this module.
+const lock = globalThis as { lifecycleQueue?: Promise<unknown> };
 function exclusive<T>(work: () => Promise<T>): Promise<T> {
-  const next = queue.then(work, work);
-  queue = next.catch(() => undefined);
+  const next = (lock.lifecycleQueue ?? Promise.resolve()).then(work, work);
+  lock.lifecycleQueue = next.catch(() => undefined);
   return next;
 }
 

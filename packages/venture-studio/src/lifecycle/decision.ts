@@ -70,8 +70,27 @@ export function decide(
     };
   s.decisions.push(decision);
   record(s, now, a.by, `ceo_${a.decision}`, a.key, p.hash);
-  if (a.decision !== "approve")
-    return { message: `Recorded: ${DECISION_LABEL[a.decision]}.`, jobId: null };
+  if (a.decision !== "approve") {
+    // Changing one's mind stops whatever has not been released yet.
+    let stopped = 0;
+    for (const j of s.jobs) {
+      if (
+        j.opportunityKey !== a.key ||
+        j.status === "failed" ||
+        j.status === "released"
+      )
+        continue;
+      j.status = "failed";
+      j.issues = [`Stopped: the CEO chose ${DECISION_LABEL[a.decision]}.`];
+      j.updatedAt = now.toISOString();
+      record(s, now, "factory", "job_stopped", j.id, a.key);
+      stopped += 1;
+    }
+    return {
+      message: `Recorded: ${DECISION_LABEL[a.decision]}.${stopped ? " The build was stopped." : ""}`,
+      jobId: null,
+    };
+  }
   const job = {
     id: randomUUID(),
     opportunityKey: a.key,

@@ -128,32 +128,34 @@ const HOMEHUDDLE: SalesListing = {
       label: "The billing checkout function's source is in a repository and verified",
       met: false,
       evidence:
-        "Pages call a stripe-checkout function whose source is in no repository; it is unverified.",
+        "The source is in homehuddle pull request 4, which is not merged. No signed-in payment has been verified.",
     },
     {
       id: "one-price",
       label: "Every page states the same price",
       met: false,
-      evidence: "Pages state both $4.95 and $4.99 a month.",
+      evidence: "Corrected in homehuddle pull request 4, which is not merged.",
     },
     {
       id: "legacy-login-retired",
       label: "The legacy PIN login is retired",
       met: false,
       evidence:
-        "Root login.html uses a client-side PIN login that cannot work under current row level security.",
+        "The old sign-in page (root login.html) is still published and does not work.",
     },
     {
       id: "admin-access-secured",
       label: "Admin pages are protected by real sign-in",
       met: false,
-      evidence: "Admin pages hardcode a PIN in public source.",
+      evidence:
+        "Server-side admin sign-in was merged in homehuddle pull request 5. A real admin sign-in has not been confirmed here.",
     },
     {
       id: "founder-cap-enforced",
       label: "The live billing enforces the founder limit",
       met: false,
-      evidence: "No enforcement of the founder limit is visible anywhere.",
+      evidence:
+        "The deployed checkout reserves against a limit of 100 in the database. Not yet exercised with a real payment.",
     },
     {
       id: "live-payment-provider",

@@ -34,12 +34,10 @@ tracker), so that is what is reported.
 
 ## HomeHuddle
 
-Not available for purchase. Before it can be: verify the checkout function (its source is in no repository), settle one
-price ($4.95 and $4.99 both appear), one founder limit (live copy says 150 families; directive says 100) and one trial
-length (14 and 30 days both appear), enforce the founder cap in the database, retire the old root login page (it cannot
-work under current access rules) and remove the PIN written into the admin pages. Read-only checks of the live access
-policies show anonymous visitors cannot read family records, so these are not a known data leak. HomeHuddle's own
-repository was not changed.
+Not available for purchase. Status on 2026-12-24: the checkout source and price corrections are in `homehuddle` pull
+request 4 (billing functions deployed, pages not merged), and admin sign-in moved server-side in pull request 5. Still
+needed: merge pull request 4, one real sign-up with a refund, and retiring the old root login page. Read-only checks of
+the live access policies show anonymous visitors cannot read family records.
 
 ## Known limits of the Factory gate
 

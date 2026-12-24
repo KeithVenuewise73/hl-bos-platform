@@ -167,6 +167,28 @@ describe("the whole lifecycle", () => {
     await lifecycle.save(s);
   });
 
+  it.each(["reject", "defer", "research", "revisions"] as const)(
+    "a later %s stops an approved build that has not been released",
+    async (later) => {
+      const s = structuredClone(await lifecycle.load());
+      const p = currentProspectus(s, TEST_FIXTURE.key)!;
+      const base = { key: p.key, prospectusHash: p.hash, by: "keith" };
+      s.decisions = [];
+      s.jobs = [];
+      const { jobId } = decide(
+        s,
+        { ...base, decision: "approve" },
+        ["keith"],
+        new Date(),
+      );
+      const out = decide(s, { ...base, decision: later }, ["keith"], new Date());
+      expect(out.message).toContain("The build was stopped.");
+      expect(s.jobs.find((j) => j.id === jobId)?.status).toBe("failed");
+      const again = decide(s, { ...base, decision: "approve" }, ["keith"], new Date());
+      expect(again.jobId).not.toBe(jobId);
+    },
+  );
+
   it("resumes an interrupted build, tests it, releases it and hands it to the Agency", async () => {
     const jobId = (await lifecycle.load()).jobs[0]!.id;
     const interrupted = await processJob(lifecycle, jobId, {

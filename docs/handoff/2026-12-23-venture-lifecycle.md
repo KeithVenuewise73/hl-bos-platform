@@ -62,8 +62,8 @@ Not run: `supabase test db` on the real stack (CI does that).
 
 ## 11. Security and compliance considerations
 
-- HomeHuddle: an admin PIN is written into public pages and an old client-side PIN login remains. Live access
-  policies, read only, show anonymous visitors cannot read family records.
+- HomeHuddle: the admin sign-in weakness found on 2026-12-23 was addressed by `homehuddle` pull request 5. An old,
+  non-working login page remains. Live access policies, read only, show anonymous visitors cannot read family records.
 - Factory output has no independent security review.
 - Driver placement stays on legal hold.
 - Research sources were reached through web search only; blocked sites were not bypassed.
