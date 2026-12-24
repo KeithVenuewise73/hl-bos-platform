@@ -518,3 +518,27 @@ describe("pipeline and pilot", () => {
     expect(auditIntact(s)).toBe(true);
   });
 });
+
+describe("venture links", () => {
+  it("points every step at its venture record and refuses to reuse the name for another", () => {
+    const s = emptyState();
+    let n = 0;
+    const c = { now: () => new Date("2026-12-24T00:00:00Z"), newId: () => `v-${++n}` };
+    const base = { key: "hub", name: "Hub", division: "d" };
+    const ts = createInitiative(
+      s,
+      PERSON,
+      { ...base, ventureKey: "youth-team-hub" },
+      c,
+    );
+    expect(
+      ts.every((t) => t.links.some((l) => l.uri === "/ventures/youth-team-hub")),
+    ).toBe(true);
+    expect(() =>
+      createInitiative(s, PERSON, { ...base, ventureKey: "rink-facility-booking" }, c),
+    ).toThrow("already exists");
+    expect(
+      createInitiative(s, PERSON, { ...base, ventureKey: "youth-team-hub" }, c),
+    ).toHaveLength(ts.length);
+  });
+});

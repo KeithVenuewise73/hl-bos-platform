@@ -4,10 +4,14 @@ import {
   EMPLOYEES,
   exportPacket,
   morningReport,
+  parseActivityLog,
   ROLE_TITLES,
   type AceState,
   type Task,
 } from "@hl-bos/ace";
+
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 import {
   assignAction,
@@ -31,6 +35,8 @@ import { Card, Empty, Row } from "@/components/ui";
 import { FileAceRepository } from "@/lib/ace-store";
 import { FileAgencyRepository } from "@/lib/agency-store";
 import { bdmBrief } from "@/lib/bdm";
+import { REPO_ROOT } from "@/lib/shell";
+import { lifecycleRepo } from "@/lib/ventures";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +73,25 @@ function packetFor(s: AceState, id: string): string | undefined {
     return exportPacket(s, id).markdown;
   } catch {
     return undefined;
+  }
+}
+
+/** Venture Studio opportunities that have a prospectus, for the initiative list. */
+async function ventures() {
+  try {
+    const s = await lifecycleRepo().load();
+    return [...new Map(s.prospectuses.map((p) => [p.key, p.name]))];
+  } catch {
+    return [];
+  }
+}
+
+async function activityLog() {
+  try {
+    const file = path.join(REPO_ROOT, "docs/ai-collaboration/activity-log.jsonl");
+    return { entries: parseActivityLog(await readFile(file, "utf8")) };
+  } catch {
+    return { entries: null };
   }
 }
 
@@ -145,6 +170,8 @@ export default async function AcePage({
 }: {
   searchParams: Promise<{ msg?: string; err?: string }>;
 }) {
+  const log = await activityLog();
+  const opportunities = await ventures();
   const { msg, err } = await searchParams;
   const s = await new FileAceRepository().load();
   const v = commandCenter(s, new Date());
@@ -444,6 +471,11 @@ export default async function AcePage({
                 style={{ ...input, marginTop: 6 }}
               >
                 <option value="">No catalog product yet</option>
+                {opportunities.map(([key, name]) => (
+                  <option key={key} value={`venture:${key}`}>
+                    Venture: {name}
+                  </option>
+                ))}
                 {catalogProducts().map((p) => (
                   <option key={p.key} value={p.key}>
                     {p.name} ({words(p.readiness)})
@@ -522,6 +554,24 @@ export default async function AcePage({
               </p>
             </div>
           ))
+        )}
+      </Card>
+      <Card title="Decided without asking: the activity log">
+        {log.entries === null ? (
+          <Empty>The activity log could not be read.</Empty>
+        ) : (
+          log.entries
+            .slice(-15)
+            .reverse()
+            .map((a) => (
+              <div key={a.at + a.summary} style={item}>
+                <div>{a.summary}</div>
+                <p style={small}>
+                  {a.at.slice(0, 16).replace("T", " ")} UTC · {a.by} · {a.kind} ·{" "}
+                  {a.evidence}
+                </p>
+              </div>
+            ))
         )}
       </Card>
     </main>

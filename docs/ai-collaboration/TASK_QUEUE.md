@@ -9,6 +9,6 @@
 | 5. Authorize an API budget and add keys, so overnight work does not depend on either app | Keith decides, Claude wires            | Item 1                                      |
 | 6. Make the Agency budget check count ACE spend                                          | Claude                                 | Before item 5                               |
 | 7. Independent review of the HomeHuddle assessment (`outbox/`)                           | ChatGPT                                | Item 2, or the manual packet                |
-| 8. After pull request 192 merges: link ACE steps to its venture records                  | Claude                                 | PR 192 merged                               |
+| 8. Link ACE steps to venture records (built 2026-12-24)                                  | Claude                                 | Merge of this change                        |
 
 Employee work: [EMPLOYEE_BACKLOG.md](./EMPLOYEE_BACKLOG.md).

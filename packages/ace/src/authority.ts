@@ -17,6 +17,7 @@ export const DELEGATED_ACTIONS = [
   "monitoring",
   "employee_development",
   "backlog_execution",
+  "engineering_decision",
 ] as const;
 export type DelegatedAction = (typeof DELEGATED_ACTIONS)[number];
 
@@ -42,6 +43,10 @@ export const RESERVED_ACTIONS = [
   "access_change",
   "repository_visibility",
   "pricing_and_terms",
+  "business_decision",
+  "security_risk_decision",
+  "infrastructure_change",
+  "high_risk_production_change",
 ] as const;
 
 export type ReservedAction = (typeof RESERVED_ACTIONS)[number] | "unclassified";

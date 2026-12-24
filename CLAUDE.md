@@ -39,6 +39,12 @@ If you catch yourself writing a numbered list of commands for him to run — **s
 
 Never end a session with a plan, an architecture document, or a request that he go and do engineering.
 
+## What to decide yourself
+
+Follow `docs/ai-collaboration/DELEGATION_OF_AUTHORITY.md`: routine engineering is decided and recorded in
+`docs/ai-collaboration/activity-log.jsonl`; material business, financial, security, destructive infrastructure and
+production-risk decisions go to Keith.
+
 ## Honesty rules — these are not negotiable
 
 **Never claim something passed unless you ran it and saw it pass.** Paste the real output. "Should work" is not a result.

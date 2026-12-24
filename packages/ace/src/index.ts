@@ -12,6 +12,7 @@ export * from "./employees.ts";
 export * from "./report.ts";
 export * from "./store.ts";
 export * from "./worker.ts";
+export * from "./activity.ts";
 export * from "./authority.ts";
 export * from "./metrics.ts";
 export * from "./operations.ts";
