@@ -181,6 +181,7 @@ const ASSETS: Asset[] = [
       { kind: "consumes", to: "pkg.catalog" },
       { kind: "uses", to: "pkg.presence-scanner" },
       { kind: "uses", to: "pkg.agency-os" },
+      { kind: "uses", to: "pkg.ace" },
       { kind: "uses", to: "pkg.site-builder" },
       { kind: "provides", to: "wf.catalog-governance" },
       { kind: "owned_by", to: "repo.hl-bos-platform" },
@@ -571,6 +572,47 @@ const ASSETS: Asset[] = [
     relationships: [{ kind: "owned_by", to: "repo.hl-bos-platform" }],
     evidence:
       "packages/game-cut; tested end to end with ffmpeg on made-up two-camera recordings with known sounds and movements (one started 7.3 s late): it recovers the offset, picks the right camera per moment, follows the play, cancels without leaving a half-written file, and never changes an original. NOT yet run on a real game: loudness and movement only stand in for where the puck is",
+  },
+  {
+    id: "app.ace-hub",
+    kind: "application",
+    name: "ACE hub",
+    summary:
+      "The always-on part of the AI Collaboration Engine: AI clients from each provider connect with their own key to receive and return work, a worker runs on a timer under the spend limits, and a CEO page approves, stops and reports. Tested locally. Not deployed, and no live AI client has connected.",
+    maturity: "built_undeployed",
+    reuse: ["internal_only"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    key: "ace-hub",
+    location: "apps/ace-hub",
+    tags: ["ace", "ai-agents", "mcp", "approval"],
+    relationships: [
+      { kind: "uses", to: "pkg.ace" },
+      { kind: "uses", to: "pkg.agency-os" },
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+    ],
+    evidence: "apps/ace-hub",
+  },
+  {
+    id: "pkg.ace",
+    kind: "package",
+    name: "@hl-bos/ace",
+    summary:
+      "The HLG AI Collaboration Engine: one shared record of messages, tasks, CEO approvals, independent review, spend limits, emergency stop and audit history for AI roles from OpenAI and Anthropic. Reuses the Agency OS AI provider and budget reservation logic. Includes an unattended worker and ten AI employee definitions; no live AI-to-AI exchange has happened. It cannot deploy, pay or send anything.",
+    maturity: "built_undeployed",
+    reuse: ["reusable"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    key: "ace",
+    location: "packages/ace",
+    tags: ["package", "domain-logic", "ai-agents", "approval", "audit"],
+    relationships: [
+      { kind: "uses", to: "pkg.agency-os" },
+      { kind: "consumes", to: "pkg.catalog" },
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+    ],
+    evidence:
+      "packages/ace; unit tests green. Provider clients tested against stand-ins only; never called a live AI service",
   },
   {
     id: "pkg.agency-os",

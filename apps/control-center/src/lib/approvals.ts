@@ -28,6 +28,8 @@ export function approvalQueue(args: {
   gh: GitHubState;
   health: Health;
   milestone: MilestoneState | null;
+  /** AI team requests waiting for a yes or no. */
+  aiDecisions?: number;
 }): Approval[] {
   const out: Approval[] = [];
 
@@ -76,6 +78,16 @@ export function approvalQueue(args: {
         urgency: "soon",
       });
     }
+  }
+
+  if (args.aiDecisions) {
+    out.push({
+      title: `Your AI team is waiting on ${args.aiDecisions} decision${args.aiDecisions > 1 ? "s" : ""}`,
+      why: "Work that needs your authority does not start until you say yes.",
+      action: "Open the AI Command Center",
+      href: "/ace",
+      urgency: "soon",
+    });
   }
 
   return out;

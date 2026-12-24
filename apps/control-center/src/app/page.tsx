@@ -3,6 +3,7 @@ import { githubState } from "@/lib/github";
 import { gatesFor, overallHealth, type Health } from "@/lib/health";
 import { milestoneState } from "@/lib/milestone";
 import { approvalQueue } from "@/lib/approvals";
+import { pendingAiDecisions } from "@/lib/ace-store";
 import { PORTFOLIO, PORTFOLIO_NOTE } from "@/lib/registry";
 import { Card, Dot, Row, Empty, LABEL } from "@/components/ui";
 import { ActionsIsland } from "@/components/ActionsIsland";
@@ -24,7 +25,13 @@ export default async function Page() {
   const gates = gatesFor(primaryPr);
   const health = overallHealth(gh, gates);
   const milestone = await milestoneState();
-  const approvals = approvalQueue({ gh, health: health.health, milestone });
+  const aiDecisions = await pendingAiDecisions();
+  const approvals = approvalQueue({
+    gh,
+    health: health.health,
+    milestone,
+    aiDecisions,
+  });
   const conn = await connectionStatus();
   const localApps = await localAppStatuses();
 
@@ -54,6 +61,10 @@ export default async function Page() {
           ·{" "}
           <a href="/presence" style={{ color: "#58a6ff" }}>
             Presence Scanner
+          </a>{" "}
+          ·{" "}
+          <a href="/ace" style={{ color: "#58a6ff" }}>
+            AI Command Center
           </a>{" "}
           ·{" "}
           <a href="/agency" style={{ color: "#58a6ff" }}>

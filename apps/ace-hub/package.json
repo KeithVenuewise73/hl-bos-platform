@@ -1,0 +1,24 @@
+{
+  "name": "@hl-bos/ace-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The always-on ACE hub: AI clients from each provider connect over MCP with their own key to receive and return work; a worker runs overnight; the CEO page approves, stops and shows the morning report.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hl-bos/ace": "workspace:*",
+    "@hl-bos/agency-os": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "tsx": "catalog:",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

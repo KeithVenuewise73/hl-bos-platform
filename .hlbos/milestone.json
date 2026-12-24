@@ -424,6 +424,11 @@
   ],
   "blockers": [
     {
+      "title": "Your code repository is public",
+      "meaning": "Anyone on the internet can read it, including the AI team's handoff records and the notes on HomeHuddle's weaknesses. Nothing secret was added. Decide whether it should be private; changing it may affect free build minutes.",
+      "owner": "ceo"
+    },
+    {
       "title": "Accounts not connected yet",
       "meaning": "Open Connect accounts in the console and paste a GitHub token and a Supabase token. Two minutes, once. Until then the console cannot show your builds or the database.",
       "owner": "ceo"
