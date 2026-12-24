@@ -122,6 +122,14 @@ export default tseslint.config(
     },
   },
 
+  // The ACE hub's one boundary file: reads its container settings once and validates them.
+  {
+    files: ["apps/ace-hub/src/env.ts"],
+    rules: {
+      "no-restricted-properties": "off",
+    },
+  },
+
   // Config files and tests run in Node with looser needs.
   {
     files: ["**/*.config.{ts,mts,mjs,js}", "**/*.test.ts", "**/*.spec.ts"],

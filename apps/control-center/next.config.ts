@@ -14,6 +14,7 @@ const config: NextConfig = {
     "@hl-bos/agency-os",
     "@hl-bos/venture-studio",
     "@hl-bos/catalog",
+    "@hl-bos/ace",
     "@hl-bos/site-builder",
     "@hl-bos/jersey-sort",
     "@hl-bos/bti-engine",
