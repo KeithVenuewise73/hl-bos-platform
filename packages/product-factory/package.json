@@ -1,0 +1,24 @@
+{
+  "name": "@hl-bos/product-factory",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Digital Product Factory: one content source, built into a print-ready paperback interior and cover, a fillable PDF and a self-contained interactive HTML app. Nothing here publishes or sells anything.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build:products": "tsx src/build.ts",
+    "clean": "rm -rf dist *.tsbuildinfo"
+  },
+  "devDependencies": {
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

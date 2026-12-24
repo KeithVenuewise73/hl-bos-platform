@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     // Workspace projects are discovered from the pnpm workspace. Each package
     // owns its own tests; this root config sets shared policy.
-    projects: ["packages/*", "apps/*"],
+    projects: ["packages/*", "apps/*", "infra/*"],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

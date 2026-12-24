@@ -1,0 +1,61 @@
+{
+  "project": "HLG Recovery",
+  "environment": "production",
+  "repository": "https://github.com/KeithVenuewise73/hl-bos-platform",
+  "branch": "main",
+  "apps": [
+    {
+      "id": "herman-legacy-digital",
+      "dockerfile": "/apps/herman-legacy-digital/Dockerfile",
+      "port": "4400",
+      "healthPath": null,
+      "healthNote": "Off: the image has no curl or wget, which Coolify's check needs. Check /api/health from outside.",
+      "domains": [
+        "https://hermanlegacydigital.com",
+        "https://www.hermanlegacydigital.com"
+      ],
+      "env": [
+        { "name": "NEXT_PUBLIC_SUPABASE_URL", "required": true },
+        { "name": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "required": true },
+        { "name": "VSTUDIO_TENANT_ID" },
+        { "name": "HLD_INTAKE_WEBHOOK_URL" },
+        { "name": "HLD_ANALYTICS_URL" }
+      ]
+    },
+    {
+      "id": "hl-bti",
+      "dockerfile": "/apps/hl-bti/Dockerfile",
+      "port": "80",
+      "healthPath": "/",
+      "domains": ["https://bti.hermanlegacygroup.com"],
+      "env": [
+        { "name": "NEXT_PUBLIC_SUPABASE_URL", "required": true },
+        { "name": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "required": true }
+      ]
+    },
+    {
+      "id": "ace-hub",
+      "dockerfile": "/apps/ace-hub/Dockerfile",
+      "port": "8080",
+      "healthPath": "/health",
+      "domainFrom": "ACE_HUB_DOMAIN",
+      "volume": { "name": "hlg-ace-data", "mountPath": "/data" },
+      "env": [
+        { "name": "ACE_TOKEN_OPENAI", "required": true, "minLength": 32 },
+        { "name": "ACE_TOKEN_ANTHROPIC", "required": true, "minLength": 32 },
+        { "name": "ACE_TOKEN_CEO", "required": true, "minLength": 32 },
+        { "name": "OPENAI_API_KEY" },
+        { "name": "ACE_OPENAI_MODEL" },
+        { "name": "ACE_OPENAI_INPUT_CENTS_PER_MTOK" },
+        { "name": "ACE_OPENAI_OUTPUT_CENTS_PER_MTOK" },
+        { "name": "ANTHROPIC_API_KEY" },
+        { "name": "ACE_ANTHROPIC_MODEL" },
+        { "name": "ACE_ANTHROPIC_INPUT_CENTS_PER_MTOK" },
+        { "name": "ACE_ANTHROPIC_OUTPUT_CENTS_PER_MTOK" },
+        { "name": "COOLIFY_URL", "from": "ACE_HUB_COOLIFY_URL" },
+        { "name": "COOLIFY_TOKEN", "from": "ACE_HUB_COOLIFY_TOKEN" },
+        { "name": "ACE_COOLIFY_STAGING_APPS" }
+      ]
+    }
+  ]
+}
