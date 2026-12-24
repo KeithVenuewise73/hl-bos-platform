@@ -21,6 +21,7 @@ import {
   recordFailure,
   requirePerson,
   requireRunning,
+  deliverableProblem,
   submitDeliverable,
   submitReview,
   taskById,
@@ -371,14 +372,13 @@ export async function executeTask(
     recordFailure(s, t.id, why, c);
     return { done: false, reason: why };
   }
-  if (t.status === "assigned") acknowledge(s, t.id, `Received: ${t.title}`, sent, c);
-  try {
-    submitDeliverable(s, t.id, { body: text }, sent, c);
-  } catch (e) {
-    // For example a safeguarded change with no rollback stated. It counts as an attempt, so it cannot loop.
-    const why = e instanceof Error ? e.message : "the answer could not be delivered";
-    recordFailure(s, t.id, why, c);
-    return { done: false, reason: why };
+  // Also checked before anything moves, so the task stays where the worker will try it again.
+  const problem = deliverableProblem(t, text);
+  if (problem) {
+    recordFailure(s, t.id, problem, c);
+    return { done: false, reason: problem };
   }
+  if (t.status === "assigned") acknowledge(s, t.id, `Received: ${t.title}`, sent, c);
+  submitDeliverable(s, t.id, { body: text }, sent, c);
   return { done: true };
 }

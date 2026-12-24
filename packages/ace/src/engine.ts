@@ -594,6 +594,17 @@ export function recordFailure(s: AceState, taskId: string, why: string, c: Ctx) 
   else escalate(s, t, `Failed ${t.attempts} times. Last reason: ${why}`, c);
 }
 
+/** Why this text cannot be delivered for this task, if it cannot. */
+export function deliverableProblem(t: Task, body: string): string | undefined {
+  if (!body.trim()) return "A deliverable cannot be empty.";
+  if (
+    t.safeguards?.length &&
+    !(/^tests:[ \t]*\S/im.test(body) && /^rollback:[ \t]*\S/im.test(body))
+  )
+    return 'A safeguarded change must state "Tests:" and "Rollback:".';
+  return undefined;
+}
+
 export function submitDeliverable(
   s: AceState,
   taskId: string,
@@ -604,12 +615,8 @@ export function submitDeliverable(
   requireRunning(s);
   const t = taskById(s, taskId);
   const actor: Actor = { kind: "agent", party: t.ownerRole };
-  if (!d.body.trim()) throw new Error("A deliverable cannot be empty.");
-  if (
-    t.safeguards?.length &&
-    !(/^tests:[ \t]*\S/im.test(d.body) && /^rollback:[ \t]*\S/im.test(d.body))
-  )
-    throw new Error('A safeguarded change must state "Tests:" and "Rollback:".');
+  const problem = deliverableProblem(t, d.body);
+  if (problem) throw new Error(problem);
   if (t.status === "revision_required") move(s, t, "in_progress", actor, c);
   if (t.status !== "in_progress")
     throw new Error("Only work in progress can be delivered.");

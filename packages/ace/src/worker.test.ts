@@ -74,13 +74,22 @@ describe("unattended cycle", () => {
         ctx,
       ),
     );
-    await runCycle(repo, {
-      providers: providers(review("approve")),
-      ctx,
-      maxCalls: 1,
-    });
-    const t = (await repo.load()).tasks[0]!;
-    expect(t.attempts).toBe(1);
+    const cycle = () =>
+      runCycle(repo, {
+        providers: {
+          openai: fake("openai", () => "A plan."),
+          anthropic: fake("anthropic", () => "A plan."),
+        },
+        ctx,
+        maxCalls: 1,
+      });
+    const task = async () => (await repo.load()).tasks.find((t) => t.key === "safe")!;
+    await cycle();
+    expect([(await task()).status, (await task()).attempts]).toEqual(["assigned", 1]);
+    // Three tries each by both providers, then it goes to Keith instead of being tried again.
+    for (let i = 0; i < 8; i++) await cycle();
+    expect((await task()).status).toBe("blocked");
+    expect((await repo.load()).escalations).toHaveLength(1);
   });
 
   it("makes no paid request without authorization", async () => {
