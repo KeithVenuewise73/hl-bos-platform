@@ -41,7 +41,8 @@ describe("zipStore", () => {
     expect(new Uint8Array(readFileSync(join(dir, "IMG_4492.jpg")))).toEqual(a);
     expect(readFileSync(join(dir, "notes ü.txt"), "utf8")).toBe("hello jersey #24");
     void inflateRawSync; // STORE only: nothing is deflated
-  });
+    // Starting Python on a busy Windows runner can take longer than the 5 s default.
+  }, 30_000);
 
   it("writes a valid empty archive", async () => {
     const zip = await collect(zipStore([]));
