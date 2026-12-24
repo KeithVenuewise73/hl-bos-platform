@@ -71,6 +71,9 @@ export const FACTORY_STAGES: readonly Stage[] = [
   { id: "revenue", title: "Revenue monitoring", owner: "cro", system: AGENCY },
 ];
 
+/** The console page that holds a venture's research, prospectus and CEO decision. */
+export const ventureUri = (key: string): string => `/ventures/${key}`;
+
 /**
  * One initiative as a chain of dependent tasks. "CEO approval" is not a task anyone can do: it is the approval gate on
  * the development task, which only Keith can open.
@@ -78,9 +81,28 @@ export const FACTORY_STAGES: readonly Stage[] = [
 export function createInitiative(
   s: AceState,
   actor: Actor,
-  i: { key: string; name: string; productKey?: string; division: string },
+  i: {
+    key: string;
+    name: string;
+    productKey?: string;
+    /** A Venture Studio opportunity: every step points back to its record. */
+    ventureKey?: string;
+    division: string;
+  },
   c: Ctx,
 ): Task[] {
+  const venture = i.ventureKey
+    ? [{ title: "Venture record", uri: ventureUri(i.ventureKey) }]
+    : [];
+  // createTask hands back an existing task unchanged, which would silently keep the other venture's link.
+  const first = s.tasks.find((t) => t.key === `${i.key}:discovery`);
+  if (
+    first &&
+    first.links.find((l) => l.title === "Venture record")?.uri !== venture[0]?.uri
+  )
+    throw new Error(
+      "An initiative with that name already exists for a different record. Choose another name.",
+    );
   const tasks: Task[] = [];
   for (const st of FACTORY_STAGES) {
     const prev = tasks.at(-1);
@@ -99,7 +121,7 @@ export function createInitiative(
           ...(st.reviewer ? { reviewerRole: st.reviewer } : {}),
           ...(st.needs ? { needs: st.needs } : {}),
           ...(prev ? { dependsOn: [prev.id] } : {}),
-          links: [st.system],
+          links: [st.system, ...venture],
         },
         c,
       ),

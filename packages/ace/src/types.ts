@@ -64,6 +64,10 @@ export type ApprovalCategory =
   | "destructive_production_action"
   | "repository_visibility"
   | "pricing_and_terms"
+  | "business_decision"
+  | "security_risk_decision"
+  | "infrastructure_change"
+  | "high_risk_production_change"
   | "unclassified";
 
 export interface Reference {

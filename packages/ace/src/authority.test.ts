@@ -57,6 +57,17 @@ describe("delegation of authority", () => {
     ]);
   });
 
+  it("decides routine engineering alone and escalates material decisions", () => {
+    expect(reservedIn(["engineering_decision"])).toEqual([]);
+    const material = [
+      "business_decision",
+      "security_risk_decision",
+      "infrastructure_change",
+      "high_risk_production_change",
+    ];
+    expect(reservedIn(material)).toEqual(material);
+  });
+
   it("delegates production changes with safeguards, and reserves the rest", () => {
     expect(reservedIn(["merge_to_main", "production_deploy", "rollback"])).toEqual([]);
     expect(

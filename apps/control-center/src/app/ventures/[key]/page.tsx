@@ -1,3 +1,4 @@
+import { ventureUri } from "@hl-bos/ace";
 import {
   DECISION_LABEL,
   currentProspectus,
@@ -10,6 +11,7 @@ import { decideAction } from "@/actions/ventures";
 import { Banner, Empty, Page, btn, primary } from "@/components/agency-ui";
 import { C, input } from "@/components/presence-style";
 import { Card } from "@/components/ui";
+import { FileAceRepository } from "@/lib/ace-store";
 import { lifecycleRepo } from "@/lib/ventures";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +34,10 @@ export default async function Venture({
       </Page>
     );
   const last = latestDecision(s, key);
+  const aiSteps = await new FileAceRepository().load().then(
+    (a) => a.tasks.filter((t) => t.links.some((l) => l.uri === ventureUri(key))),
+    () => null,
+  );
   return (
     <Page title={p.name} intro={p.concept}>
       <Banner {...q} />
@@ -67,6 +73,22 @@ export default async function Venture({
             </button>
           ))}
         </form>
+      </Card>
+      <Card title="The AI team's steps for this venture">
+        {aiSteps === null ? (
+          <Empty>The AI record could not be read.</Empty>
+        ) : aiSteps.length === 0 ? (
+          <Empty>No AI initiative is linked. Start one in the AI Command Center.</Empty>
+        ) : (
+          aiSteps.map((t) => (
+            <p key={t.id} style={{ fontSize: 13, margin: "4px 0" }}>
+              {t.title}: <strong>{t.status.replaceAll("_", " ")}</strong>
+            </p>
+          ))
+        )}
+        <a href="/ace" style={{ color: "#58a6ff", fontSize: 13 }}>
+          AI Command Center
+        </a>
       </Card>
       <Card title="Prospectus">
         <pre

@@ -75,14 +75,18 @@ export const aceActions = {
       const clean = name.trim().slice(0, 80);
       if (!clean) throw new Error("Give the initiative a name.");
       const key = clean.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const venture = productKey.startsWith("venture:")
+        ? productKey.slice("venture:".length)
+        : "";
       createInitiative(
         s,
         PERSON,
         {
+          ...(venture ? { ventureKey: venture, productKey: venture } : {}),
           key,
           name: clean,
           division: division.trim() || "Software Ventures",
-          ...(productKey ? { productKey } : {}),
+          ...(productKey && !venture ? { productKey } : {}),
         },
         c,
       );
