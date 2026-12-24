@@ -45,7 +45,7 @@ No ACE employee is running. Research and build work was done by Claude agents in
 ## 10. Testing performed and actual results
 
 At 12:25 UTC: anonymous calls to seven HomeHuddle functions answered 401 or 410; live admin and calendar pages 200;
-Coolify 502; DigitalOcean account lists 0 droplets. Scheduled-sync health NOT checked at time of writing.
+Coolify 502; DigitalOcean account lists 0 droplets. Function logs, last 4 hours: calendar sync answered 200 eight times, text queue 200 120 times.
 
 ## 11. Security and compliance considerations
 
@@ -57,7 +57,7 @@ Nothing new deployed since the HomeHuddle fixes.
 
 ## 13. Outstanding issues and blockers
 
-No server. The unattended 08:23 run stalled on an approval prompt for a database query, so unattended runs cannot
+No server. The unattended 08:23 run stalled on an approval prompt for a database query (the later log check succeeded), so unattended runs cannot
 rely on tools that ask. A Herman Legacy Digital image change could not be tested (package server blocked) and was
 dropped.
 
