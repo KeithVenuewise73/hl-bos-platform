@@ -61,6 +61,9 @@ export type ApprovalCategory =
   | "spend_limit_increase"
   | "merge_to_main"
   | "access_change"
+  | "destructive_production_action"
+  | "repository_visibility"
+  | "pricing_and_terms"
   | "unclassified";
 
 export interface Reference {
@@ -145,6 +148,8 @@ export interface Task {
   ownerRole: RoleKey;
   reviewerRole?: RoleKey;
   needs: ApprovalCategory[];
+  /** Delegated changes that may finish only with tests, a rollback and an independent review. */
+  safeguards?: string[];
   dependsOn: string[];
   status: TaskStatus;
   attempts: number;

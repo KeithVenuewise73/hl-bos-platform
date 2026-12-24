@@ -32,7 +32,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): HubConfig {
     api: { openai: vendor("OPENAI"), anthropic: vendor("ANTHROPIC") },
     otherSpendCents: price("ACE_OTHER_SPEND_CENTS"),
     reportHourUtc: Number(env["ACE_REPORT_HOUR_UTC"] ?? 11),
-    cycleMinutes: Math.max(5, Number(env["ACE_CYCLE_MINUTES"] ?? 30)),
+    cycleMinutes: Math.max(5, Number(env["ACE_CYCLE_MINUTES"] ?? 30) || 30),
     ...(env["COOLIFY_URL"] && env["COOLIFY_TOKEN"] && staging.length
       ? { coolify: { url: env["COOLIFY_URL"], token: env["COOLIFY_TOKEN"], staging } }
       : {}),

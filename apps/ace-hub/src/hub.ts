@@ -122,7 +122,20 @@ export function createHub(config: HubConfig, ctx?: Ctx) {
     return !!m && same(m[1]!, config.tokens.ceo);
   };
 
+  // SameSite cookies are still sent from sibling subdomains, so a form post must come from this host.
+  const crossOrigin = (req: IncomingMessage) => {
+    const { origin, host } = req.headers;
+    if (origin === undefined) return false;
+    try {
+      return new URL(origin).host !== host;
+    } catch {
+      return true;
+    }
+  };
+
   async function ceo(req: IncomingMessage, res: ServerResponse, path: string) {
+    if (req.method === "POST" && crossOrigin(req))
+      return send(res, 403, "That request came from another site.");
     const fields = new URLSearchParams(
       req.method === "POST" ? await readBody(req) : "",
     );
@@ -182,7 +195,7 @@ export function createHub(config: HubConfig, ctx?: Ctx) {
     const body: unknown = JSON.parse(await readBody(req));
     // Stateless: nothing about a client is kept between requests, so a restart loses no session.
     const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true });
-    const server = mcpFor(vendor, repo, c, deploys);
+    const server = mcpFor(vendor, repo, c, deploys, () => stopping);
     res.on("close", () => void server.close());
     await server.connect(transport);
     await transport.handleRequest(req, res, body);

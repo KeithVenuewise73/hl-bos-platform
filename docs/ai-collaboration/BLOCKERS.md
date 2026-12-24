@@ -1,8 +1,7 @@
-# Blockers — 2026-12-23
+# Blockers — 2026-12-24
 
-0. **The hub is not deployed**, so no AI is connected to it. Coolify answered 502 to read-only requests from the
-   build session, and the DigitalOcean connector answered 401.
-
+0. **The hub is not deployed**, so no AI is connected to it. Coolify answers 502 on every path, and the
+   DigitalOcean connector answers 401, so the server cannot be inspected from the build session.
 1. **No live OpenAI or Anthropic API access for ACE.** No authorized budget, and no verified prices.
 2. **OpenAI's documentation sites are blocked from the build session.** Request fields were checked against OpenAI's
    published `openai` package 7.82.1; prices and model names were not checked.

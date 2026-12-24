@@ -1,5 +1,9 @@
 import { sensitiveIn } from "@hl-bos/ace";
 
+/** Extra to the message scanner: the shapes secrets take in application logs. Errs towards withholding. */
+const LOG_SECRET =
+  /(token|secret|passw(or)?d|api[_-]?key|private[_-]?key|authorization|cookie|database_url)\w*["']?\s*[=:]|bearer\s+\S{8,}|:\/\/[^/\s:@]+:[^/\s@]+@/i;
+
 /**
  * Coolify, narrowed: only the listed staging applications can be read or deployed, and there is no call that creates,
  * edits, stops or deletes anything. The Coolify token should also be limited to `read` and `deploy`; this list is the
@@ -39,7 +43,11 @@ export function coolify(config: CoolifyConfig, fetchFn: typeof fetch = fetch) {
       const text = typeof a["logs"] === "string" ? a["logs"] : "";
       return text
         .split("\n")
-        .map((l) => (sensitiveIn(l) ? "[line withheld: looked sensitive]" : l))
+        .map((l) =>
+          sensitiveIn(l) || LOG_SECRET.test(l)
+            ? "[line withheld: looked sensitive]"
+            : l,
+        )
         .join("\n");
     },
     async deploy(uuid: string) {

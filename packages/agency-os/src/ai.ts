@@ -331,6 +331,8 @@ export class AnthropicProvider implements AiProvider {
     try {
       res = await this.fetchFn("https://api.anthropic.com/v1/messages", {
         method: "POST",
+        // A call that never answers must not hold up everything behind it.
+        signal: AbortSignal.timeout(120_000),
         headers: {
           "content-type": "application/json",
           "x-api-key": this.apiKey,

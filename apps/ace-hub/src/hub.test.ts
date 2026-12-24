@@ -138,11 +138,9 @@ describe("ACE hub", () => {
     const propose = (title: string, extra: Record<string, unknown>) =>
       call(openai, "propose_task", { title, brief: "b", ownerRole: "cto", ...extra });
     await propose("Research", { actions: ["research"], askCeo: true });
-    expect((await propose("Ship it", { actions: ["production_deploy"] })).error).toBe(
-      true,
-    );
-    await propose("Ship it", {
-      actions: ["production_deploy"],
+    expect((await propose("Buy it", { actions: ["purchase"] })).error).toBe(true);
+    await propose("Buy it", {
+      actions: ["purchase"],
       recommendation: "Wait",
       evidence: ["not tested"],
     });
@@ -227,5 +225,34 @@ describe("ACE hub", () => {
         ACE_TOKEN_CEO: KEYS.ceo,
       }),
     ).toThrow(/different/);
+  });
+
+  it("refuses a CEO form posted from another site", async () => {
+    const post = (origin: string) =>
+      fetch(`${base}/ceo/stop`, {
+        method: "POST",
+        redirect: "manual",
+        headers: { cookie: `ace=${KEYS.ceo}`, origin },
+        body: new URLSearchParams({ reason: "x" }),
+      });
+    expect((await post("https://staging.example.com")).status).toBe(403);
+    expect((await post("null")).status).toBe(403);
+    expect((await post(base)).status).toBe(303);
+  });
+
+  it("withholds log lines that look like they carry a secret", async () => {
+    const logs = [
+      "API_TOKEN=abc123def",
+      "Authorization: Bearer abcdefgh12345678",
+      "postgres://u:hunter2@db/x",
+      "listening on 8080",
+    ].join("\n");
+    const c = coolify(
+      { url: "https://coolify.example", token: "t", staging: ["a"] },
+      () => Promise.resolve(new Response(JSON.stringify({ logs }))),
+    );
+    const out = (await c.logs("a")).split("\n");
+    expect(out.slice(0, 3).every((l) => l.startsWith("[line withheld"))).toBe(true);
+    expect(out[3]).toBe("listening on 8080");
   });
 });

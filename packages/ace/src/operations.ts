@@ -1,4 +1,5 @@
-import { reservedIn } from "./authority.ts";
+import { initiativePriority, reservedIn, safeguardedIn } from "./authority.ts";
+import type { Initiative } from "./authority.ts";
 import { audit, createTask, escalate, reassign, requireRunning } from "./engine.ts";
 import type { NewTask } from "./engine.ts";
 import { vendorOf } from "./roles.ts";
@@ -18,6 +19,8 @@ export interface Proposal {
   actions: string[];
   recommendation?: string;
   evidence?: string[];
+  /** Which revenue initiative this serves; it sets the order work is picked up in. */
+  initiative?: Initiative;
   /** The AI believed it needed Keith. Recorded when the policy says it did not. */
   askCeo?: boolean;
 }
@@ -36,6 +39,7 @@ export function proposeWork(s: AceState, vendor: Vendor, p: Proposal, c: Ctx): T
   const needs = reservedIn(p.actions);
   if (needs.length && (!p.recommendation?.trim() || !p.evidence?.length))
     throw new Error("A decision for Keith needs a recommendation and evidence.");
+  const safeguards = safeguardedIn(p.actions);
   const reviewer = s.roles.find((r) => r.vendor !== vendorOf(s, p.ownerRole));
   const t = createTask(
     s,
@@ -47,6 +51,10 @@ export function proposeWork(s: AceState, vendor: Vendor, p: Proposal, c: Ctx): T
       division: "Proposed by an AI",
       ownerRole: p.ownerRole,
       needs,
+      safeguards,
+      ...(p.initiative
+        ? { initiative: p.initiative, priority: initiativePriority(p.initiative) }
+        : {}),
       ...(reviewer ? { reviewerRole: reviewer.role } : {}),
       ...(p.recommendation ? { recommendation: p.recommendation } : {}),
       ...(p.evidence ? { evidence: p.evidence } : {}),

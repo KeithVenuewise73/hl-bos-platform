@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { isDelegated, reservedIn, RESERVED_ACTIONS } from "./authority.ts";
+import type { Initiative } from "./authority.ts";
 import {
+  acknowledge,
   answerConsultation,
   assign,
   createTask,
@@ -9,13 +11,14 @@ import {
   recordFailure,
   requestClarification,
   submitDeliverable,
+  submitReview,
 } from "./engine.ts";
 import { scheduleDueWork } from "./employees.ts";
 import { emergencies, performance } from "./metrics.ts";
-import { CONSULT_HOURS, STALE_HOURS, sweep } from "./operations.ts";
+import { CONSULT_HOURS, proposeWork, STALE_HOURS, sweep } from "./operations.ts";
 import { morningReport } from "./report.ts";
-import { PERSON } from "./types.ts";
-import type { Ctx } from "./types.ts";
+import { PERSON, REVIEW_DIMENSIONS } from "./types.ts";
+import type { Ctx, Review } from "./types.ts";
 
 let hour = 0;
 let n = 0;
@@ -52,6 +55,73 @@ describe("delegation of authority", () => {
       "purchase",
       "unclassified",
     ]);
+  });
+
+  it("delegates production changes with safeguards, and reserves the rest", () => {
+    expect(reservedIn(["merge_to_main", "production_deploy", "rollback"])).toEqual([]);
+    expect(
+      reservedIn([
+        "production_db_change",
+        "repository_visibility",
+        "pricing_and_terms",
+      ]),
+    ).toHaveLength(3);
+  });
+
+  it("finishes a safeguarded change only with tests, rollback and a passed review", () => {
+    const s = emptyState();
+    const t = proposeWork(
+      s,
+      "openai",
+      {
+        title: "Deploy fix",
+        brief: "b",
+        ownerRole: "cro",
+        actions: ["production_deploy"],
+      },
+      ctx,
+    );
+    expect([t.status, t.safeguards]).toEqual(["approved", ["production_deploy"]]);
+    assign(s, "chief_of_staff", t.id, sent, ctx);
+    acknowledge(s, t.id, "On it.", sent, ctx);
+    expect(() => submitDeliverable(s, t.id, { body: "Deployed." }, sent, ctx)).toThrow(
+      /Rollback/,
+    );
+    submitDeliverable(
+      s,
+      t.id,
+      { body: "Done.\nTests: 12 pass\nRollback: redeploy the previous version" },
+      sent,
+      ctx,
+    );
+    expect(() => requestClarification(s, t.id, "?", sent, ctx)).toThrow(/review/);
+    const findings = Object.fromEntries(
+      REVIEW_DIMENSIONS.map((d) => [d, { rating: "pass", note: "ok" }]),
+    ) as Review["findings"];
+    const weak: Review["findings"] = {
+      ...findings,
+      test_evidence: { rating: "concern", note: "thin" },
+    };
+    expect(() =>
+      submitReview(s, t.id, { verdict: "approve", findings: weak }, sent, ctx),
+    ).toThrow(/safeguarded/);
+    submitReview(s, t.id, { verdict: "approve", findings }, sent, ctx);
+    expect(t.status).toBe("completed");
+  });
+
+  it("orders revenue initiatives as the CEO ranked them", () => {
+    const s = emptyState();
+    const add = (title: string, initiative: Initiative) =>
+      proposeWork(
+        s,
+        "openai",
+        { title, brief: "b", ownerRole: "cro", actions: ["analysis"], initiative },
+        ctx,
+      );
+    const late = add("KDP", "amazon_kdp");
+    const first = add("Consulting", "hscs_consulting");
+    expect(first.priority).toBeLessThan(late.priority);
+    expect(late.priority).toBeLessThan(2);
   });
 
   it("asks the other AI first, then Keith on a second question", () => {
