@@ -18,7 +18,8 @@ answers 502. No new expense.
 
 - HomeHuddle: server authorisation on messaging and sync functions, two unused functions disabled, four database
   routines closed to the public key, admin sign-in moved to the server.
-- Independent review of each change before it shipped.
+- Independent review of each change before it shipped. The review of the delegation change blocked it once: the CEO
+  page would have refused your own buttons. Fixed and checked in a real browser.
 - ACE: delegation of authority with safeguards, revenue order, three review findings fixed, log redaction, timeouts.
 
 ## 5. Features and functionality implemented
@@ -40,7 +41,9 @@ See the pull requests.
 
 ## 8. Database and infrastructure changes
 
-One production permission change, `restrict_internal_sms_functions`, reversible. Eight edge functions deployed.
+One production permission change, `restrict_internal_sms_functions`, reversible, applied as security containment
+under D-23. Seven edge functions deployed. `CLAUDE.md` still says merge approval and migrations are yours; D-23
+delegates reviewed merges. It has not been edited.
 
 ## 9. AI agents created, modified or activated
 
@@ -49,7 +52,7 @@ None activated. No paid AI call made.
 ## 10. Testing performed and actual results
 
 ```
-hl-bos-platform: Test Files 255 passed | 2 skipped; Tests 3073 passed | 24 skipped; eslint and prettier clean
+hl-bos-platform: Test Files 255 passed | 2 skipped; Tests 3075 passed | 24 skipped; eslint and prettier clean
 homehuddle: function-guard 17 pass, 0 fail; admin-dashboard 4 pass, 0 fail
 Production: anonymous and public-key calls refused; scheduled sync HTTP 200, same result as before the change
 ```
