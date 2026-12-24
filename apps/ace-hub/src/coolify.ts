@@ -2,7 +2,7 @@ import { sensitiveIn } from "@hl-bos/ace";
 
 /** Extra to the message scanner: the shapes secrets take in application logs. Errs towards withholding. */
 const LOG_SECRET =
-  /(token|secret|passw(or)?d|api[_-]?key|private[_-]?key|authorization|cookie|database_url)\w*["']?\s*[=:]|bearer\s+\S{8,}|:\/\/[^/\s:@]+:[^/\s@]+@/i;
+  /(token|secret|passw(or)?d|key|authorization|cookie|database_url)\w*["']?\s*[=:]|bearer\s+\S{8,}|sb_secret_|:\/\/[^/\s@]*:[^/\s@]+@/i;
 
 /**
  * Coolify, narrowed: only the listed staging applications can be read or deployed, and there is no call that creates,

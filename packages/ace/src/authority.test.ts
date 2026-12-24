@@ -109,6 +109,19 @@ describe("delegation of authority", () => {
     expect(t.status).toBe("completed");
   });
 
+  it("will not let a reused title shed controls", () => {
+    const s = emptyState();
+    const p = (actions: string[]) =>
+      proposeWork(
+        s,
+        "openai",
+        { title: "X", brief: "b", ownerRole: "cro", actions },
+        ctx,
+      );
+    p(["research"]);
+    expect(() => p(["production_deploy"])).toThrow(/new title/);
+  });
+
   it("orders revenue initiatives as the CEO ranked them", () => {
     const s = emptyState();
     const add = (title: string, initiative: Initiative) =>

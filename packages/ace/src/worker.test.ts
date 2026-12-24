@@ -6,7 +6,7 @@ import type { AiProvider, AiRequest } from "@hl-bos/agency-os";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { recordSpendAuthorization } from "./providers.ts";
-import { emergencyStop } from "./engine.ts";
+import { createTask, emergencyStop } from "./engine.ts";
 import { FileAceRepository } from "./store.ts";
 import { PERSON, REVIEW_DIMENSIONS } from "./types.ts";
 import type { Ctx } from "./types.ts";
@@ -55,6 +55,34 @@ const authorize = (cents: number) =>
   });
 
 describe("unattended cycle", () => {
+  it("counts an undeliverable answer as an attempt instead of looping on it", async () => {
+    await authorize(500);
+    await repo.update((s) =>
+      createTask(
+        s,
+        PERSON,
+        {
+          key: "safe",
+          title: "Safeguarded",
+          brief: "b",
+          division: "d",
+          ownerRole: "cro",
+          reviewerRole: "cto",
+          safeguards: ["rollback"],
+          priority: 0,
+        },
+        ctx,
+      ),
+    );
+    await runCycle(repo, {
+      providers: providers(review("approve")),
+      ctx,
+      maxCalls: 1,
+    });
+    const t = (await repo.load()).tasks[0]!;
+    expect(t.attempts).toBe(1);
+  });
+
   it("makes no paid request without authorization", async () => {
     const r = await runCycle(repo, { providers: providers(review("approve")), ctx });
     expect(calls).toEqual([]);

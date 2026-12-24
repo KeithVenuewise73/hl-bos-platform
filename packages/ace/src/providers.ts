@@ -372,6 +372,13 @@ export async function executeTask(
     return { done: false, reason: why };
   }
   if (t.status === "assigned") acknowledge(s, t.id, `Received: ${t.title}`, sent, c);
-  submitDeliverable(s, t.id, { body: text }, sent, c);
+  try {
+    submitDeliverable(s, t.id, { body: text }, sent, c);
+  } catch (e) {
+    // For example a safeguarded change with no rollback stated. It counts as an attempt, so it cannot loop.
+    const why = e instanceof Error ? e.message : "the answer could not be delivered";
+    recordFailure(s, t.id, why, c);
+    return { done: false, reason: why };
+  }
   return { done: true };
 }

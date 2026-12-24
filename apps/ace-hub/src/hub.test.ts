@@ -245,6 +245,8 @@ describe("ACE hub", () => {
       "API_TOKEN=abc123def",
       "Authorization: Bearer abcdefgh12345678",
       "postgres://u:hunter2@db/x",
+      "redis://:hunter2@cache",
+      "APP_KEY=base64stuff",
       "listening on 8080",
     ].join("\n");
     const c = coolify(
@@ -252,7 +254,7 @@ describe("ACE hub", () => {
       () => Promise.resolve(new Response(JSON.stringify({ logs }))),
     );
     const out = (await c.logs("a")).split("\n");
-    expect(out.slice(0, 3).every((l) => l.startsWith("[line withheld"))).toBe(true);
-    expect(out[3]).toBe("listening on 8080");
+    expect(out.slice(0, 5).every((l) => l.startsWith("[line withheld"))).toBe(true);
+    expect(out[5]).toBe("listening on 8080");
   });
 });

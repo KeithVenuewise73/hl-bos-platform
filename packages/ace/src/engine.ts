@@ -255,7 +255,17 @@ export interface NewTask {
  */
 export function createTask(s: AceState, actor: Actor, n: NewTask, c: Ctx): Task {
   const existing = s.tasks.find((t) => t.key === n.key);
-  if (existing) return existing;
+  if (existing) {
+    // Reusing a title must not get riskier work through on an earlier, lighter classification.
+    if (
+      (n.needs ?? []).some((x) => !existing.needs.includes(x)) ||
+      (n.safeguards ?? []).some((x) => !existing.safeguards?.includes(x))
+    )
+      throw new Error(
+        "That task already exists with fewer controls. Give this one a new title.",
+      );
+    return existing;
+  }
   if (actor.kind !== "person") requireRunning(s);
   assertNoSecrets(
     [n.title, n.brief, n.recommendation ?? "", ...(n.evidence ?? [])].join("\n"),
@@ -659,6 +669,7 @@ export function submitReview(
     if (
       t.safeguards?.length &&
       (sent.channel === "simulated" ||
+        t.deliverable.channel === "simulated" ||
         r.findings.test_evidence.rating !== "pass" ||
         r.findings.security.rating !== "pass")
     )

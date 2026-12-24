@@ -108,7 +108,8 @@ export function createHub(config: HubConfig, ctx?: Ctx) {
     res.writeHead(status, {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
-      "referrer-policy": "no-referrer",
+      // Not "no-referrer": that makes browsers send "Origin: null" on this page's own forms.
+      "referrer-policy": "same-origin",
       "x-frame-options": "DENY",
       "content-security-policy":
         "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'",
