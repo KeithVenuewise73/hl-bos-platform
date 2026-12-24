@@ -1,6 +1,6 @@
 # Blockers — 2026-12-24
 
-0. **Update 2026-12-24: the server is unreachable and may have been deleted; recovery is being discussed with DigitalOcean. See docs/handoff/2026-12-24-recovery.md.**
+0. **Update 2026-12-24: the server was destroyed on 2026-12-12 and no backup is visible; a rebuild needs approval. See docs/handoff/2026-12-24-recovery.md.**
 1. **The hub is not deployed**, so no AI is connected to it. Coolify answers 502 on every path, and the
    DigitalOcean connector answers 401, so the server cannot be inspected from the build session.
 2. **No live OpenAI or Anthropic API access for ACE.** No authorized budget, and no verified prices.
