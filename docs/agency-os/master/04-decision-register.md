@@ -25,6 +25,26 @@ Three parts: what has been decided, what has been approved (and exactly how far)
 
 **No approval exists** for: applying 0062–0069 anywhere, deploying anything, enabling live AI or storing credentials, any DNS change, any outreach, any new recurring cost, merging PR #191.
 
+### D-23 (2026-12-24): continuous autonomous execution
+
+Keith's directive "HLG Executive Authorization - Continuous Autonomous Execution". It supersedes earlier blanket
+rules, including the "No approval exists" note above where they conflict.
+
+| Decision                                                              | State on 2026-12-24                                                           |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Contain and fix the HomeHuddle security issues                        | Done and verified in production (`homehuddle` PR 6)                           |
+| Merge PR 193 after checks and independent review                      | Done                                                                          |
+| Finish HomeHuddle admin sign-in; merge and deploy (`homehuddle` PR 5) | Done; live page check outstanding                                             |
+| Deploy the ACE hub on Coolify with existing capacity                  | Blocked: Coolify answers 502                                                  |
+| Further paid API spend                                                | **Deferred** until the hub runs and costs are known                           |
+| Repository visibility; HomeHuddle pricing and trial terms             | **Reserved** to Keith                                                         |
+| Standing authority for routine technical operations, with safeguards  | In force; encoded in ACE (`docs/ai-collaboration/DELEGATION_OF_AUTHORITY.md`) |
+
+Not granted: expanding system privileges, exposing private repositories, new expenses, destructive production
+actions. Revenue order: HSCS Consulting, HSCS Driver Recruitment, HLG Digital website and automation, Digital
+Product Factory (weigh print, download and app formats), HomeHuddle, Venuewise Hockey Intelligence, Amazon KDP,
+personal apps. The Business Development Manager is activated first.
+
 ## C. Waiting on Keith
 
 | ID   | Decision or information needed                                                                                            | Why it matters / unblocks                                                                     | Default if no answer                    |

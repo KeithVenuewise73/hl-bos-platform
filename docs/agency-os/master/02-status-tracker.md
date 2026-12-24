@@ -87,3 +87,13 @@ before any paid AI is connected.
 
 Later 2026-12-23: the engine gained an unattended worker, a cloud hub (not deployed) and ten AI employee
 definitions, Business Development Manager first. Open item unchanged: Agency budget check does not count ACE spend.
+
+## Update 2026-12-24: delegated authority (D-23)
+
+| Item                                        | State                                    | Evidence                            |
+| ------------------------------------------- | ---------------------------------------- | ----------------------------------- |
+| HomeHuddle server authorisation             | Deployed, verified in production         | `homehuddle` PR 6                   |
+| HomeHuddle admin sign-in                    | Merged and deployed; live page unchecked | `homehuddle` PR 5                   |
+| AI Collaboration Engine                     | Merged, not deployed                     | PR 193                              |
+| Delegated authority, safeguards, priorities | Coded, tested                            | `authority.ts`, `authority.test.ts` |
+| ACE hub on Coolify                          | Blocked: 502                             | `docs/ai-collaboration/BLOCKERS.md` |

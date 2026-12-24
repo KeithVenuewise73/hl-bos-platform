@@ -21,6 +21,7 @@ import {
   recordFailure,
   requirePerson,
   requireRunning,
+  deliverableProblem,
   submitDeliverable,
   submitReview,
   taskById,
@@ -370,6 +371,12 @@ export async function executeTask(
     const why = `the answer appeared to contain ${unsafe}, so it was discarded`;
     recordFailure(s, t.id, why, c);
     return { done: false, reason: why };
+  }
+  // Also checked before anything moves, so the task stays where the worker will try it again.
+  const problem = deliverableProblem(t, text);
+  if (problem) {
+    recordFailure(s, t.id, problem, c);
+    return { done: false, reason: problem };
   }
   if (t.status === "assigned") acknowledge(s, t.id, `Received: ${t.title}`, sent, c);
   submitDeliverable(s, t.id, { body: text }, sent, c);
