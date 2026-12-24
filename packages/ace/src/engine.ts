@@ -246,6 +246,7 @@ export interface NewTask {
   priority?: number;
   recommendation?: string;
   evidence?: string[];
+  safeguards?: string[];
 }
 
 /**
@@ -254,19 +255,37 @@ export interface NewTask {
  */
 export function createTask(s: AceState, actor: Actor, n: NewTask, c: Ctx): Task {
   const existing = s.tasks.find((t) => t.key === n.key);
-  if (existing) return existing;
+  if (existing) {
+    // Reusing a title must not get riskier work through on an earlier, lighter classification.
+    if (
+      (n.needs ?? []).some((x) => !existing.needs.includes(x)) ||
+      (n.safeguards ?? []).some((x) => !existing.safeguards?.includes(x))
+    )
+      throw new Error(
+        "That task already exists with fewer controls. Give this one a new title.",
+      );
+    return existing;
+  }
   if (actor.kind !== "person") requireRunning(s);
-  assertNoSecrets(`${n.title}\n${n.brief}`);
+  assertNoSecrets(
+    [n.title, n.brief, n.recommendation ?? "", ...(n.evidence ?? [])].join("\n"),
+  );
   for (const d of n.dependsOn ?? []) taskById(s, d);
   if (n.reviewerRole && vendorOf(s, n.reviewerRole) === vendorOf(s, n.ownerRole))
     throw new Error("The reviewer must use a different AI provider from the author.");
+  const safeguards = n.safeguards ?? [];
+  if (safeguards.length && !n.reviewerRole)
+    throw new Error("A safeguarded change needs an independent reviewer.");
   const at = c.now().toISOString();
   const t: Task = {
     // Derived from the key, so a packet written on one machine can be answered into the record on another.
     id: taskIdFor(n.key),
     key: n.key,
     title: n.title,
-    brief: n.brief,
+    brief: safeguards.length
+      ? `${n.brief}\n\nThis is a safeguarded change (${safeguards.join(", ")}). The deliverable must include a line starting "Tests:" and one starting "Rollback:".`
+      : n.brief,
+    ...(safeguards.length ? { safeguards: [...safeguards] } : {}),
     division: n.division,
     ...(n.initiative ? { initiative: n.initiative } : {}),
     ...(n.productKey ? { productKey: n.productKey } : {}),
@@ -413,6 +432,9 @@ export function requestClarification(
 ) {
   requireRunning(s);
   const t = taskById(s, taskId);
+  // Otherwise a reviewer could ask in the author's name, answer itself and undo the review.
+  if (t.status === "under_review")
+    throw new Error("A reviewer raises questions in its review.");
   const owner = vendorOf(s, t.ownerRole);
   // Routine questions go to the other provider first. A second question on the same task goes to Keith.
   const other =
@@ -572,6 +594,17 @@ export function recordFailure(s: AceState, taskId: string, why: string, c: Ctx) 
   else escalate(s, t, `Failed ${t.attempts} times. Last reason: ${why}`, c);
 }
 
+/** Why this text cannot be delivered for this task, if it cannot. */
+export function deliverableProblem(t: Task, body: string): string | undefined {
+  if (!body.trim()) return "A deliverable cannot be empty.";
+  if (
+    t.safeguards?.length &&
+    !(/^tests:[ \t]*\S/im.test(body) && /^rollback:[ \t]*\S/im.test(body))
+  )
+    return 'A safeguarded change must state "Tests:" and "Rollback:".';
+  return undefined;
+}
+
 export function submitDeliverable(
   s: AceState,
   taskId: string,
@@ -582,7 +615,8 @@ export function submitDeliverable(
   requireRunning(s);
   const t = taskById(s, taskId);
   const actor: Actor = { kind: "agent", party: t.ownerRole };
-  if (!d.body.trim()) throw new Error("A deliverable cannot be empty.");
+  const problem = deliverableProblem(t, d.body);
+  if (problem) throw new Error(problem);
   if (t.status === "revision_required") move(s, t, "in_progress", actor, c);
   if (t.status !== "in_progress")
     throw new Error("Only work in progress can be delivered.");
@@ -639,6 +673,16 @@ export function submitReview(
       throw new Error("Work with a failed check cannot be approved.");
     if (sent.channel !== "simulated" && ratings.includes("not_assessed"))
       throw new Error("An approval must assess every point.");
+    if (
+      t.safeguards?.length &&
+      (sent.channel === "simulated" ||
+        t.deliverable.channel === "simulated" ||
+        r.findings.test_evidence.rating !== "pass" ||
+        r.findings.security.rating !== "pass")
+    )
+      throw new Error(
+        "A safeguarded change is approved only when a real review passes its test evidence and security.",
+      );
   }
   const by = t.reviewerRole;
   const actor: Actor = { kind: "agent", party: by };

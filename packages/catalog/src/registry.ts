@@ -576,6 +576,23 @@ const ASSETS: Asset[] = [
       "packages/date-sort; date readers checked against ExifTool on real Canon EOS M50 (CR3) and EOS 350D (CR2) files; a source test fails the build if the scanner ever gains a write",
   },
   {
+    id: "pkg.product-factory",
+    kind: "package",
+    name: "@hl-bos/product-factory",
+    summary:
+      "Digital Product Factory: one content source built into a paperback interior and cover, a fillable PDF and a self-contained HTML app. Publishes and sells nothing.",
+    maturity: "prototype",
+    reuse: ["reusable"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    key: "product-factory",
+    location: "packages/product-factory",
+    tags: ["package", "domain-logic", "print", "pdf", "product"],
+    relationships: [{ kind: "owned_by", to: "repo.hl-bos-platform" }],
+    evidence:
+      "packages/product-factory; first product is PROPOSED, not approved; tests green; no printed proof or storefront upload has been made",
+  },
+  {
     id: "pkg.game-cut",
     kind: "package",
     name: "@hl-bos/game-cut",

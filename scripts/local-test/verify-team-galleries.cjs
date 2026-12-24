@@ -83,6 +83,11 @@ async function act(page, fn) {
   await page.waitForTimeout(400);
 }
 
+/** A form's redraw can land after the response. Wait for it; the check that follows still decides. */
+async function settle(page, ready, arg) {
+  await page.waitForFunction(ready, arg, { timeout: 15000 }).catch(() => {});
+}
+
 async function createEvent(page, name, team, date) {
   await page.goto(`${BASE}/events/new`);
   await page.fill("#name", name);
@@ -199,6 +204,9 @@ function loadPlaywright() {
       "Varsity",
       "goblue26",
       [varsityGame],
+    );
+    await settle(owner, () =>
+      document.body.textContent.includes("the team now sees 1 game"),
     );
     check(
       "the page says the team now sees 1 game",
@@ -389,15 +397,11 @@ function loadPlaywright() {
     await owner.goto(`${BASE}/galleries/${varsity.id}`);
     await act(owner, () => owner.click("text=Switch the link back on"));
     await act(owner, () => owner.click("text=Make a new link"));
-    // The page can redraw after the reply arrives; reading too early gives the old link. If it never changes, the
-    // check below fails as it should.
-    await owner
-      .waitForFunction(
-        (old) => document.querySelector("[data-testid=gallery-link]")?.value !== old,
-        varsity.link,
-        { timeout: 30000 },
-      )
-      .catch(() => undefined);
+    await settle(
+      owner,
+      (old) => document.querySelector("[data-testid=gallery-link]")?.value !== old,
+      varsity.link,
+    );
     const fresh = await owner.inputValue("[data-testid=gallery-link]");
     await parent.goto(varsity.link);
     check(

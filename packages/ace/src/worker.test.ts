@@ -6,7 +6,7 @@ import type { AiProvider, AiRequest } from "@hl-bos/agency-os";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { recordSpendAuthorization } from "./providers.ts";
-import { emergencyStop } from "./engine.ts";
+import { createTask, emergencyStop } from "./engine.ts";
 import { FileAceRepository } from "./store.ts";
 import { PERSON, REVIEW_DIMENSIONS } from "./types.ts";
 import type { Ctx } from "./types.ts";
@@ -55,6 +55,43 @@ const authorize = (cents: number) =>
   });
 
 describe("unattended cycle", () => {
+  it("counts an undeliverable answer as an attempt instead of looping on it", async () => {
+    await authorize(500);
+    await repo.update((s) =>
+      createTask(
+        s,
+        PERSON,
+        {
+          key: "safe",
+          title: "Safeguarded",
+          brief: "b",
+          division: "d",
+          ownerRole: "cro",
+          reviewerRole: "cto",
+          safeguards: ["rollback"],
+          priority: 0,
+        },
+        ctx,
+      ),
+    );
+    const cycle = () =>
+      runCycle(repo, {
+        providers: {
+          openai: fake("openai", () => "A plan."),
+          anthropic: fake("anthropic", () => "A plan."),
+        },
+        ctx,
+        maxCalls: 1,
+      });
+    const task = async () => (await repo.load()).tasks.find((t) => t.key === "safe")!;
+    await cycle();
+    expect([(await task()).status, (await task()).attempts]).toEqual(["assigned", 1]);
+    // Three tries each by both providers, then it goes to Keith instead of being tried again.
+    for (let i = 0; i < 8; i++) await cycle();
+    expect((await task()).status).toBe("blocked");
+    expect((await repo.load()).escalations).toHaveLength(1);
+  });
+
   it("makes no paid request without authorization", async () => {
     const r = await runCycle(repo, { providers: providers(review("approve")), ctx });
     expect(calls).toEqual([]);

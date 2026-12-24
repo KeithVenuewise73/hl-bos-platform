@@ -6,6 +6,8 @@ import {
   answerConsultation,
   audit,
   DELEGATED_ACTIONS,
+  INITIATIVES,
+  SAFEGUARDED_ACTIONS,
   proposeWork,
   RESERVED_ACTIONS,
   knowledgeFor,
@@ -66,6 +68,8 @@ export function mcpFor(
   repo: FileAceRepository,
   ctx: Ctx,
   deploys?: ReturnType<typeof coolify>,
+  /** True the moment Stop is pressed, even before it can be saved. */
+  stopPressed: () => boolean = () => false,
 ) {
   const server = new McpServer({ name: "hlg-ace", version: "0.1.0" });
   const text = (v: unknown) => ({
@@ -224,7 +228,7 @@ export function mcpFor(
   server.registerTool(
     "propose_task",
     {
-      description: `Add work. It starts at once if every action is within delegated authority (${DELEGATED_ACTIONS.join(", ")}). Anything else (${RESERVED_ACTIONS.join(", ")}) is queued for Keith with your recommendation and evidence; carry on with other work meanwhile.`,
+      description: `Add work. It starts at once if every action is within delegated authority (${DELEGATED_ACTIONS.join(", ")}). These also start at once but finish only with "Tests:", "Rollback:" and an independent review: ${SAFEGUARDED_ACTIONS.join(", ")}. Anything else (${RESERVED_ACTIONS.join(", ")}) is queued for Keith with your recommendation and evidence; carry on with other work meanwhile.`,
       inputSchema: {
         title: z.string().min(1).max(200),
         brief: body,
@@ -233,6 +237,7 @@ export function mcpFor(
         recommendation: z.string().max(2000).optional(),
         evidence: z.array(z.string().max(500)).max(10).optional(),
         askCeo: z.boolean().optional(),
+        initiative: z.enum(INITIATIVES).optional(),
       },
     },
     async (p) =>
@@ -248,6 +253,7 @@ export function mcpFor(
             ...(p.recommendation ? { recommendation: p.recommendation } : {}),
             ...(p.evidence ? { evidence: p.evidence } : {}),
             ...(p.askCeo ? { askCeo: true } : {}),
+            ...(p.initiative ? { initiative: p.initiative } : {}),
           },
           ctx,
         );
@@ -289,7 +295,7 @@ export function mcpFor(
       { description: "Redeploy an authorized staging application.", inputSchema: app },
       async ({ uuid }) => {
         const s = await repo.load();
-        if (s.stop.active) throw new Error("Emergency stop is on.");
+        if (s.stop.active || stopPressed()) throw new Error("Emergency stop is on.");
         const out = await deploys.deploy(uuid);
         await repo.update((x) =>
           audit(

@@ -1,33 +1,42 @@
 # Delegation of authority, as enforced
 
-No separate HLG Delegation of Authority Policy was found in this repository or Google Drive on 2026-12-24. This is
-an encoding of Keith's written directives in `packages/ace/src/authority.ts`. If a policy exists, it replaces this.
+Source: Keith's directive of 2026-12-24, "HLG Executive Authorization - Continuous Autonomous Execution" (decision
+D-23 in the agency decision register). Encoded in `packages/ace/src/authority.ts`. It replaces earlier blanket rules
+that required his approval for routine production deployments, code merges and security remediation.
 
 ## Delegated (proceeds without asking)
 
-Research, analysis, planning, drafting, code on a branch, testing, review, redeploying a listed staging app. Also:
-reassigning stalled or failing work to the other provider once, and routine questions answered by the other provider.
+Research, analysis, planning, drafting, code on a branch, testing, review, redeploying a listed staging app, website
+maintenance, troubleshooting, monitoring, developing the AI employees, executing approved backlogs.
+
+## Delegated with safeguards
+
+Merge to `main`, routine production deployment within approved scope, security remediation, emergency containment,
+reversible configuration change, rollback. These start at once. They finish only when the deliverable states its
+`Tests:` and `Rollback:` and a real review by the other provider passes test evidence and security.
 
 ## Reserved for Keith
 
-New product build, production deployment, production database change, financial commitment, external communication,
-purchase, spending limit increase, merge to `main`, access change, **and anything not on the delegated list**.
+New product build, production database change, destructive production action, financial commitment or any new
+expense, purchase, raising a spending limit, external communication, privilege expansion, repository visibility,
+pricing and trial terms, **and anything not listed above**.
 
 ## How it is enforced
 
 | Rule                                                                           | Where                       |
 | ------------------------------------------------------------------------------ | --------------------------- |
 | Reserved work is held, with a recommendation and evidence, until Keith decides | `proposeWork`, `createTask` |
+| Safeguarded work cannot complete without tests, rollback and a passed review   | `engine.ts`                 |
 | Other work carries on; only work that depends on the held item waits           | engine dependencies         |
 | No AI tool can approve, raise a limit, lift the stop or reach production       | `apps/ace-hub/src/mcp.ts`   |
 | Spend limits checked before every paid request                                 | `providers.ts`              |
 | Silence is never approval: nothing times out into "approved"                   | no such code path           |
-| At most 10 AI-proposed tasks a day per provider                                | `operations.ts`             |
+| Revenue initiatives are picked up in Keith's order                             | `authority.ts`              |
 
-Limit of this: an AI that describes reserved work as "research" gets it started. It still cannot do the reserved
-thing, because ACE has no tool to deploy to production, pay or send. It can only spend within the set limit.
+## Limits of this, stated plainly
 
-## Not yet enforced or built
-
-No alert reaches Keith when something is urgent: urgent items head the report. Revenue cannot be linked to tasks.
-Code work is not yet driven or deployed by the hub.
+- ACE classifies what an AI **says** its work involves. An AI that calls reserved work "research" gets it started.
+  It still cannot do the reserved thing, because ACE has no tool to deploy to production, pay or send.
+- The `Tests:` and `Rollback:` lines are statements. The reviewer judges them; software does not run them.
+- The hub does not yet perform merges or production deployments itself. Today those are done by the build session.
+- No alert reaches Keith when something is urgent. Urgent items head the report.

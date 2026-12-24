@@ -1,4 +1,4 @@
-# Current state — 2026-12-23
+# Current state — 2026-12-24
 
 | Capability                                                                       | State                                                                            |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -16,12 +16,11 @@
 | OpenAI Agents SDK, Claude Agent SDK adapters                                     | Not built                                                                        |
 | AI Command Center (`/ace`)                                                       | Coded, tested in a browser                                                       |
 | Database persistence                                                             | Not built (one file per machine; no migration)                                   |
-| Deployed / in production                                                         | Nothing                                                                          |
+| Delegation of authority with safeguards, revenue order                           | Coded, tested                                                                    |
+| ACE deployed / in production                                                     | Nothing                                                                          |
 
 The console runs only on the computer it is started on. The layout fits a phone, but a phone cannot reach it.
 
 The console and the hub keep separate records; showing the hub's record in the console is not built.
 
-Correction: the pilot said it had not re-tested whether anonymous visitors can read HomeHuddle family records. The
-database access rules have since been read: the family tables are not open to anonymous reads. Server-side findings
-from that review are reported to Keith directly, not written in this public repository.
+HomeHuddle: server authorisation and the admin sign-in are deployed (`homehuddle` PRs 5 and 6).
