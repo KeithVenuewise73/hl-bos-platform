@@ -57,7 +57,10 @@ export const emptyState = (): AceState => ({
   stop: { active: false },
   audit: [],
   reports: [],
-  activeEmployees: ["HLG-AI-001"],
+  activeEmployees: Array.from(
+    { length: 10 },
+    (_, i) => `HLG-AI-${String(i + 1).padStart(3, "0")}`,
+  ),
 });
 
 const hashOf = (e: Omit<AceState["audit"][number], "hash">) =>
@@ -240,6 +243,9 @@ export interface NewTask {
   links?: Reference[];
   maxAttempts?: number;
   maxRevisions?: number;
+  priority?: number;
+  recommendation?: string;
+  evidence?: string[];
 }
 
 /**
@@ -271,6 +277,7 @@ export function createTask(s: AceState, actor: Actor, n: NewTask, c: Ctx): Task 
     status: "proposed",
     attempts: 0,
     maxAttempts: Math.min(n.maxAttempts ?? 3, 5),
+    priority: n.priority ?? 2,
     revisions: 0,
     maxRevisions: Math.min(n.maxRevisions ?? 2, 3),
     reviews: [],
@@ -288,6 +295,10 @@ export function createTask(s: AceState, actor: Actor, n: NewTask, c: Ctx): Task 
       taskId: t.id,
       categories: [...t.needs],
       summary: t.title,
+      recommendation:
+        n.recommendation ??
+        "No recommendation was recorded. Nothing else stops while this waits.",
+      evidence: n.evidence ?? (n.links ?? []).map((l) => `${l.title}: ${l.uri}`),
       status: "pending",
       requestedAt: at,
     });
@@ -402,23 +413,91 @@ export function requestClarification(
 ) {
   requireRunning(s);
   const t = taskById(s, taskId);
+  const owner = vendorOf(s, t.ownerRole);
+  // Routine questions go to the other provider first. A second question on the same task goes to Keith.
+  const other =
+    t.reviewerRole ?? s.roles.find((r) => r.vendor !== owner)?.role ?? undefined;
+  const consult = !t.consult && other;
   post(
     s,
     {
       taskId,
       from: t.ownerRole,
-      to: "chief_of_staff",
+      to: consult ? other : "ceo",
       type: "clarification_request",
       body: question,
       ...sent,
     },
     c,
   );
+  if (consult) t.consult = { role: other, question, at: c.now().toISOString() };
   block(
     s,
     t,
     { kind: "agent", party: t.ownerRole },
     `Waiting for an answer: ${question}`,
+    c,
+  );
+  if (!consult)
+    s.escalations.push({
+      id: c.newId(),
+      taskId,
+      reason: question,
+      at: c.now().toISOString(),
+    });
+}
+
+/** The other provider's answer. It can also say the question is Keith's to decide. */
+export function answerConsultation(
+  s: AceState,
+  taskId: string,
+  answer: string,
+  needsCeo: boolean,
+  sent: Sent,
+  c: Ctx,
+) {
+  requireRunning(s);
+  const t = taskById(s, taskId);
+  const q = t.consult;
+  if (t.status !== "blocked" || !q || q.answeredAt || q.escalated)
+    throw new Error("That task is not waiting for an answer.");
+  post(
+    s,
+    { taskId, from: q.role, to: t.ownerRole, type: "response", body: answer, ...sent },
+    c,
+  );
+  if (needsCeo) {
+    q.escalated = true;
+    escalate(s, t, `Needs your decision: ${q.question}`, c);
+    return;
+  }
+  q.answeredAt = c.now().toISOString();
+  audit(s, c, { kind: "agent", party: q.role }, "authority.consulted", t.id);
+  move(s, t, "assigned", SYSTEM, c, "answered by the other AI");
+}
+
+/** Swap author and reviewer, so the other provider does the work and independence is kept. Once per task. */
+export function reassign(s: AceState, t: Task, why: string, c: Ctx) {
+  if (!t.reviewerRole) return;
+  if (t.status === "in_progress") block(s, t, SYSTEM, why, c);
+  [t.ownerRole, t.reviewerRole] = [t.reviewerRole, t.ownerRole];
+  t.reassigned = true;
+  t.attempts = 0;
+  if (t.status === "blocked") move(s, t, "assigned", SYSTEM, c, why);
+  t.updatedAt = c.now().toISOString();
+  audit(s, c, SYSTEM, "task.reassigned", t.id, why);
+  post(
+    s,
+    {
+      taskId: t.id,
+      from: "chief_of_staff",
+      to: t.ownerRole,
+      type: "assignment",
+      body: t.brief,
+      refs: t.links,
+      channel: "console",
+      provenance: "Reassigned automatically by the engine",
+    },
     c,
   );
 }
@@ -473,7 +552,7 @@ export function escalate(s: AceState, t: Task, reason: string, c: Ctx) {
       to: "ceo",
       type: "escalation",
       body: reason,
-      channel: "simulated",
+      channel: "console",
       provenance: "Raised automatically by the engine",
     },
     c,
@@ -486,8 +565,11 @@ export function recordFailure(s: AceState, taskId: string, why: string, c: Ctx) 
   const t = taskById(s, taskId);
   t.attempts++;
   audit(s, c, SYSTEM, "task.attempt_failed", t.id, why);
-  if (t.attempts >= t.maxAttempts)
-    escalate(s, t, `Failed ${t.attempts} times. Last reason: ${why}`, c);
+  if (t.attempts < t.maxAttempts) return;
+  const working = t.status === "assigned" || t.status === "revision_required";
+  if (working && !t.reassigned && t.reviewerRole)
+    reassign(s, t, `Failed ${t.attempts} times: ${why}`, c);
+  else escalate(s, t, `Failed ${t.attempts} times. Last reason: ${why}`, c);
 }
 
 export function submitDeliverable(

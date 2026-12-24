@@ -32,3 +32,8 @@ independent review of the ACE code has happened.
   `node`, answered `/health`, refused a request with no key, and kept its record across a restart.
 - Browser: hub CEO page at phone size and console `/ace`, all checks passed.
 - Not done: any connection from real ChatGPT or Claude, any paid request, any call to Coolify.
+
+## 2026-12-24, delegation of authority
+
+`packages/ace` and `apps/ace-hub`: 37 passed. Typecheck 35 of 35, eslint and prettier clean. One older test was
+changed on purpose: failing work now goes to the other provider before it is blocked.

@@ -261,6 +261,10 @@ const period = (cadence: Workflow["cadence"], now: Date) => {
   return d.toISOString().slice(0, 10);
 };
 
+/** Business development, marketing and customer success are worked first. */
+const REVENUE = ["HLG-AI-001", "HLG-AI-004", "HLG-AI-010"];
+const DONE = ["completed", "rejected", "cancelled"];
+
 /** One task per employee, workflow and period: running it again returns the same task. */
 export function startWorkflow(
   s: AceState,
@@ -287,6 +291,7 @@ export function startWorkflow(
       brief: `${flow.brief}\n\nYou are ${emp.id}, ${emp.title}. ${emp.mission} ${EMPLOYEE_RULES}`,
       division: emp.division,
       ownerRole: emp.ownerRole,
+      priority: REVENUE.includes(emp.id) ? 1 : 2,
       ...(independent ? { reviewerRole: independent } : {}),
     },
     c,
@@ -300,6 +305,10 @@ export function scheduleDueWork(s: AceState, c: Ctx): Task[] {
   for (const id of s.activeEmployees)
     for (const flow of employeeById(id).workflows) {
       if (flow.cadence === "on_request") continue;
+      // No pile-up: nothing new while the last one is still open.
+      const prefix = `${id}:${flow.key}:`;
+      if (s.tasks.some((t) => t.key.startsWith(prefix) && !DONE.includes(t.status)))
+        continue;
       const before = s.tasks.length;
       const t = startWorkflow(s, PERSON, id, flow.key, c);
       if (s.tasks.length > before) created.push(t);

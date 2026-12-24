@@ -337,12 +337,17 @@ describe("providers and spend", () => {
     expect(t).toMatchObject({ status: "assigned", attempts: 1 });
   });
 
-  it("retries, then blocks and escalates", async () => {
+  it("retries, hands to the other provider, then blocks and escalates", async () => {
     const s = emptyState(),
       c = ctx();
     const t = assigned(s, c);
+    const first = t.ownerRole;
     const bad = new MockAiProvider(() => "");
     for (let i = 0; i < 3; i++) await executeTask(s, t.id, bad, c, opts);
+    if (t.reviewerRole) {
+      expect([t.status, t.reviewerRole]).toEqual(["assigned", first]);
+      for (let i = 0; i < 3; i++) await executeTask(s, t.id, bad, c, opts);
+    }
     expect(t.status).toBe("blocked");
     expect(s.escalations).toHaveLength(1);
     await expect(executeTask(s, t.id, bad, c, opts)).rejects.toThrow();

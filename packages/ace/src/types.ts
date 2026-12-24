@@ -58,7 +58,10 @@ export type ApprovalCategory =
   | "financial_commitment"
   | "external_communication"
   | "purchase"
-  | "spend_limit_increase";
+  | "spend_limit_increase"
+  | "merge_to_main"
+  | "access_change"
+  | "unclassified";
 
 export interface Reference {
   title: string;
@@ -148,6 +151,18 @@ export interface Task {
   maxAttempts: number;
   revisions: number;
   maxRevisions: number;
+  /** 1 is worked first. Revenue work is 1. */
+  priority: number;
+  /** One question per task goes to the other provider before Keith. */
+  consult?: {
+    role: RoleKey;
+    question: string;
+    at: string;
+    answeredAt?: string;
+    escalated?: boolean;
+  };
+  /** Already handed to the other provider once. */
+  reassigned?: boolean;
   deliverable?: Deliverable;
   reviews: Review[];
   assurance?: Assurance;
@@ -170,6 +185,8 @@ export interface Approval {
   taskId: string;
   categories: ApprovalCategory[];
   summary: string;
+  recommendation?: string;
+  evidence?: string[];
   status: "pending" | "approved" | "rejected";
   requestedAt: string;
   decidedAt?: string;

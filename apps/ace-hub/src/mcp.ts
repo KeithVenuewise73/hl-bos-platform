@@ -3,8 +3,11 @@ import { z } from "zod";
 
 import {
   acknowledge,
+  answerConsultation,
   audit,
-  createTask,
+  DELEGATED_ACTIONS,
+  proposeWork,
+  RESERVED_ACTIONS,
   knowledgeFor,
   morningReport,
   parseReview,
@@ -15,7 +18,6 @@ import {
   submitReview,
   taskById,
   vendorOf,
-  agent,
 } from "@hl-bos/ace";
 import type {
   AceState,
@@ -34,8 +36,20 @@ const open = (t: Task) =>
   ["assigned", "in_progress", "revision_required", "under_review"].includes(t.status);
 
 /** Work waiting on this provider. A provider can only ever see and answer its own roles. */
+const asking = (t: Task) =>
+  t.status === "blocked" &&
+  !!t.consult &&
+  !t.consult.answeredAt &&
+  !t.consult.escalated;
+
 const mine = (s: AceState, vendor: Vendor) =>
-  s.tasks.filter((t) => open(t) && vendorOf(s, roleFor(t)) === vendor);
+  s.tasks
+    .filter((t) =>
+      asking(t)
+        ? vendorOf(s, t.consult!.role) === vendor
+        : open(t) && vendorOf(s, roleFor(t)) === vendor,
+    )
+    .sort((a, b) => a.priority - b.priority);
 
 const own = (s: AceState, vendor: Vendor, taskId: string) => {
   const t = taskById(s, taskId);
@@ -89,8 +103,12 @@ export function mcpFor(
               taskId: t.id,
               title: t.title,
               status: t.status,
-              youAre: ROLE_TITLES[roleFor(t)],
-              action: reviewing(t) ? "submit_review" : "submit_work",
+              youAre: ROLE_TITLES[asking(t) ? t.consult!.role : roleFor(t)],
+              action: asking(t)
+                ? "answer_question"
+                : reviewing(t)
+                  ? "submit_review"
+                  : "submit_work",
             })),
       });
     },
@@ -111,7 +129,8 @@ export function mcpFor(
         title: t.title,
         brief: t.brief,
         status: t.status,
-        youAre: ROLE_TITLES[roleFor(t)],
+        youAre: ROLE_TITLES[asking(t) ? t.consult!.role : roleFor(t)],
+        ...(asking(t) ? { question: t.consult!.question } : {}),
         branch: `ace/${t.id}`,
         references: t.links,
         knowledge: knowledgeFor(s, "internal").map((k) => `${k.title}: ${k.body}`),
@@ -178,7 +197,8 @@ export function mcpFor(
   server.registerTool(
     "ask_question",
     {
-      description: "Stop an assignment until the question is answered by Keith.",
+      description:
+        "Ask a question about an assignment. The other AI answers first; Keith is asked only if it cannot.",
       inputSchema: { ...id, question: body },
     },
     async ({ taskId, question }) =>
@@ -188,35 +208,46 @@ export function mcpFor(
       }),
   );
   server.registerTool(
-    "propose_task",
+    "answer_question",
     {
       description:
-        "Propose work for the other provider. It waits for Keith's approval before anyone starts it.",
+        "Answer the other AI's question. Set needsCeo if it involves spending, contact, production or anything outside your authority.",
+      inputSchema: { ...id, answer: body, needsCeo: z.boolean() },
+    },
+    async ({ taskId, answer, needsCeo }) =>
+      change((s) => {
+        if (!asking(own(s, vendor, taskId)))
+          throw new Error("That task has no question for you.");
+        answerConsultation(s, taskId, answer, needsCeo, sent, ctx);
+      }),
+  );
+  server.registerTool(
+    "propose_task",
+    {
+      description: `Add work. It starts at once if every action is within delegated authority (${DELEGATED_ACTIONS.join(", ")}). Anything else (${RESERVED_ACTIONS.join(", ")}) is queued for Keith with your recommendation and evidence; carry on with other work meanwhile.`,
       inputSchema: {
         title: z.string().min(1).max(200),
         brief: body,
         ownerRole: z.enum(Object.keys(ROLE_TITLES) as [RoleKey, ...RoleKey[]]),
+        actions: z.array(z.string().max(40)).min(1).max(12),
+        recommendation: z.string().max(2000).optional(),
+        evidence: z.array(z.string().max(500)).max(10).optional(),
+        askCeo: z.boolean().optional(),
       },
     },
-    async ({ title, brief, ownerRole }) =>
+    async (p) =>
       change((s) => {
-        const me = s.roles.find((r) => r.vendor === vendor)?.role;
-        if (!me) throw new Error("No role is assigned to you.");
-        const waiting = s.approvals.filter((a) => a.status === "pending").length;
-        if (waiting >= 20) throw new Error("Too many proposals are already waiting.");
-        const reviewer = s.roles.find((r) => r.vendor !== vendorOf(s, ownerRole));
-        const t = createTask(
+        const t = proposeWork(
           s,
-          agent(me),
+          vendor,
           {
-            key: `proposal:${vendor}:${title}`,
-            title,
-            brief,
-            division: "Proposed by an AI",
-            ownerRole,
-            ...(reviewer ? { reviewerRole: reviewer.role } : {}),
-            // An AI may not give itself work: anything it proposes is held for Keith.
-            needs: ["new_product_build"],
+            title: p.title,
+            brief: p.brief,
+            ownerRole: p.ownerRole,
+            actions: p.actions,
+            ...(p.recommendation ? { recommendation: p.recommendation } : {}),
+            ...(p.evidence ? { evidence: p.evidence } : {}),
+            ...(p.askCeo ? { askCeo: true } : {}),
           },
           ctx,
         );

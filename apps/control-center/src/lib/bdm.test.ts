@@ -56,13 +56,13 @@ describe("Business Development Manager", () => {
 
   it("starts the daily work once, assigns it, and can be switched off", async () => {
     const repo = new FileAceRepository(await dir());
-    expect(aceState().activeEmployees).toEqual(["HLG-AI-001"]);
+    expect(aceState().activeEmployees).toHaveLength(10);
     await aceActions.startWork(repo, "HLG-AI-001", "pipeline-plan");
     await aceActions.startWork(repo, "HLG-AI-001", "pipeline-plan");
     const s = await repo.load();
     expect(s.tasks).toHaveLength(1);
     expect(s.tasks[0]?.status).toBe("assigned");
     expect((await aceActions.employee(repo, "HLG-AI-001", false)).ok).toBe(true);
-    expect((await repo.load()).activeEmployees).toEqual([]);
+    expect((await repo.load()).activeEmployees).not.toContain("HLG-AI-001");
   });
 });

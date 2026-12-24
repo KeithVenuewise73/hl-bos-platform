@@ -38,7 +38,7 @@ export function ceoPage(s: AceState, now: Date, message = "") {
       `<h2>Decisions (${pending.length})</h2>`,
       ...pending.map(
         (a) =>
-          `<fieldset><legend>${esc(a.summary)}</legend><p>${esc(s.tasks.find((t) => t.id === a.taskId)?.brief ?? "")}</p>${form("decide", "Approve", { id: a.id, verdict: "approve" })}${form("decide", "Reject", { id: a.id, verdict: "reject" }, '<input name="reason" placeholder="Why" required> ')}</fieldset>`,
+          `<fieldset><legend>${esc(a.summary)}</legend><p>${esc(s.tasks.find((t) => t.id === a.taskId)?.brief ?? "")}</p><p><strong>Recommendation:</strong> ${esc(a.recommendation ?? "none")}</p>${(a.evidence ?? []).map((x) => `<p>Evidence: ${esc(x)}</p>`).join("")}${form("decide", "Approve", { id: a.id, verdict: "approve" })}${form("decide", "Reject", { id: a.id, verdict: "reject" }, '<input name="reason" placeholder="Why" required> ')}</fieldset>`,
       ),
       `<h2>Blocked (${blocked.length})</h2>`,
       ...blocked.map(

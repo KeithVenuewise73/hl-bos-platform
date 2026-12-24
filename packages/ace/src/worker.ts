@@ -2,7 +2,8 @@ import type { AiProvider } from "@hl-bos/agency-os";
 
 import { scheduleDueWork } from "./employees.ts";
 import { assign, unmetDependencies } from "./engine.ts";
-import { executeReview, executeTask } from "./providers.ts";
+import { executeConsultation, executeReview, executeTask } from "./providers.ts";
+import { sweep } from "./operations.ts";
 import { saveDueReport } from "./report.ts";
 import { vendorOf } from "./roles.ts";
 import type { FileAceRepository } from "./store.ts";
@@ -50,14 +51,21 @@ const nextCall = (
   providers: WorkerOptions["providers"],
   skip: Set<string>,
 ) => {
-  for (const t of s.tasks) {
+  for (const t of [...s.tasks].sort((a, b) => a.priority - b.priority)) {
     if (skip.has(t.id)) continue;
+    if (t.status === "blocked" && t.consult) {
+      const q = t.consult;
+      const provider = providers[vendorOf(s, q.role)];
+      if (provider && !q.answeredAt && !q.escalated)
+        return { id: t.id, run: executeConsultation, provider };
+    }
     const review = t.status === "under_review";
     if (!review && t.status !== "assigned" && t.status !== "revision_required")
       continue;
     const role = review ? t.reviewerRole : t.ownerRole;
     const provider = role && providers[vendorOf(s, role)];
-    if (provider) return { id: t.id, review, provider };
+    if (provider)
+      return { id: t.id, run: review ? executeReview : executeTask, provider };
   }
   return undefined;
 };
@@ -79,6 +87,7 @@ export async function runCycle(
     stopped: false,
   };
   await repo.update((s) => {
+    sweep(s, o.ctx);
     result.scheduled = scheduleDueWork(s, o.ctx).length;
     result.assigned = deliverAssignments(s, o.ctx);
   });
@@ -93,8 +102,7 @@ export async function runCycle(
       }
       const next = nextCall(s, o.providers, skip);
       if (!next) return false;
-      const run = next.review ? executeReview : executeTask;
-      const done = await run(s, next.id, next.provider, o.ctx, {
+      const done = await next.run(s, next.id, next.provider, o.ctx, {
         persist: (x) => repo.save(x),
         otherSpendCents: o.otherSpendCents ?? 0,
         ...(o.isStopped ? { isStopped: o.isStopped } : {}),

@@ -209,6 +209,10 @@ export default async function AcePage({
                 {a.categories.map(words).join(", ")}.{" "}
                 {s.tasks.find((t) => t.id === a.taskId)?.brief}
               </p>
+              <p style={small}>
+                Recommendation: {a.recommendation ?? "none recorded"}
+                {a.evidence?.length ? ` · Evidence: ${a.evidence.join("; ")}` : ""}
+              </p>
               <form action={decideAction} style={actions}>
                 <input type="hidden" name="id" value={a.id} />
                 <button name="choice" value="approve" style={primary}>

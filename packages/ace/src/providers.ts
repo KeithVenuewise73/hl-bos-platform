@@ -16,6 +16,7 @@ import type {
 
 import {
   acknowledge,
+  answerConsultation,
   audit,
   recordFailure,
   requirePerson,
@@ -267,6 +268,48 @@ export async function executeReview(
     recordFailure(s, t.id, why, c);
     return { done: false, reason: why };
   }
+}
+
+/** Have the other provider answer a routine question, so it does not wait for Keith. */
+export async function executeConsultation(
+  s: AceState,
+  taskId: string,
+  provider: AiProvider,
+  c: Ctx,
+  o: ExecuteOptions,
+): Promise<Executed> {
+  requireRunning(s);
+  const t = taskById(s, taskId);
+  const q = t.consult;
+  if (!q) throw new Error("That task has no question.");
+  const vendor = vendorOf(s, q.role);
+  const out = await callModel(
+    s,
+    t,
+    vendor,
+    provider,
+    {
+      agent: q.role,
+      taskId: t.id,
+      purpose: "ace.consult",
+      system: `You are the ${ROLE_TITLES[q.role]} of Herman Legacy Group answering a colleague's question. Choose the safest effective option. If it involves spending, contacting anyone, production, legal commitments or anything you are unsure you may decide, start your answer with NEEDS_CEO.`,
+      prompt: `Task: ${t.title}\n${t.brief}\n\nQuestion: ${q.question}`,
+    },
+    c,
+    o,
+  );
+  if ("refused" in out) return { done: false, reason: out.refused };
+  if ("failed" in out || sensitiveIn(out.text))
+    return { done: false, reason: "no usable answer" };
+  answerConsultation(
+    s,
+    t.id,
+    out.text,
+    /^\s*NEEDS_CEO/.test(out.text),
+    sentBy(s, vendor, provider),
+    c,
+  );
+  return { done: true };
 }
 
 /**

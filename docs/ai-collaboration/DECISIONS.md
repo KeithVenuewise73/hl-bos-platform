@@ -6,15 +6,17 @@
   corrections and credentials are verified.
 - 2026-12-23: build the AI Collaboration Engine inside HL-BOS.
 
-## Waiting for Keith
+## Waiting for Keith (decision queue)
 
-1. Authorize incremental AI API spend for ACE. The 2026-12-23 directive calls $50 "proposed, pending approval", so
-   none is authorized and nothing in the console can spend.
-2. Keep this repository public, or make it private.
-3. HomeHuddle: one price, one founder limit (100 or 150), one trial length (14 or 30 days).
-4. Approve building the HomeHuddle release items.
-5. Deploy the HomeHuddle admin sign-in function, then merge `homehuddle` pull request 5.
-6. Deploy the ACE hub to Coolify.
+| Decision                                                                 | Recommendation                                            | Evidence                                                                     | Waits on it                      |
+| ------------------------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------- |
+| Close further HomeHuddle server issues (details given to Keith directly) | **Approve first**: urgent                                 | Read from deployed code, not exercised                                       | Only that fix                    |
+| Merge PR 193                                                             | Approve once checks are green                             | Tests in `TEST_RESULTS.md`; deploys nothing                                  | Hub deployment                   |
+| Deploy `admin-dashboard`, then merge `homehuddle` PR 5                   | Approve                                                   | 4 server tests, browser check against a stand-in                             | Only the admin page              |
+| Deploy the ACE hub on Coolify                                            | Approve after PR 193                                      | Container built and run locally; Coolify answered 502 from the build session | Live AI-to-AI                    |
+| AI API budget                                                            | Defer until the hub runs                                  | Nothing paid is needed to test a connector                                   | Unattended work without the apps |
+| Public repository: keep or make private                                  | Make private, after checking GitHub Pages and plan limits | Both repositories are public                                                 | Nothing                          |
+| HomeHuddle price, founder limit, trial length                            | Pick one of each                                          | The site states conflicting values                                           | Selling HomeHuddle               |
 
 ## Engineering decisions (by Claude, open to challenge)
 

@@ -1,4 +1,5 @@
 import { audit } from "./engine.ts";
+import { emergencies, performance } from "./metrics.ts";
 import { spentThisMonth } from "./providers.ts";
 import { vendorOf } from "./roles.ts";
 import { SYSTEM } from "./types.ts";
@@ -20,6 +21,7 @@ export function morningReport(s: AceState, now: Date): string {
   const waiting = s.tasks.filter((t) =>
     ["assigned", "revision_required", "under_review"].includes(t.status),
   );
+  const p = performance(s, now);
   return [
     `# Executive morning report, ${now.toISOString().slice(0, 10)}`,
     "",
@@ -28,9 +30,12 @@ export function morningReport(s: AceState, now: Date): string {
       : "Emergency stop is off.",
     `AI spend this month: ${money(spentThisMonth(s, now))} of ${money(s.spend.authorizedMonthlyCents)} authorized.`,
     "",
+    ...list("Urgent", emergencies(s, now)),
     ...list(
       "Decisions waiting for you",
-      s.approvals.filter((a) => a.status === "pending").map((a) => a.summary),
+      s.approvals
+        .filter((a) => a.status === "pending")
+        .map((a) => `${a.summary}. Recommendation: ${a.recommendation ?? "none"}`),
     ),
     ...list(
       "Completed in the last 24 hours",
@@ -61,6 +66,16 @@ export function morningReport(s: AceState, now: Date): string {
           ),
       ).map(([channel, n]) => `${channel.replaceAll("_", " ")}: ${n}`),
     ),
+    ...list("Performance (all time unless said)", [
+      `Completed: ${p.completed} (${p.completedLast7Days} in the last 7 days)`,
+      `Blocked now: ${p.blockedNow}`,
+      `Decided without you: ${p.autonomousDecisions}`,
+      `Approval requests that were not needed: ${p.unnecessaryRequests}`,
+      `Task hours in work or review (elapsed): ${p.hoursInWork}`,
+      `Task hours waiting for your approval: ${p.hoursAwaitingApproval}`,
+      `Task hours blocked: ${p.hoursBlocked}`,
+      "Revenue from this work: not measurable yet. No sale is linked to any task.",
+    ]),
   ].join("\n");
 }
 

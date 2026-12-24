@@ -7,7 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { auditIntact, REVIEW_DIMENSIONS } from "@hl-bos/ace";
+import { auditIntact, performance, REVIEW_DIMENSIONS } from "@hl-bos/ace";
 
 import { coolify } from "./coolify.ts";
 import { configFromEnv } from "./env.ts";
@@ -92,7 +92,7 @@ describe("ACE hub", () => {
     // The Business Development Manager is owned by the CRO (openai) and reviewed by engineering (anthropic).
     const [first] = await work(openai);
     expect(first?.action).toBe("submit_work");
-    expect(await work(anthropic)).toEqual([]);
+    expect((await work(anthropic)).map((w) => w.taskId)).not.toContain(first!.taskId);
     const taskId = first!.taskId;
 
     // The other provider cannot read or answer it.
@@ -131,17 +131,37 @@ describe("ACE hub", () => {
     expect(auditIntact(state)).toBe(true);
   });
 
-  it("gives an AI no way to approve, and holds what it proposes for Keith", async () => {
+  it("starts delegated work at once, queues reserved work for Keith, and keeps going", async () => {
     const openai = await connect("openai");
     const tools = (await openai.listTools()).tools.map((t) => t.name);
     expect(tools.join()).not.toMatch(/approve|decide|spend|resume|deploy|send/);
-    await call(openai, "propose_task", {
-      title: "New thing",
-      brief: "b",
-      ownerRole: "cto",
+    const propose = (title: string, extra: Record<string, unknown>) =>
+      call(openai, "propose_task", { title, brief: "b", ownerRole: "cto", ...extra });
+    await propose("Research", { actions: ["research"], askCeo: true });
+    expect((await propose("Ship it", { actions: ["production_deploy"] })).error).toBe(
+      true,
+    );
+    await propose("Ship it", {
+      actions: ["production_deploy"],
+      recommendation: "Wait",
+      evidence: ["not tested"],
+    });
+    await propose("Unknown kind", {
+      actions: ["launch_rocket"],
+      recommendation: "No",
+      evidence: ["unknown"],
     });
     let s = await hub.repo.load();
-    expect(s.tasks[0]?.status).toBe("awaiting_approval");
+    expect(s.tasks.map((t) => t.status)).toEqual([
+      "approved",
+      "awaiting_approval",
+      "awaiting_approval",
+    ]);
+    expect(performance(s, new Date()).unnecessaryRequests).toBe(1);
+    await hub.cycle();
+    s = await hub.repo.load();
+    expect(s.tasks[0]?.status).toBe("assigned");
+    expect(s.tasks[1]?.status).toBe("awaiting_approval");
 
     expect(
       (await ceo("decide", { id: s.approvals[0]!.id, verdict: "approve" }, KEYS.openai))
@@ -151,7 +171,7 @@ describe("ACE hub", () => {
       (await ceo("decide", { id: s.approvals[0]!.id, verdict: "approve" })).status,
     ).toBe(303);
     s = await hub.repo.load();
-    expect(s.tasks[0]?.status).toBe("approved");
+    expect(s.tasks[1]?.status).toBe("approved");
   });
 
   it("stops everything from the CEO page, across a restart", async () => {
