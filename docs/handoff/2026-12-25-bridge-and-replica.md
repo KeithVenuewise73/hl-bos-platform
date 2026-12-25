@@ -68,3 +68,8 @@ Test the review link on PR 198.
 ## 17. Completion status
 
 Partially Complete
+
+## Check at 12:25 UTC
+
+Last 4 hours of HomeHuddle function logs: calendar sync 200 eight times, text queue 200 120 times, no other calls.
+Admin page 200. Coolify 502. PR 198 has no review; `main` unchanged since 813d264.
