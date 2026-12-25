@@ -45,3 +45,9 @@ a custom connector to write unattended must be checked first.
 | 002 Uplika        | Not started                                   | Not started    | Not asked to adopt |
 
 The bridge passes only when one of these moves between the two AIs with nobody copying anything.
+
+## First connection, 2026-12-25
+
+Keith connected Codex to this repository only, with automatic review on. At 20:02 UTC Claude asked for a review on pull
+request 198 and Codex answered by itself, with nobody copying anything. It did **not** review: the account had reached
+its Codex usage limit. A retry is scheduled for 2026-12-26 after the limit is expected to reset.
