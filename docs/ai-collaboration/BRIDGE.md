@@ -1,0 +1,47 @@
+# HLG Communication Bridge — audit and working protocol
+
+Keith's operating directive of 2026-12-25. **No live exchange between ChatGPT and Claude has happened yet.**
+
+## Audit against the directive
+
+| Requirement                         | Today                                         | Missing                                                 |
+| ----------------------------------- | --------------------------------------------- | ------------------------------------------------------- |
+| Persistent two-way communication    | ACE hub built and tested locally              | A host (the server was destroyed); neither AI connected |
+| Shared context and knowledge        | Repository documents, ACE knowledge           | A private store: this repository is public              |
+| Asynchronous tasks, queues, history | ACE engine; activity log                      | Running anywhere unattended                             |
+| Review and correction cycles        | ACE engine, simulated only                    | A real OpenAI reviewer                                  |
+| Permissions and delegation          | `DELEGATION_OF_AUTHORITY.md`, enforced in ACE | Nothing for this stage                                  |
+| Spending limits, safeguards         | ACE budget holds; paid API use not authorized | Nothing for this stage                                  |
+| Recovery from interruption          | Hub restart tested; scheduled Claude runs     | Automatic restart needs a host                          |
+| No duplicate work                   | ACE task keys                                 | One queue both AIs actually use                         |
+| Notify only for material decisions  | Executive report                              | Push notification                                       |
+| Owner carries nothing               | Manual packets                                | Everything above                                        |
+
+## Proposed first link: GitHub, with no new cost
+
+Untested. It relies on OpenAI's Codex, which works on GitHub, being included in Keith's ChatGPT plan.
+
+1. Claude opens a pull request. Codex reviews it automatically.
+2. The review comments wake the Claude session watching that pull request; Claude fixes or answers.
+3. The next push is reviewed again, at most three rounds, then the open points go to Keith.
+4. Keith decides the merge.
+
+This covers the review and correction steps (directive steps 6 to 8). It does **not** cover ChatGPT sending approved
+requirements to Claude (step 4): ChatGPT writing to GitHub or to our hub unattended is unverified.
+
+Business briefs must not go through this repository. They need a private one.
+
+## Full bridge, later
+
+The ACE hub on a host, with ChatGPT and Claude connected as MCP clients. It needs a host (a paid server, or a port to
+the existing Supabase plan with a database migration), and each needs Keith's approval. Whether his ChatGPT plan allows
+a custom connector to write unattended must be checked first.
+
+## Acceptance tests
+
+| Project           | Claude's part                                 | ChatGPT's part | Owner decision     |
+| ----------------- | --------------------------------------------- | -------------- | ------------------ |
+| 001 Replica-Skill | Technical audit done, sent to Keith privately | Not started    | Not asked to adopt |
+| 002 Uplika        | Not started                                   | Not started    | Not asked to adopt |
+
+The bridge passes only when one of these moves between the two AIs with nobody copying anything.
