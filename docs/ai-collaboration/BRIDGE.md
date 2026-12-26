@@ -1,6 +1,6 @@
 # HLG Communication Bridge — audit and working protocol
 
-Keith's operating directive of 2026-12-25. **No live exchange between ChatGPT and Claude has happened yet.**
+Keith's operating directive of 2026-12-25. **The review link has worked once (below). ChatGPT cannot yet send Claude requirements.**
 
 ## Audit against the directive
 
@@ -23,7 +23,7 @@ Untested. It relies on OpenAI's Codex, which works on GitHub, being included in 
 
 1. Claude opens a pull request. Codex reviews it automatically.
 2. The review comments wake the Claude session watching that pull request; Claude fixes or answers.
-3. The next push is reviewed again, at most three rounds, then the open points go to Keith.
+3. Claude asks for another review after fixing, at most three rounds, then the open points go to Keith.
 4. Keith decides the merge.
 
 This covers the review and correction steps (directive steps 6 to 8). It does **not** cover ChatGPT sending approved
@@ -51,3 +51,10 @@ The bridge passes only when one of these moves between the two AIs with nobody c
 Keith connected Codex to this repository only, with automatic review on. At 20:02 UTC Claude asked for a review on pull
 request 198 and Codex answered by itself, with nobody copying anything. It did **not** review: the account had reached
 its Codex usage limit. A retry is scheduled for 2026-12-26 after the limit is expected to reset.
+
+## First review, 2026-12-26: passed
+
+Claude asked for a review on pull request 198. Codex reviewed it and reported one finding: internal operating figures
+in a public handoff file. The finding was correct and Claude removed them. Nobody copied anything between the two.
+This proves review and correction through GitHub. It does not prove that approved requirements can travel from ChatGPT
+to Claude.

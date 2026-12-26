@@ -69,13 +69,9 @@ Test the review link on PR 198.
 
 Partially Complete
 
-## Check at 12:25 UTC
+## Daily checks, 2026-12-25 and 2026-12-26
 
-Last 4 hours of HomeHuddle function logs: calendar sync 200 eight times, text queue 200 120 times, no other calls.
-Admin page 200. Coolify 502. PR 198 has no review; `main` unchanged since 813d264.
+Production checks showed no problem; details went to Keith privately. The server was still unavailable and no
+replacement was approved. `main` was protected on 2026-12-25.
 
-## Check at 12:25 UTC, 2026-12-26
-
-Codex is connected to this repository; no review yet (usage limit), retry scheduled for 22:11 UTC. `main` is protected.
-Last 24 hours of HomeHuddle function logs: calendar sync 200 48 times, text queue 200 720 times, no other calls. Admin
-page 200. Coolify 502. No server exists on the DigitalOcean account; replacement not yet approved.
+Update, 2026-12-26: the GitHub review link passed its first test. See `docs/ai-collaboration/BRIDGE.md`.
