@@ -72,8 +72,8 @@ Instructions for ChatGPT: [MAILBOX_README.md](./MAILBOX_README.md). Code: `packa
 - No new charge: it uses GitHub and the two existing subscriptions.
 
 **Proven live:** ChatGPT submitted assignments and follow-ups, Claude claimed and answered them, and ChatGPT reported
-reading a reply (its own account). An hourly scheduled check ran and answered one; that message had already been seen
-by hand, so a blind discovery is still unproven.
+reading a reply (its own account). The hourly scheduled
+check was the first to find two new assignments, and answered them.
 
 ## Event-driven wake-up: built, tested with stand-ins, not switched on
 

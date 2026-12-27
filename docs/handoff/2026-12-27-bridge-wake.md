@@ -22,7 +22,7 @@ built and not switched on.
 ## 5. Features and functionality implemented
 
 - Private mailbox with claim, result and no second run: Tested; used live.
-- Hourly scheduled check: Verified running once.
+- Hourly scheduled check: Verified running once; it was first to find two new assignments.
 - Wake-up relay: Coded and Tested with stand-ins. Not deployed.
 
 ## 6. Repository, branch and commit references
@@ -58,7 +58,7 @@ Nothing deployed.
 
 ## 13. Outstanding issues and blockers
 
-Wake-up not proven live. No blind discovery test yet. Nothing here wakes ChatGPT.
+Wake-up not proven live. Nothing here wakes ChatGPT.
 
 ## 14. Decisions requiring Keith's approval
 
