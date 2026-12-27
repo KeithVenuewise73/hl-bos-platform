@@ -19,3 +19,5 @@ export * from "./operations.ts";
 export * from "./mailbox.ts";
 export * from "./receipts.ts";
 export * from "./wake.ts";
+export * from "./portfolio.ts";
+export * from "./publish.ts";

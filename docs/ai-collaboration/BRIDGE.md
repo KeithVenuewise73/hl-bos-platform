@@ -101,3 +101,12 @@ A private repository's Actions minutes come from the plan's free allowance; leav
 
 **ChatGPT's side:** nothing here wakes ChatGPT. Third-party guides report GitHub event tasks in ChatGPT for pull
 request activity; this has not been confirmed with OpenAI or tried, and it would not cover issue comments for certain.
+
+## Dashboard, phase 1
+
+`node scripts/dashboard.mts <private repo>` rebuilds `DASHBOARD.md` there from `portfolio.json`, issue status labels and
+receipts. It refuses a public repository, refuses verification or a passed gate without evidence, and leaves the page
+alone when nothing but the time changed, so its date is that of the last change. Code: `portfolio.ts`, `publish.ts`.
+
+Phase 2, not built: a portfolio section in `/ace` reading the same file through the console's GitHub access, with no
+second copy of the data.
