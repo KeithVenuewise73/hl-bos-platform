@@ -108,10 +108,18 @@ describe("the GitHub mailbox", () => {
         throw refuse(500);
       return f.gh(method, path, body);
     };
-    const b = box(f, flaky);
+    let minutes = 0;
+    const b = new Mailbox(
+      flaky,
+      "k/bridge",
+      ["Keith"],
+      f.store,
+      () => new Date(minutes * 60_000),
+    );
     await b.claim((await b.scan()).new[0]!);
     await expect(b.finish("issue-1", "done", "Result.")).rejects.toThrow("500");
     fail = false;
+    minutes = 11;
     expect(await b.finish("issue-1", "done", "Result.")).toBe(true);
     expect(f.comments).toHaveLength(2);
   });
@@ -161,5 +169,40 @@ describe("the GitHub mailbox", () => {
   it("reads the Action line however it is emphasised", () => {
     expect(actionIn("**Action:** Code_on_branch")).toBe("code_on_branch");
     expect(actionIn("no action here")).toBeUndefined();
+  });
+});
+
+describe("publishing a result", () => {
+  const claimedBox = async (now: () => Date) => {
+    const f = fakeGitHub();
+    f.task(1, "Action: research");
+    const make = () => new Mailbox(f.gh, "k/bridge", ["Keith"], f.store, now);
+    await make().claim((await make().scan()).new[0]!);
+    return { f, make };
+  };
+
+  it("posts one result when two runs finish at once", async () => {
+    const { f, make } = await claimedBox(() => new Date("2026-12-27T00:00:00Z"));
+    const both = await Promise.all([
+      make().finish("issue-1", "done", "Result."),
+      make().finish("issue-1", "failed", "Other."),
+    ]);
+    expect(both.filter(Boolean)).toHaveLength(1);
+    expect(f.comments).toHaveLength(2);
+  });
+
+  it("lets a later run take over a publication that was abandoned", async () => {
+    let time = "2026-12-27T00:00:00Z";
+    const { f, make } = await claimedBox(() => new Date(time));
+    await f.store.create({
+      key: "issue-1.publish-1",
+      hash: "x",
+      status: "claimed",
+      claimedAt: time,
+    });
+    expect(await make().finish("issue-1", "done", "Result.")).toBe(false);
+    time = "2026-12-27T00:11:00Z";
+    expect(await make().finish("issue-1", "done", "Result.")).toBe(true);
+    expect(f.comments).toHaveLength(2);
   });
 });

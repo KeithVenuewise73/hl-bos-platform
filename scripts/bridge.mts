@@ -58,7 +58,7 @@ if (command === "scan") {
     status as ResultStatus,
     readFileSync(file, "utf8"),
   );
-  console.log(done ? "posted" : "already finished");
+  console.log(done ? "posted" : "not posted: finished, or being posted");
 } else {
   throw new Error(`unknown command: ${command}`);
 }

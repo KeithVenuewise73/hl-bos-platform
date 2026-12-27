@@ -70,6 +70,9 @@ export interface Inbox {
 
 const MARK = "<!-- hlg-bridge:claude";
 
+/** After this long, a run that set out to publish a result is taken to have died. */
+const ABANDONED_MS = 10 * 60 * 1000;
+
 export const keyOf = (p: Post): string =>
   p.commentId ? `issue-${p.number}-comment-${p.commentId}` : `issue-${p.number}`;
 
@@ -239,23 +242,55 @@ export class Mailbox {
     return true;
   }
 
-  /** Posts the result once. Calling it again for a finished assignment does nothing. */
+  /**
+   * Only one run at a time may publish. The lock is a receipt too, numbered so that an abandoned one can be taken over
+   * without two runs both taking it.
+   */
+  private async lockPublication(
+    receipt: Receipt,
+    all: readonly Receipt[],
+  ): Promise<boolean> {
+    const prefix = `${receipt.key}.publish-`;
+    const held = all.filter((r) => r.key.startsWith(prefix));
+    const now = this.now();
+    const busy = held.some(
+      (r) => now.getTime() - Date.parse(r.claimedAt) < ABANDONED_MS,
+    );
+    if (busy) return false;
+    return this.receipts.create({
+      key: `${prefix}${held.length + 1}`,
+      hash: receipt.hash,
+      status: "claimed",
+      claimedAt: now.toISOString(),
+    });
+  }
+
+  /**
+   * Posts the result once. False if it is already finished, or another run is publishing it.
+   */
   async finish(key: string, status: ResultStatus, text: string): Promise<boolean> {
     await this.assertPrivate();
-    const receipt = (await this.receipts.list()).find((r) => r.key === key);
+    const body = reply(key, status, text);
+    const all = await this.receipts.list();
+    const receipt = all.find((r) => r.key === key);
     if (!receipt) throw new Error(`Nothing has claimed ${key}.`);
     if (receipt.status !== "claimed") return false;
+    if (!(await this.lockPublication(receipt, all))) return false;
     const number = Number(/^issue-(\d+)/.exec(key)![1]);
-    const body = reply(key, status, text);
-    // A run can stop between posting and recording. Do not post the result twice.
-    const posted = (await this.all(`issues/${number}/comments`)).some((c) =>
-      (c.body ?? "").startsWith(`${MARK} key=${key} status=${status} `),
-    );
-    if (!posted) await this.comment(number, body);
-    await this.label(number, status);
+    // A run can stop between posting and recording. Keep the result it posted.
+    const earlier = (await this.all(`issues/${number}/comments`))
+      .map((c) =>
+        RESULT_STATUSES.find((r) =>
+          (c.body ?? "").startsWith(`${MARK} key=${key} status=${r} `),
+        ),
+      )
+      .find((r) => r !== undefined);
+    if (!earlier) await this.comment(number, body);
+    const final = earlier ?? status;
+    await this.label(number, final);
     await this.receipts.update({
       ...receipt,
-      status,
+      status: final,
       finishedAt: this.now().toISOString(),
     });
     return true;
