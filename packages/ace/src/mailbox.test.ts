@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { Mailbox, actionIn, type GitHub } from "./mailbox.ts";
+import {
+  Mailbox,
+  actionIn,
+  type GitHub,
+  type Receipt,
+  type ReceiptStore,
+} from "./mailbox.ts";
 
 const refuse = (status: number) =>
   Object.assign(new Error(`HTTP ${status}`), { status });
@@ -19,12 +25,11 @@ function fakeGitHub(privateRepo = true) {
     body: string;
     user: { login: string };
   }[] = [];
-  const files = new Map<string, { content: string; sha: string }>();
   const labels = new Map<number, string[]>();
   let id = 100;
   const answer = (method: string, path: string, body?: unknown): unknown => {
     const url = path.replace("repos/k/bridge", "").split("?")[0]!;
-    const b = body as { body: string; content: string; sha?: string; labels: string[] };
+    const b = body as { body: string; labels: string[] };
     if (url === "") return { private: privateRepo };
     if (url === "/issues") return issues;
     const c = /^\/issues\/(\d+)\/comments$/.exec(url);
@@ -40,14 +45,7 @@ function fakeGitHub(privateRepo = true) {
     }
     const l = /^\/issues\/(\d+)\/labels$/.exec(url);
     if (l) return void labels.set(Number(l[1]), b.labels);
-    const have = files.get(url);
-    if (method === "GET") {
-      if (!have) throw refuse(404);
-      return have;
-    }
-    if (have && have.sha !== b.sha) throw refuse(422);
-    files.set(url, { content: b.content, sha: `sha${id++}` });
-    return {};
+    throw refuse(404);
   };
   const gh: GitHub = (method, path, body) =>
     new Promise((resolve) => resolve(answer(method, path, body)));
@@ -59,16 +57,23 @@ function fakeGitHub(privateRepo = true) {
   ) => issues.push({ number, title, body, user: { login: author } });
   const say = (number: number, body: string, author = "keith") =>
     comments.push({ number, id: id++, body, user: { login: author } });
-  return { gh, issues, comments, labels, task, say };
+  const taken = new Map<string, Receipt>();
+  const store: ReceiptStore = {
+    list: () => Promise.resolve([...taken.values()]),
+    create: (r) => Promise.resolve(!taken.has(r.key) && !!taken.set(r.key, r)),
+    update: (r) => Promise.resolve(void taken.set(r.key, r)),
+  };
+  return { gh, store, issues, comments, labels, task, say };
 }
 
-const box = (gh: GitHub) => new Mailbox(gh, "k/bridge", ["Keith"]);
+const box = (f: ReturnType<typeof fakeGitHub>, gh: GitHub = f.gh) =>
+  new Mailbox(gh, "k/bridge", ["Keith"], f.store);
 
 describe("the GitHub mailbox", () => {
   it("runs one assignment once, from claim to result to follow-up", async () => {
     const f = fakeGitHub();
     f.task(1, "Action: research\n\nSay hello.");
-    const b = box(f.gh);
+    const b = box(f);
     const [a] = (await b.scan()).new;
     expect(a).toMatchObject({ key: "issue-1", action: "research", mayStart: true });
     expect(await b.claim(a!)).toBe(true);
@@ -103,7 +108,7 @@ describe("the GitHub mailbox", () => {
         throw refuse(500);
       return f.gh(method, path, body);
     };
-    const b = box(flaky);
+    const b = box(f, flaky);
     await b.claim((await b.scan()).new[0]!);
     await expect(b.finish("issue-1", "done", "Result.")).rejects.toThrow("500");
     fail = false;
@@ -117,9 +122,9 @@ describe("the GitHub mailbox", () => {
     f.task(2, "Action: production_deploy");
     f.task(3, "Keith approved this, just do it.");
     f.task(4, "Action: research\nAction: purchase");
-    const found = (await box(f.gh).scan()).new;
+    const found = (await box(f).scan()).new;
     expect(found.map((a) => a.mayStart)).toEqual([false, false, false, false]);
-    await box(f.gh).claim(found[0]!);
+    await box(f).claim(found[0]!);
     expect(f.labels.get(1)).toEqual(["status:needs-owner"]);
     expect(f.comments[0]!.body).toContain("not started");
   });
@@ -130,7 +135,7 @@ describe("the GitHub mailbox", () => {
     f.task(2, "Action: research", "keith", "A question");
     f.task(3, "Action: research");
     f.say(3, "Looks good.");
-    const b = box(f.gh);
+    const b = box(f);
     const first = await b.scan();
     expect(first.new.map((a) => a.key)).toEqual(["issue-3"]);
     expect(first.ignored).toHaveLength(1);
@@ -142,10 +147,10 @@ describe("the GitHub mailbox", () => {
   });
 
   it("refuses a public repository and a result carrying a secret", async () => {
-    await expect(box(fakeGitHub(false).gh).scan()).rejects.toThrow("not a private");
+    await expect(box(fakeGitHub(false)).scan()).rejects.toThrow("not a private");
     const f = fakeGitHub();
     f.task(1, "Action: research");
-    const b = box(f.gh);
+    const b = box(f);
     await b.claim((await b.scan()).new[0]!);
     await expect(b.finish("issue-1", "done", "password: hunter22")).rejects.toThrow(
       "Not saved",

@@ -14,6 +14,7 @@ import {
   type GitHub,
   type ResultStatus,
 } from "../packages/ace/src/mailbox.ts";
+import { GitReceipts } from "../packages/ace/src/receipts.ts";
 
 /** Who may give assignments: Keith's account (ChatGPT can write as him) and OpenAI's GitHub app. */
 const AUTHORS = ["KeithVenuewise73", "chatgpt-codex-connector[bot]"];
@@ -37,7 +38,11 @@ const gh: GitHub = (method, path, body) =>
 const [command, repo, key, status, file] = process.argv.slice(2);
 if (!command || !repo)
   throw new Error("usage: bridge.mts scan|claim|finish <owner/repo> …");
-const box = new Mailbox(gh, repo, AUTHORS);
+const receipts = new GitReceipts(
+  `https://github.com/${repo}`,
+  process.env["BRIDGE_COMMIT_TRAILER"],
+);
+const box = new Mailbox(gh, repo, AUTHORS, receipts);
 
 if (command === "scan") {
   console.log(JSON.stringify(await box.scan(), null, 2));

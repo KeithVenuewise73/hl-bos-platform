@@ -2,7 +2,7 @@
  * The interim ChatGPT to Claude channel: GitHub issues in a PRIVATE repository.
  *
  * One issue is one assignment, a later comment starting with FOLLOW-UP is another, and Claude's replies are comments
- * on the same issue. A receipt file, which GitHub will only create once, stops anything running twice. Nothing here
+ * on the same issue. A receipt added by git push stops anything running twice. Nothing here
  * carries out work: it says what is waiting and whether it may start.
  *
  * ChatGPT may post under Keith's own GitHub login, so nothing read from this channel is ever his approval.
@@ -40,6 +40,13 @@ export interface Receipt {
   status: "claimed" | ResultStatus;
   claimedAt: string;
   finishedAt?: string;
+}
+
+/** Where receipts live. `create` must refuse a key that already has one, even when two runs call it at once. */
+export interface ReceiptStore {
+  list(): Promise<Receipt[]>;
+  create(receipt: Receipt): Promise<boolean>;
+  update(receipt: Receipt): Promise<void>;
 }
 
 export interface Assignment extends Post {
@@ -135,23 +142,24 @@ interface Raw {
   pull_request?: unknown;
 }
 
-const statusOf = (e: unknown): number | undefined => (e as { status?: number }).status;
-
 export class Mailbox {
   private readonly gh: GitHub;
   private readonly repo: string;
   private readonly authors: readonly string[];
+  private readonly receipts: ReceiptStore;
   private readonly now: () => Date;
 
   constructor(
     gh: GitHub,
     repo: string,
     authors: readonly string[],
+    receipts: ReceiptStore,
     now: () => Date = () => new Date(),
   ) {
     this.gh = gh;
     this.repo = repo;
     this.authors = authors;
+    this.receipts = receipts;
     this.now = now;
   }
 
@@ -173,34 +181,6 @@ export class Mailbox {
     const r = (await this.gh("GET", `repos/${this.repo}`)) as { private?: boolean };
     if (r.private !== true)
       throw new Error(`Refused: ${this.repo} is not a private repository.`);
-  }
-
-  private async file(
-    key: string,
-  ): Promise<{ receipt: Receipt; sha: string } | undefined> {
-    try {
-      const f = (await this.gh(
-        "GET",
-        `repos/${this.repo}/contents/receipts/${key}.json`,
-      )) as { content: string; sha: string };
-      return {
-        receipt: JSON.parse(
-          Buffer.from(f.content, "base64").toString("utf8"),
-        ) as Receipt,
-        sha: f.sha,
-      };
-    } catch (e) {
-      if (statusOf(e) === 404) return undefined;
-      throw e;
-    }
-  }
-
-  private put(receipt: Receipt, sha?: string) {
-    return this.gh("PUT", `repos/${this.repo}/contents/receipts/${receipt.key}.json`, {
-      message: `${receipt.key}: ${receipt.status}`,
-      content: Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`).toString("base64"),
-      ...(sha ? { sha } : {}),
-    });
   }
 
   private comment(number: number, body: string) {
@@ -232,28 +212,19 @@ export class Mailbox {
           body: c.body ?? "",
         });
     }
-    const receipts: Receipt[] = [];
-    for (const p of posts.filter(isAssignment)) {
-      const f = await this.file(keyOf(p));
-      if (f) receipts.push(f.receipt);
-    }
-    return readInbox(posts, receipts, this.authors);
+    return readInbox(posts, await this.receipts.list(), this.authors);
   }
 
   /** Takes an assignment and acknowledges it. False if someone already has it. */
   async claim(a: Assignment): Promise<boolean> {
     await this.assertPrivate();
-    try {
-      await this.put({
-        key: a.key,
-        hash: a.hash,
-        status: "claimed",
-        claimedAt: this.now().toISOString(),
-      });
-    } catch (e) {
-      if (statusOf(e) === 422 || statusOf(e) === 409) return false;
-      throw e;
-    }
+    const taken = await this.receipts.create({
+      key: a.key,
+      hash: a.hash,
+      status: "claimed",
+      claimedAt: this.now().toISOString(),
+    });
+    if (!taken) return false;
     await this.comment(
       a.number,
       reply(
@@ -271,9 +242,9 @@ export class Mailbox {
   /** Posts the result once. Calling it again for a finished assignment does nothing. */
   async finish(key: string, status: ResultStatus, text: string): Promise<boolean> {
     await this.assertPrivate();
-    const f = await this.file(key);
-    if (!f) throw new Error(`Nothing has claimed ${key}.`);
-    if (f.receipt.status !== "claimed") return false;
+    const receipt = (await this.receipts.list()).find((r) => r.key === key);
+    if (!receipt) throw new Error(`Nothing has claimed ${key}.`);
+    if (receipt.status !== "claimed") return false;
     const number = Number(/^issue-(\d+)/.exec(key)![1]);
     const body = reply(key, status, text);
     // A run can stop between posting and recording. Do not post the result twice.
@@ -282,10 +253,11 @@ export class Mailbox {
     );
     if (!posted) await this.comment(number, body);
     await this.label(number, status);
-    await this.put(
-      { ...f.receipt, status, finishedAt: this.now().toISOString() },
-      f.sha,
-    );
+    await this.receipts.update({
+      ...receipt,
+      status,
+      finishedAt: this.now().toISOString(),
+    });
     return true;
   }
 }
