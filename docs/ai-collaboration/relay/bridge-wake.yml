@@ -1,0 +1,42 @@
+# NOT ACTIVE HERE. To switch on, this file goes to .github/workflows/bridge-wake.yml in the PRIVATE mailbox
+# repository, with the two ROUTINE_ secrets set there. See docs/ai-collaboration/BRIDGE.md.
+name: Wake Claude
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  actions: read
+  contents: read
+
+# One at a time, so the hourly count is exact and a burst collapses into one waiting run.
+concurrency:
+  group: bridge-wake
+
+jobs:
+  wake:
+    # A first filter, so ignored messages use no minutes. The script decides again.
+    if: >-
+      github.event.sender.login == 'KeithVenuewise73' &&
+      !github.event.issue.pull_request &&
+      ((github.event_name == 'issues' && startsWith(github.event.issue.title, '[TASK]')) ||
+      (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, 'FOLLOW-UP')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # The public code repository's reviewed, protected branch: only merged code sees the secret.
+      - uses: actions/checkout@v4
+        with:
+          repository: KeithVenuewise73/hl-bos-platform
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/bridge-wake.mts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROUTINE_FIRE_URL: ${{ secrets.ROUTINE_FIRE_URL }}
+          ROUTINE_TOKEN: ${{ secrets.ROUTINE_TOKEN }}

@@ -16,3 +16,6 @@ export * from "./activity.ts";
 export * from "./authority.ts";
 export * from "./metrics.ts";
 export * from "./operations.ts";
+export * from "./mailbox.ts";
+export * from "./receipts.ts";
+export * from "./wake.ts";

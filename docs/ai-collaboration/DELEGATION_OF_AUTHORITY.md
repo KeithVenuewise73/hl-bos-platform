@@ -55,6 +55,7 @@ material infrastructure change, high-risk production change, **and anything not 
 - The `Tests:` and `Rollback:` lines are statements. The reviewer judges them; software does not run them.
 - A merge still needs a review by the other provider. Until that link is live, a build session merges only on Keith's
   explicit instruction.
-- `main` has no branch protection switched on in GitHub as of 2026-12-24. The rule is followed by practice only.
+- GitHub protects `main` since 2026-12-25: a pull request is required, and deletion and force pushes are blocked. No
+  approval is required, so it does not by itself enforce Keith's say over a merge.
 - The hub does not yet perform merges or production deployments itself. Today those are done by the build session.
 - No alert reaches Keith when something is urgent. Urgent items head the report.

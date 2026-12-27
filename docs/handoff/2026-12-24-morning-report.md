@@ -45,7 +45,7 @@ No ACE employee is running. Research and build work was done by Claude agents in
 ## 10. Testing performed and actual results
 
 At 12:25 UTC: anonymous calls to seven HomeHuddle functions answered 401 or 410; live admin and calendar pages 200;
-Coolify 502; DigitalOcean account lists 0 droplets. Function logs, last 4 hours: calendar sync answered 200 eight times, text queue 200 120 times.
+Coolify 502; DigitalOcean account lists 0 droplets. Function logs showed no problem; details went to Keith privately.
 
 ## 11. Security and compliance considerations
 
