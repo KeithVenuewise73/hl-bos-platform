@@ -10,7 +10,7 @@ const env = (name: string): string => {
   return value;
 };
 
-/** Successful runs of this workflow in the last hour. Filtered-out events show as skipped, so they do not count. */
+/** Successful runs in the last hour. A run succeeds only when it woke Claude, so these are the real wake-ups. */
 async function recentWakes(): Promise<number> {
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const res = await fetch(
@@ -24,9 +24,10 @@ async function recentWakes(): Promise<number> {
 const event = JSON.parse(
   readFileSync(env("GITHUB_EVENT_PATH"), "utf8"),
 ) as MailboxEvent;
-console.log(
-  await wake(event, ["KeithVenuewise73"], await recentWakes(), {
-    url: env("ROUTINE_FIRE_URL"),
-    token: env("ROUTINE_TOKEN"),
-  }),
-);
+const outcome = await wake(event, ["KeithVenuewise73"], await recentWakes(), {
+  url: env("ROUTINE_FIRE_URL"),
+  token: env("ROUTINE_TOKEN"),
+});
+console.log(outcome);
+// Anything but a wake-up ends as a failed run, so that it is not counted against the hourly cap.
+if (outcome !== "woken") process.exitCode = 1;

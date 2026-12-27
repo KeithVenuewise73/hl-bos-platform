@@ -221,14 +221,18 @@ export class Mailbox {
     const receipts = await this.receipts.list();
     const inbox = readInbox(posts, receipts, this.authors);
     // A fresh claim belongs to a run that is probably still working. Only an old one is offered for resuming.
-    const claimedAt = new Map(receipts.map((r) => [r.key, Date.parse(r.claimedAt)]));
-    inbox.unfinished = inbox.unfinished.filter(
-      (a) => this.now().getTime() - claimedAt.get(a.key)! >= STALE_CLAIM_MS,
+    inbox.unfinished = inbox.unfinished.filter((a) =>
+      receipts
+        .filter((r) => r.key === a.key || r.key.startsWith(`${a.key}.reclaim-`))
+        .every((r) => this.now().getTime() - Date.parse(r.claimedAt) >= STALE_CLAIM_MS),
     );
     return inbox;
   }
 
-  /** Takes an assignment and acknowledges it. False if someone already has it. */
+  /**
+   * Takes an assignment and acknowledges it. A claim left unfinished for an hour can be taken over the same way. False
+   * if another run has it.
+   */
   async claim(a: Assignment): Promise<boolean> {
     await this.assertPrivate();
     const taken = await this.receipts.create({
@@ -237,7 +241,12 @@ export class Mailbox {
       status: "claimed",
       claimedAt: this.now().toISOString(),
     });
-    if (!taken) return false;
+    if (!taken) {
+      const all = await this.receipts.list();
+      const held = all.find((r) => r.key === a.key);
+      if (held?.status !== "claimed" || held.hash !== a.hash) return false;
+      return this.lock(held, all, "reclaim", STALE_CLAIM_MS);
+    }
     await this.comment(
       a.number,
       reply(
@@ -253,20 +262,22 @@ export class Mailbox {
   }
 
   /**
-   * Only one run at a time may publish. The lock is a receipt too, numbered so that an abandoned one can be taken over
-   * without two runs both taking it.
+   * An exclusive turn at something already claimed. The lock is a receipt too, numbered so that an abandoned one can
+   * be taken over without two runs both taking it.
    */
-  private async lockPublication(
+  private async lock(
     receipt: Receipt,
     all: readonly Receipt[],
+    purpose: "publish" | "reclaim",
+    staleMs: number,
   ): Promise<boolean> {
-    const prefix = `${receipt.key}.publish-`;
+    const prefix = `${receipt.key}.${purpose}-`;
     const held = all.filter((r) => r.key.startsWith(prefix));
+    // Publishing starts free. A claim is itself the first hold on the work.
+    const holds = purpose === "reclaim" ? [receipt, ...held] : held;
     const now = this.now();
-    const busy = held.some(
-      (r) => now.getTime() - Date.parse(r.claimedAt) < ABANDONED_MS,
-    );
-    if (busy) return false;
+    if (holds.some((r) => now.getTime() - Date.parse(r.claimedAt) < staleMs))
+      return false;
     return this.receipts.create({
       key: `${prefix}${held.length + 1}`,
       hash: receipt.hash,
@@ -285,7 +296,7 @@ export class Mailbox {
     const receipt = all.find((r) => r.key === key);
     if (!receipt) throw new Error(`Nothing has claimed ${key}.`);
     if (receipt.status !== "claimed") return false;
-    if (!(await this.lockPublication(receipt, all))) return false;
+    if (!(await this.lock(receipt, all, "publish", ABANDONED_MS))) return false;
     const number = Number(/^issue-(\d+)/.exec(key)![1]);
     // A run can stop between posting and recording. Keep the result it posted.
     const earlier = (await this.all(`issues/${number}/comments`))

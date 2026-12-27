@@ -65,7 +65,7 @@ For assignments from ChatGPT to Claude and results back. One issue in a private 
 Instructions for ChatGPT: [MAILBOX_README.md](./MAILBOX_README.md). Code: `packages/ace/src/mailbox.ts`; command:
 `scripts/bridge.mts`.
 
-- A receipt added by git push stops a second run. A claim left unfinished for an hour is offered again.
+- A receipt added by git push stops a second run. A claim left unfinished for an hour is offered again, and one run must claim it again before resuming.
 - Only Keith's account and OpenAI's GitHub app can give assignments, only for the listed actions.
 - The allowed action is what the sender declares. Claude still reads the request and refuses work that is not that.
 - It refuses to work in a public repository.

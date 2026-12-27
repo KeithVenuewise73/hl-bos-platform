@@ -223,6 +223,11 @@ describe("resuming", () => {
     await b.claim((await b.scan()).new[0]!);
     expect((await b.scan()).unfinished).toHaveLength(0);
     minutes = 60;
-    expect((await b.scan()).unfinished).toHaveLength(1);
+    const [stale] = (await b.scan()).unfinished;
+    // Two runs try to take it over at once: one gets it, and it is not offered again.
+    const took = await Promise.all([b.claim(stale!), b.claim(stale!)]);
+    expect(took.filter(Boolean)).toHaveLength(1);
+    expect((await b.scan()).unfinished).toHaveLength(0);
+    expect(f.comments).toHaveLength(1);
   });
 });

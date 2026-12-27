@@ -47,7 +47,9 @@ const box = new Mailbox(gh, repo, AUTHORS, receipts);
 if (command === "scan") {
   console.log(JSON.stringify(await box.scan(), null, 2));
 } else if (command === "claim") {
-  const found = (await box.scan()).new.find((a) => a.key === key);
+  const inbox = await box.scan();
+  // `unfinished` holds only claims old enough to be taken over.
+  const found = [...inbox.new, ...inbox.unfinished].find((a) => a.key === key);
   if (!found) throw new Error(`${key} is not waiting to be claimed.`);
   console.log((await box.claim(found)) ? "claimed" : "already claimed");
 } else if (command === "finish") {
