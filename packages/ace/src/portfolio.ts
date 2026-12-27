@@ -107,9 +107,11 @@ export function check(data: Portfolio): Portfolio {
         problems.push(`${t.title}: unknown state "${t.state}"`);
       if (
         t.state === "verified" &&
-        (!t.evidence || !t.reviewer || t.reviewer === t.assignee)
+        (!t.evidence || !t.assignee || !t.reviewer || t.reviewer === t.assignee)
       )
-        problems.push(`${t.title}: verified needs evidence and a different reviewer`);
+        problems.push(
+          `${t.title}: verified needs evidence, an assignee and a different reviewer`,
+        );
     }
     for (const g of p.gates ?? []) {
       const known = (gatesFor(p) as readonly string[]).includes(g.kind);
@@ -125,8 +127,12 @@ export function check(data: Portfolio): Portfolio {
       if (g.requirement === "not_applicable" && !g.reason)
         problems.push(`${p.name}: gate ${g.kind} needs a reason to be not applicable`);
     }
-    if (p.revenue && !p.revenue.source)
-      problems.push(`${p.name}: revenue without a source`);
+    const r = p.revenue;
+    const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0;
+    if (r && !(r.source && count(r.customers) && count(r.amountCents)))
+      problems.push(
+        `${p.name}: revenue needs a source and whole numbers for customers and amountCents`,
+      );
   }
   if (problems.length)
     throw new Error(`The portfolio file is not usable:\n${problems.join("\n")}`);

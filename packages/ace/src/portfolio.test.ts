@@ -69,6 +69,22 @@ describe("the dashboard", () => {
     expect(() => check({ projects: [project] })).toThrow("not usable");
   });
 
+  it("refuses verification with no author recorded", () => {
+    const project = product({
+      tasks: [{ title: "t", state: "verified", reviewer: "a", evidence: "u" }],
+    });
+    expect(() => check({ projects: [project] })).toThrow("not usable");
+  });
+
+  it.each([
+    ["no amount", { customers: 1, source: "s" }],
+    ["a text amount", { customers: 1, amountCents: "100", source: "s" }],
+    ["a negative count", { customers: -1, amountCents: 100, source: "s" }],
+  ])("refuses revenue with %s", (_, revenue) => {
+    const project = product({ revenue: revenue as unknown as Project["revenue"] & {} });
+    expect(() => check({ projects: [project] })).toThrow("not usable");
+  });
+
   it("refuses an unknown project kind", () => {
     const project = product({ kind: "produt" as Project["kind"] });
     expect(() => check({ projects: [project] })).toThrow("not usable");
