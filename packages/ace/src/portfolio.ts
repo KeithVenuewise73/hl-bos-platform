@@ -98,7 +98,10 @@ const gatesFor = (p: Project) =>
 
 export function check(data: Portfolio): Portfolio {
   const problems: string[] = [];
+  // The file is hand-edited JSON, so the types promise nothing about it.
   for (const p of data.projects) {
+    if (!["product", "internal", "candidate"].includes(p.kind))
+      problems.push(`${p.name}: unknown kind "${p.kind}"`);
     for (const t of p.tasks) {
       if (!TASK_STATES.includes(t.state))
         problems.push(`${t.title}: unknown state "${t.state}"`);
@@ -111,6 +114,12 @@ export function check(data: Portfolio): Portfolio {
     for (const g of p.gates ?? []) {
       const known = (gatesFor(p) as readonly string[]).includes(g.kind);
       if (!known) problems.push(`${p.name}: unknown gate "${g.kind}"`);
+      if (!["required", "optional", "not_applicable"].includes(g.requirement))
+        problems.push(
+          `${p.name}: gate ${g.kind} must be required, optional or not_applicable`,
+        );
+      if (!["passed", "open"].includes(g.state))
+        problems.push(`${p.name}: gate ${g.kind} must be passed or open`);
       if (g.state === "passed" && !g.evidence)
         problems.push(`${p.name}: gate ${g.kind} passed without evidence`);
       if (g.requirement === "not_applicable" && !g.reason)

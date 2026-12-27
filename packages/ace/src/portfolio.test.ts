@@ -57,6 +57,23 @@ describe("the dashboard", () => {
     expect(() => check({ projects: [project] })).toThrow("not usable");
   });
 
+  it.each([
+    ["no requirement", { kind: "qa", state: "open" }],
+    [
+      "a misspelled requirement",
+      { kind: "qa", requirement: "requried", state: "open" },
+    ],
+    ["no state", { kind: "qa", requirement: "required" }],
+  ])("refuses a gate with %s", (_, gate) => {
+    const project = product({ gates: [gate as unknown as Gate] });
+    expect(() => check({ projects: [project] })).toThrow("not usable");
+  });
+
+  it("refuses an unknown project kind", () => {
+    const project = product({ kind: "produt" as Project["kind"] });
+    expect(() => check({ projects: [project] })).toThrow("not usable");
+  });
+
   it("calls a product ready only when every gate is answered", () => {
     const done = product({ engineeringComplete: "u", gates: passed });
     expect(filters([done])["Ready to launch"]).toEqual(["P"]);
