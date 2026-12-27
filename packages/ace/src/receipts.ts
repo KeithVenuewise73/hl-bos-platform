@@ -5,6 +5,7 @@
  * gets in. Every operation uses its own temporary clone: nothing shared to get out of date or to overwrite.
  */
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -22,6 +23,8 @@ import type { Receipt, ReceiptStore } from "./mailbox.ts";
 const ATTEMPTS = 3;
 
 export class GitReceipts implements ReceiptStore {
+  /** Runs after the commit and before the push. Tests use it to stage a race. */
+  beforePush: () => void = () => {};
   private readonly url: string;
   private readonly trailer: string;
 
@@ -90,10 +93,15 @@ export class GitReceipts implements ReceiptStore {
         mkdirSync(path.dirname(file), { recursive: true });
         writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`);
         this.must(dir, "add", "receipts");
-        const message = [`${receipt.key}: ${receipt.status}`, this.trailer].filter(
-          Boolean,
-        );
+        // The nonce makes every attempt a different commit. Two identical ones would
+        // both "push" successfully, and both runs would think they had won.
+        const message = [
+          `${receipt.key}: ${receipt.status}`,
+          `Claim-Nonce: ${randomUUID()}`,
+          this.trailer,
+        ].filter(Boolean);
         this.must(dir, "commit", "--quiet", ...message.flatMap((m) => ["-m", m]));
+        this.beforePush();
         const push = this.git(dir, "push", "--quiet", "origin", "HEAD");
         if (push.status === 0) return "written" as const;
         refusal = push.stderr.trim();

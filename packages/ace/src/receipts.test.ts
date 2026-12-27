@@ -52,6 +52,23 @@ describe("receipts kept with git", () => {
     expect(await b.list()).toEqual([{ ...receipt, status: "done" }]);
   });
 
+  it("lets one of two identical claims made in the same second win", async () => {
+    // Fixed dates: without something unique per claim, the two commits would be identical.
+    process.env["GIT_AUTHOR_DATE"] = process.env["GIT_COMMITTER_DATE"] =
+      "2026-12-27T00:00:00Z";
+    const same = { ...receipt, key: "issue-2" };
+    const a = new GitReceipts(origin);
+    let rival: Promise<boolean> | undefined;
+    a.beforePush = () => {
+      a.beforePush = () => {};
+      rival = new GitReceipts(origin).create(same);
+    };
+    const mine = await a.create(same);
+    expect([mine, await rival]).toEqual([false, true]);
+    delete process.env["GIT_AUTHOR_DATE"];
+    delete process.env["GIT_COMMITTER_DATE"];
+  });
+
   it("will not update what nothing has claimed", async () => {
     await expect(
       new GitReceipts(origin).update({ ...receipt, key: "issue-9" }),
