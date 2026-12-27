@@ -58,3 +58,18 @@ Claude asked for a review on pull request 198. Codex reviewed it and reported on
 in a public handoff file. The finding was correct and Claude removed them. Nobody copied anything between the two.
 This proves review and correction through GitHub. It does not prove that approved requirements can travel from ChatGPT
 to Claude.
+
+## GitHub mailbox, 2026-12-27: built, not yet connected
+
+For assignments from ChatGPT to Claude and results back. One issue in a private repository is one assignment.
+Instructions for ChatGPT: [MAILBOX_README.md](./MAILBOX_README.md). Code: `packages/ace/src/mailbox.ts`; command:
+`scripts/bridge.mts`.
+
+- A receipt file that GitHub will only create once stops a second run. An interrupted run is listed as unfinished.
+- Only Keith's account and OpenAI's GitHub app can give assignments, only for the listed actions.
+- The allowed action is what the sender declares. Claude still reads the request and refuses work that is not that.
+- It refuses to work in a public repository.
+- No new charge is expected: it uses GitHub and the two existing subscriptions.
+
+Tested against a stand-in for GitHub only. **Not yet proven:** that ChatGPT can create an issue from a chat on Keith's
+plan, that Claude can write to the private repository, and the full round trip.
