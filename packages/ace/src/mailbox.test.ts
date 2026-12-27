@@ -78,7 +78,8 @@ describe("the GitHub mailbox", () => {
     expect(a).toMatchObject({ key: "issue-1", action: "research", mayStart: true });
     expect(await b.claim(a!)).toBe(true);
     expect(await b.claim(a!)).toBe(false);
-    expect((await b.scan()).unfinished.map((x) => x.key)).toEqual(["issue-1"]);
+    // Still held by the run that claimed it, so not offered to anyone else.
+    expect((await b.scan()).unfinished).toHaveLength(0);
     expect(await b.finish("issue-1", "done", "Hello.")).toBe(true);
     expect(await b.finish("issue-1", "done", "Hello.")).toBe(false);
     expect(f.comments).toHaveLength(2);
@@ -204,5 +205,24 @@ describe("publishing a result", () => {
     time = "2026-12-27T00:11:00Z";
     expect(await make().finish("issue-1", "done", "Result.")).toBe(true);
     expect(f.comments).toHaveLength(2);
+  });
+});
+
+describe("resuming", () => {
+  it("leaves a fresh claim to the run that holds it", async () => {
+    let minutes = 0;
+    const f = fakeGitHub();
+    f.task(1, "Action: research");
+    const b = new Mailbox(
+      f.gh,
+      "k/bridge",
+      ["Keith"],
+      f.store,
+      () => new Date(minutes * 60_000),
+    );
+    await b.claim((await b.scan()).new[0]!);
+    expect((await b.scan()).unfinished).toHaveLength(0);
+    minutes = 60;
+    expect((await b.scan()).unfinished).toHaveLength(1);
   });
 });

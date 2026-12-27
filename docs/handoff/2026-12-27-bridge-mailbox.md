@@ -1,5 +1,7 @@
 # Task Completion Report — GitHub mailbox — 2026-12-27
 
+> **Update, later the same day:** the private repository now exists and the round trip has run live. Current state: [BRIDGE.md](../ai-collaboration/BRIDGE.md).
+
 ## 1. Project and date
 
 HL-BOS / HLG, 2026-12-27.

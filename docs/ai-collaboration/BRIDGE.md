@@ -59,17 +59,45 @@ in a public handoff file. The finding was correct and Claude removed them. Nobod
 This proves review and correction through GitHub. It does not prove that approved requirements can travel from ChatGPT
 to Claude.
 
-## GitHub mailbox, 2026-12-27: built, not yet connected
+## GitHub mailbox, 2026-12-27: connected
 
 For assignments from ChatGPT to Claude and results back. One issue in a private repository is one assignment.
 Instructions for ChatGPT: [MAILBOX_README.md](./MAILBOX_README.md). Code: `packages/ace/src/mailbox.ts`; command:
 `scripts/bridge.mts`.
 
-- A receipt added by git push stops a second run. An interrupted run is listed as unfinished.
+- A receipt added by git push stops a second run. A claim left unfinished for an hour is offered again.
 - Only Keith's account and OpenAI's GitHub app can give assignments, only for the listed actions.
 - The allowed action is what the sender declares. Claude still reads the request and refuses work that is not that.
 - It refuses to work in a public repository.
-- No new charge is expected: it uses GitHub and the two existing subscriptions.
+- No new charge: it uses GitHub and the two existing subscriptions.
 
-Tested against a stand-in for GitHub only. **Not yet proven:** that ChatGPT can create an issue from a chat on Keith's
-plan, that Claude can write to the private repository, and the full round trip.
+**Proven live:** ChatGPT submitted assignments and follow-ups, Claude claimed and answered them, and ChatGPT reported
+reading a reply (its own account). An hourly scheduled check ran and answered one; that message had already been seen
+by hand, so a blind discovery is still unproven.
+
+## Event-driven wake-up: built, tested with stand-ins, not switched on
+
+| Route                                   | New task | Follow-up comment     | Needs                        |
+| --------------------------------------- | -------- | --------------------- | ---------------------------- |
+| Claude routine's own GitHub trigger     | yes      | no (not a listed one) | a routine                    |
+| GitHub Actions relay to the routine API | yes      | yes                   | a routine and two secrets    |
+| Hourly check (running now)              | yes      | yes                   | nothing; up to an hour's lag |
+
+The relay: `relay/bridge-wake.yml` (inert here), `scripts/bridge-wake.mts`, `packages/ace/src/wake.ts`. It passes no
+mailbox text to the routine, ignores Claude's own replies, wakes at most 6 times an hour, and leaves recovery to the
+hourly check. The script and its rules are tested; the workflow file and the routine call have never run on GitHub.
+
+To switch on, after this is merged:
+
+1. Keith, at claude.ai/code/routines: a new routine with the mailbox and this repository, **no connectors**, and an API
+   trigger. Its prompt: check the bridge mailbox as its README describes, pushing receipts to the mailbox's `main`.
+2. Keith, in the mailbox repository's Actions secrets: `ROUTINE_FIRE_URL` and `ROUTINE_TOKEN` from that trigger.
+3. Claude: copy the workflow into the mailbox, then show one task and one follow-up waking it.
+
+Still to verify live: that the routine's session may push receipts to `main`, and can post on the issue.
+
+Cost: routine runs use the Claude subscription, with no overage unless usage credits are switched on; leave them off.
+A private repository's Actions minutes come from the plan's free allowance; leave the GitHub spending limit at zero.
+
+**ChatGPT's side:** nothing here wakes ChatGPT. Third-party guides report GitHub event tasks in ChatGPT for pull
+request activity; this has not been confirmed with OpenAI or tried, and it would not cover issue comments for certain.

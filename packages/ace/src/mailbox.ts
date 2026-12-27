@@ -70,6 +70,9 @@ export interface Inbox {
 
 const MARK = "<!-- hlg-bridge:claude";
 
+/** After this long, unfinished work may be picked up by another run. */
+const STALE_CLAIM_MS = 60 * 60 * 1000;
+
 /** After this long, a run that set out to publish a result is taken to have died. */
 const ABANDONED_MS = 10 * 60 * 1000;
 
@@ -81,7 +84,7 @@ export const hashOf = (p: Post): string =>
     .update(`${p.title ?? ""}\n${p.body.replaceAll("\r\n", "\n").trim()}`)
     .digest("hex");
 
-const isAssignment = (p: Post): boolean =>
+export const isAssignment = (p: Post): boolean =>
   !p.body.includes(MARK) &&
   (p.commentId ? /^\s*FOLLOW-UP\b/i.test(p.body) : /^\s*\[TASK\]/i.test(p.title ?? ""));
 
@@ -215,7 +218,14 @@ export class Mailbox {
           body: c.body ?? "",
         });
     }
-    return readInbox(posts, await this.receipts.list(), this.authors);
+    const receipts = await this.receipts.list();
+    const inbox = readInbox(posts, receipts, this.authors);
+    // A fresh claim belongs to a run that is probably still working. Only an old one is offered for resuming.
+    const claimedAt = new Map(receipts.map((r) => [r.key, Date.parse(r.claimedAt)]));
+    inbox.unfinished = inbox.unfinished.filter(
+      (a) => this.now().getTime() - claimedAt.get(a.key)! >= STALE_CLAIM_MS,
+    );
+    return inbox;
   }
 
   /** Takes an assignment and acknowledges it. False if someone already has it. */
