@@ -1,10 +1,12 @@
 import { inspectInvitation } from "@/lib/auth.ts";
+import { ensureBootstrapInvitation } from "@/lib/bootstrap.ts";
 import { SetPasswordForm } from "@/components/SetPasswordForm.tsx";
 import { dbConfigured } from "@/lib/db.ts";
 
 export const dynamic = "force-dynamic";
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  if (dbConfigured()) await ensureBootstrapInvitation(token);
   const inv = dbConfigured() ? await inspectInvitation(token) : null;
   if (!inv)
     return (

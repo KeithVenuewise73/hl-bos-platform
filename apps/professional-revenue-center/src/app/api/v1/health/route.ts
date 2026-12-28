@@ -1,4 +1,4 @@
-import { dbConfigured, getPool } from "@/lib/db.ts";
+import { dbConfigured, pingDb } from "@/lib/db.ts";
 
 export const dynamic = "force-dynamic";
 /** Liveness + database reachability. Exposes no data. */
@@ -13,7 +13,7 @@ export async function GET() {
       { status: 503 },
     );
   try {
-    await getPool().query("select 1");
+    await pingDb();
     return Response.json({
       status: "ok",
       service: "professional-revenue-center",
