@@ -4,21 +4,67 @@ import { loadConfig } from "./config.ts";
 /** Deploy platforms give a health check about five seconds, so answer before that. */
 const HEALTH_TIMEOUT_MS = 3_000;
 
+/**
+ * With a certificate, always verify against it (chain and host name). `pg` lets any
+ * TLS setting in the URL replace the `ssl` option, silently dropping the certificate,
+ * so those settings are removed from the URL.
+ */
+export function connectionOptions(url: string, ca: string | null) {
+  if (!ca) return { connectionString: url };
+  const connectionString = url
+    .replace(
+      /(?<=[?&])(ssl|sslmode|sslrootcert|sslcert|sslkey|uselibpqcompat)=[^&]*(&|$)/g,
+      "",
+    )
+    .replace(/[?&]$/, "");
+  return { connectionString, ssl: { ca, rejectUnauthorized: true } };
+}
+
+/** Fixed list, so nothing from the server or the connection string can reach the log. */
+const FAILURES: Record<string, string> = {
+  SELF_SIGNED_CERT_IN_CHAIN: "tls",
+  DEPTH_ZERO_SELF_SIGNED_CERT: "tls",
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE: "tls",
+  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: "tls",
+  ERR_TLS_CERT_ALTNAME_INVALID: "tls",
+  CERT_HAS_EXPIRED: "tls",
+  ENOTFOUND: "network",
+  EAI_AGAIN: "network",
+  ECONNREFUSED: "network",
+  ECONNRESET: "network",
+  ETIMEDOUT: "network",
+  ENETUNREACH: "network",
+  "28P01": "authentication",
+  "28000": "authentication",
+  "3D000": "database",
+  "53300": "capacity",
+  XX000: "pooler",
+  ERR_INVALID_URL: "configuration",
+};
+export function describeDbFailure(e: unknown): string {
+  const code = (e as { code?: unknown } | null)?.code;
+  if (typeof code === "string" && Object.hasOwn(FAILURES, code))
+    return `category=${FAILURES[code]} code=${code}`;
+  if (e instanceof Error && e.message === "database timeout")
+    return "category=timeout code=none";
+  return "category=other code=unlisted";
+}
+
 let pool: Pool | null = null;
 export function getPool(): Pool {
   const { databaseUrl: url, databaseCa: ca } = loadConfig();
   if (!url) throw new Error("PRC_DATABASE_URL is not set");
   if (!pool) {
     pool = new Pool({
-      connectionString: url,
+      ...connectionOptions(url, ca),
       max: 8,
       // Without a limit, a database that never answers leaves callers waiting forever.
       connectionTimeoutMillis: 10_000,
-      // An sslmode in the URL overrides this, so leave it out when giving a certificate.
-      ...(ca ? { ssl: { ca } } : {}),
     });
     // A pooler closing an idle connection must not take the whole server down.
-    pool.on("error", (e) => console.error("idle database connection lost:", e.message));
+    pool.on("error", (e) =>
+      console.error("idle database connection lost:", describeDbFailure(e)),
+    );
   }
   return pool;
 }

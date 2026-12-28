@@ -13,16 +13,16 @@ Status: **not deployed.** Every step that changes production needs Keith's appro
 
 ## Render environment settings
 
-| Name                    | Value                                                                                          |
-| ----------------------- | ---------------------------------------------------------------------------------------------- |
-| `PRC_DATABASE_URL`      | Session pooler string (port 5432), user `prc_app.<project-ref>`, **no** `sslmode`              |
-| `PRC_DATABASE_CA`       | The whole certificate file. Without it the connection to the database is **not encrypted**     |
-| `PRC_PUBLIC_URL`        | The service's real https address (`https://hlg-professional-revenue-center.onrender.com`)      |
-| `PORT`                  | `4700` (already present)                                                                       |
-| `PRC_BOOTSTRAP_TOKEN`   | 40+ random letters and digits, made in a password manager (not Render's generator: `/` breaks) |
-| `PRC_BOOTSTRAP_EMAIL`   | The first account's email                                                                      |
-| `PRC_BOOTSTRAP_NAME`    | The first account's name                                                                       |
-| `PRC_BOOTSTRAP_PROFILE` | `keith` (later `michelle`)                                                                     |
+| Name                    | Value                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `PRC_DATABASE_URL`      | Session pooler string (port 5432), user `prc_app.<project-ref>`; any `sslmode` is ignored when a certificate is set |
+| `PRC_DATABASE_CA`       | The whole certificate file. Without it the connection to the database is **not encrypted**                          |
+| `PRC_PUBLIC_URL`        | The service's real https address (`https://hlg-professional-revenue-center.onrender.com`)                           |
+| `PORT`                  | `4700` (already present)                                                                                            |
+| `PRC_BOOTSTRAP_TOKEN`   | 40+ random letters and digits, made in a password manager (not Render's generator: `/` breaks)                      |
+| `PRC_BOOTSTRAP_EMAIL`   | The first account's email                                                                                           |
+| `PRC_BOOTSTRAP_NAME`    | The first account's name                                                                                            |
+| `PRC_BOOTSTRAP_PROFILE` | `keith` (later `michelle`)                                                                                          |
 
 ## Deploy and first sign-in
 

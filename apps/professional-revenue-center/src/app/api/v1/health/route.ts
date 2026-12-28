@@ -1,4 +1,4 @@
-import { dbConfigured, pingDb } from "@/lib/db.ts";
+import { dbConfigured, describeDbFailure, pingDb } from "@/lib/db.ts";
 
 export const dynamic = "force-dynamic";
 /** Liveness + database reachability. Exposes no data. */
@@ -19,7 +19,8 @@ export async function GET() {
       service: "professional-revenue-center",
       database: "ok",
     });
-  } catch {
+  } catch (e) {
+    console.error("database health check failed:", describeDbFailure(e));
     return Response.json(
       {
         status: "degraded",
