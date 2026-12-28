@@ -12,6 +12,7 @@ import {
   bodyHash,
 } from "@hl-bos/prc-core";
 import { headers } from "next/headers";
+import { applicationLink, PREPARABLE_STAGES } from "./assisted-application.ts";
 import { asUser, asService } from "./db.ts";
 import {
   acceptInvitation,
@@ -90,6 +91,28 @@ export async function setStatusAction(f: FormData) {
   });
   revalidatePath("/", "layout");
 }
+// The user, not the application, confirms submission on the external site.
+export async function assistedApplicationAction(f: FormData) {
+  const v = await requireViewer(), id = str(f, "id"), intent = str(f, "intent");
+  if (!uuid(id) || str(f, "confirmed") !== "yes" || !["prepare", "submitted"].includes(intent)) return;
+  await asUser(v.userId, async (c) => {
+    const result = await c.query(
+      "select status, application_url, verification_status, dismissed_at, (deadline is not null and deadline < current_date) as past_deadline from prc.opportunities where id=$1 and workspace_id=$2 for update",
+      [id, v.workspaceId],
+    );
+    const o = result.rows[0];
+    if (!o || o.dismissed_at) return;
+    if (intent === "prepare") {
+      if (o.verification_status !== "verified" || o.past_deadline || !applicationLink(o.application_url) ||
+          !(PREPARABLE_STAGES as readonly string[]).includes(o.status)) return;
+      await c.query("update prc.opportunities set status='application_preparing' where id=$1 and workspace_id=$2", [id, v.workspaceId]);
+    } else if (o.status === "application_preparing") {
+      await c.query("update prc.opportunities set status='application_submitted' where id=$1 and workspace_id=$2", [id, v.workspaceId]);
+    }
+  });
+  revalidatePath("/", "layout");
+}
+
 export async function setVerificationAction(f: FormData) {
   const v = await requireViewer(),
     id = str(f, "id"),

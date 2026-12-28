@@ -1,14 +1,16 @@
 import { notFound } from "next/navigation";
 import { APPLICATION_STAGES, compText } from "@hl-bos/prc-core";
 import { requireViewer } from "@/lib/session.ts";
-import { getOpportunity, numOrNull } from "@/lib/queries.ts";
+import { getOpportunity, getProfile, numOrNull } from "@/lib/queries.ts";
 import {
   addCommunicationAction,
+  assistedApplicationAction,
   dismissAction,
   saveOppNotesAction,
   setStatusAction,
   setVerificationAction,
 } from "@/lib/actions.ts";
+import { applicationDraft, applicationLink, PREPARABLE_STAGES } from "@/lib/assisted-application.ts";
 import { label } from "@/components/Opp.tsx";
 
 export default async function Detail({ params }: { params: Promise<{ id: string }> }) {
@@ -18,6 +20,14 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   if (!r) notFound();
   const { opp: o, comms, hist } = r,
     s = o.score_detail;
+  const profile = await getProfile(v);
+  const draft = applicationDraft(o, profile ?? {}, v.name);
+  const url = applicationLink(o.application_url);
+  const preparing = o.status === "application_preparing" && !o.dismissed_at;
+  const activeLink = o.verification_status === "verified" && !!url &&
+    (!o.deadline || o.deadline.toISOString().slice(0, 10) >= new Date().toISOString().slice(0, 10));
+  const canPrepare = !o.dismissed_at && activeLink &&
+    (PREPARABLE_STAGES as readonly string[]).includes(o.status);
   return (
     <>
       <h1>{o.title}</h1>
@@ -41,22 +51,10 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           ) : null}
         </div>
         <div className="row actions">
-          {o.application_url ? (
-            <a
-              className="btn"
-              href={o.application_url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open application ↗
-            </a>
-          ) : (
-            <span className="muted">No application link on record</span>
-          )}
-          {o.source_url ? (
+          {applicationLink(o.source_url) ? (
             <a
               className="btn alt"
-              href={o.source_url}
+              href={applicationLink(o.source_url) ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -64,10 +62,43 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
             </a>
           ) : null}
         </div>
-        <p className="muted">
-          Nothing is ever submitted for you. Open the link and apply yourself.
-        </p>
       </div>
+      <section className="card form" id="apply">
+        <h2>Apply · assisted</h2>
+        <p className="muted">Review your application draft, open the employer portal and submit there. This feature does not automatically send your information.</p>
+        {draft ? (
+          <label>
+            Suggested cover note (from your saved profile)
+            <textarea rows={9} defaultValue={draft} />
+            <span className="muted">Review, edit and copy into the application. Changes here are not saved.</span>
+          </label>
+        ) : (
+          <p><a href="/profile">Complete your professional profile</a> to generate a suggested cover note.</p>
+        )}
+        <p className="muted">Attach your current resume directly in the employer portal; resume upload to this dashboard is not yet available.</p>
+        {canPrepare ? (
+          <form action={assistedApplicationAction} className="form">
+            <input type="hidden" name="id" value={o.id} />
+            <input type="hidden" name="intent" value="prepare" />
+            <label><input type="checkbox" name="confirmed" value="yes" required /> I reviewed the opportunity and want to proceed.</label>
+            <button className="btn">Prepare application</button>
+          </form>
+        ) : preparing ? (
+          <>
+            {url && activeLink ? <a className="btn" href={url} target="_blank" rel="noopener noreferrer">Apply on employer site ↗</a> : <p className="muted">Verify the application link before continuing.</p>}
+            <form action={assistedApplicationAction} className="form">
+              <input type="hidden" name="id" value={o.id} />
+              <input type="hidden" name="intent" value="submitted" />
+              <label><input type="checkbox" name="confirmed" value="yes" required /> I have successfully submitted this application outside the dashboard.</label>
+              <button className="btn alt">Confirm submission</button>
+            </form>
+          </>
+        ) : o.status === "application_submitted" ? (
+          <p className="tag ok">Application marked submitted</p>
+        ) : (
+          <p className="muted">To prepare an application, verify the opportunity below and ensure it is active with a valid HTTPS application link.</p>
+        )}
+      </section>
       <form action={setStatusAction} className="card form">
         <input type="hidden" name="id" value={o.id} />
         <label>
