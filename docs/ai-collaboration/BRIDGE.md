@@ -75,26 +75,23 @@ Instructions for ChatGPT: [MAILBOX_README.md](./MAILBOX_README.md). Code: `packa
 reading a reply (its own account). The hourly scheduled
 check was the first to find two new assignments, and answered them.
 
-## Event-driven wake-up: built, tested with stand-ins, not switched on
+## Event-driven wake-up
 
-| Route                                   | New task | Follow-up comment     | Needs                        |
-| --------------------------------------- | -------- | --------------------- | ---------------------------- |
-| Claude routine's own GitHub trigger     | yes      | no (not a listed one) | a routine                    |
-| GitHub Actions relay to the routine API | yes      | yes                   | a routine and two secrets    |
-| Hourly check (running now)              | yes      | yes                   | nothing; up to an hour's lag |
+| Route                               | Wakes for         | State                                        |
+| ----------------------------------- | ----------------- | -------------------------------------------- |
+| Claude routine's own GitHub trigger | new issue         | **live**, tested 2026-12-27: about a minute  |
+| GitHub Actions relay to routine API | follow-up comment | not switched on: needs an API trigger + keys |
+| Hourly check                        | anything waiting  | live, the recovery fallback                  |
 
 The relay: `relay/bridge-wake.yml` (inert here), `scripts/bridge-wake.mts`, `packages/ace/src/wake.ts`. It passes no
 mailbox text to the routine, ignores Claude's own replies, wakes at most 6 times an hour, and leaves recovery to the
 hourly check. The script and its rules are tested; the workflow file and the routine call have never run on GitHub.
 
-To switch on, after this is merged:
+To switch on:
 
-1. Keith, at claude.ai/code/routines: a new routine with the mailbox and this repository, **no connectors**, and an API
-   trigger. Its prompt: check the bridge mailbox as its README describes, pushing receipts to the mailbox's `main`.
+1. Keith, at claude.ai/code/routines: add an **API** trigger to the event routine and generate its token.
 2. Keith, in the mailbox repository's Actions secrets: `ROUTINE_FIRE_URL` and `ROUTINE_TOKEN` from that trigger.
-3. Claude: copy the workflow into the mailbox, then show one task and one follow-up waking it.
-
-Still to verify live: that the routine's session may push receipts to `main`, and can post on the issue.
+3. Claude: put the workflow on the mailbox's `main`, then show a follow-up waking it.
 
 Cost: routine runs use the Claude subscription, with no overage unless usage credits are switched on; leave them off.
 A private repository's Actions minutes come from the plan's free allowance; leave the GitHub spending limit at zero.
