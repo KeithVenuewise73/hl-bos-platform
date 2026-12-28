@@ -12,9 +12,12 @@ import {
   bodyHash,
 } from "@hl-bos/prc-core";
 import { headers } from "next/headers";
+import { applicationLink, PREPARABLE_STAGES } from "./assisted-application.ts";
 import { asUser, asService } from "./db.ts";
+import { effectiveVerification, OWNER_VERIFIED } from "./verification.ts";
 import {
   acceptInvitation,
+  audit,
   clearFailures,
   login,
   logout,
@@ -85,22 +88,88 @@ export async function setStatusAction(f: FormData) {
     id = str(f, "id"),
     status = str(f, "status");
   if (!uuid(id) || !(APPLICATION_STAGES as readonly string[]).includes(status)) return;
-  await asUser(v.userId, async (c) => {
+  const confirmed = str(f, "confirmed") === "yes";
+  const refused = await asUser(v.userId, async (c) => {
+    const current = (
+      await c.query("select status from prc.opportunities where id=$1 for update", [id])
+    ).rows[0]?.status;
+    // Recording a submission always needs the user's own confirmation, by any route.
+    if (status === "application_submitted" && current !== status && !confirmed)
+      return true;
     await c.query("update prc.opportunities set status=$2 where id=$1", [id, status]);
+    return false;
+  });
+  if (refused) redirect(`/opportunities/${id}?confirm=required#status`);
+  revalidatePath("/", "layout");
+  redirect(`/opportunities/${id}`);
+}
+// The user, not the application, confirms submission on the external site.
+export async function assistedApplicationAction(f: FormData) {
+  const v = await requireViewer(),
+    id = str(f, "id"),
+    intent = str(f, "intent");
+  if (
+    !uuid(id) ||
+    str(f, "confirmed") !== "yes" ||
+    !["prepare", "submitted"].includes(intent)
+  )
+    return;
+  await asUser(v.userId, async (c) => {
+    const result = await c.query(
+      "select status, application_url, verification_status, coalesce(record->>'verification_status' = 'verified', false) as source_said_verified, dismissed_at, (deadline is not null and deadline < current_date) as past_deadline from prc.opportunities where id=$1 and workspace_id=$2 for update",
+      [id, v.workspaceId],
+    );
+    const o = result.rows[0];
+    if (!o || o.dismissed_at) return;
+    if (intent === "prepare") {
+      const ownerConfirmed = await asService(
+        async (s) =>
+          (
+            await s.query(
+              "select 1 from prc.audit_logs where workspace_id=$1 and action=$2 and detail->>'id'=$3 limit 1",
+              [v.workspaceId, OWNER_VERIFIED, id],
+            )
+          ).rows.length > 0,
+      );
+      if (
+        effectiveVerification(
+          o.verification_status,
+          o.source_said_verified,
+          ownerConfirmed,
+        ) !== "verified" ||
+        o.past_deadline ||
+        !applicationLink(o.application_url) ||
+        !(PREPARABLE_STAGES as readonly string[]).includes(o.status)
+      )
+        return;
+      await c.query(
+        "update prc.opportunities set status='application_preparing' where id=$1 and workspace_id=$2",
+        [id, v.workspaceId],
+      );
+    } else if (o.status === "application_preparing") {
+      await c.query(
+        "update prc.opportunities set status='application_submitted' where id=$1 and workspace_id=$2",
+        [id, v.workspaceId],
+      );
+    }
   });
   revalidatePath("/", "layout");
 }
+
 export async function setVerificationAction(f: FormData) {
   const v = await requireViewer(),
     id = str(f, "id"),
     s = str(f, "verification");
   if (!uuid(id) || !["unverified", "verified", "expired", "fraudulent"].includes(s))
     return;
-  await asUser(v.userId, async (c) => {
-    await c.query("update prc.opportunities set verification_status=$2 where id=$1", [
-      id,
-      s,
-    ]);
+  // Service transaction so the change and its audit entry commit together.
+  await asService(async (c) => {
+    const changed = await c.query(
+      "update prc.opportunities set verification_status=$2 where id=$1 and workspace_id=$3",
+      [id, s, v.workspaceId],
+    );
+    if (s === "verified" && changed.rowCount)
+      await audit(c, v.workspaceId, OWNER_VERIFIED, { id, userId: v.userId });
   });
   revalidatePath("/", "layout");
 }

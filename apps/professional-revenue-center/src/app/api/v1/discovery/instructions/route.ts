@@ -29,7 +29,7 @@ export function GET() {
       "The workspace is fixed by the credential; a body workspace_id must match or the row is rejected.",
       "Unknown fields are rejected.",
       "Unknown facts must be omitted, never guessed.",
-      "Imported records start unverified unless verification_status says otherwise.",
+      "Imported records always start unverified. A 'verified' claim is kept as evidence; only the workspace owner can verify.",
     ],
   });
 }
