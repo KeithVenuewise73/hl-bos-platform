@@ -1,13 +1,18 @@
 /** Assisted applications only: no external submission or personal data transfer. */
 export const PREPARABLE_STAGES = [
-  "discovered", "under_review", "qualified", "interested",
+  "discovered",
+  "under_review",
+  "qualified",
+  "interested",
 ] as const;
 
 export function applicationLink(value: string | null | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.href
+      : null;
   } catch {
     return null;
   }
@@ -19,7 +24,8 @@ export function applicationDraft(
   name: string,
 ): string {
   const experience = [profile.headline?.trim(), profile.summary?.trim()]
-    .filter(Boolean).join("\n\n");
+    .filter(Boolean)
+    .join("\n\n");
   if (!experience) return "";
   return [
     `Dear ${opportunity.employer} team,`,

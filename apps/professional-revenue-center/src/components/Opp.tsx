@@ -43,6 +43,9 @@ export function OppCard({ o }: { o: Opp }) {
       </div>
       {o.next_action ? <div className="next">Next: {o.next_action}</div> : null}
       <div className="row actions">
+        {o.application_url ? null : (
+          <span className="muted">No application link on record</span>
+        )}
         <Link className="btn" href={`/opportunities/${o.id}#apply`}>
           Apply / review
         </Link>

@@ -273,9 +273,8 @@ try {
   check(
     "manual opportunity appears in inbox with pay and apply link",
     (await K.locator("main").innerText()).includes("$120,000–$150,000/year") &&
-      (await K.locator("a:has-text('Open application')")
-        .first()
-        .getAttribute("href")) === "https://example.test/apply/123",
+      (await K.locator("a:has-text('Apply / review')").first().getAttribute("href")) !==
+        null,
   );
   await K.locator("a:has-text('Director of Transportation')").first().click();
   await K.waitForURL(/opportunities\//);
@@ -311,6 +310,217 @@ try {
     "Michelle's inbox does not contain Keith's records",
     !(await M.locator("main").innerText()).includes("Acme Freight"),
   );
+
+  // ---- assisted apply, as Keith on an iPhone-sized screen
+  {
+    const phone = await browser.newContext({ ...devices["iPhone 13"] });
+    const P = await phone.newPage();
+    await P.goto(`${BASE}/login`);
+    await P.fill("input[name=email]", kEmail);
+    await P.fill("input[name=password]", PW);
+    await P.click("button:has-text('Sign in')");
+    await P.waitForURL(/dashboard/);
+
+    const addLead = async (employer, link) => {
+      await P.goto(`${BASE}/discover`);
+      await P.locator("summary:has-text('Add an opportunity')").click();
+      await P.fill("input[name=employer]", employer);
+      await P.fill("input[name=title]", `${employer} Manager`);
+      await P.selectOption("select[name=category]", "employment");
+      if (link) await P.fill("input[name=application_url]", link);
+      await P.click("button:has-text('Add to inbox')");
+      await P.waitForURL(/added=1/);
+      await P.locator(`a:has-text('${employer} Manager')`).first().click();
+      await P.waitForURL(/opportunities\//);
+      return P.url().split("#")[0];
+    };
+    const apply = () => P.locator("#apply");
+    const main = () => P.locator("main").innerText();
+    const count = (text, part) => text.split(part).length - 1;
+    const settle = async () => {
+      await P.waitForLoadState("networkidle");
+      await P.waitForTimeout(500);
+    };
+    const verify = async (value) => {
+      await P.selectOption("select[name=verification]", value);
+      await P.click("button:has-text('Save verification')");
+      await settle();
+    };
+    const tickAndClick = async (button) => {
+      await apply().locator("input[name=confirmed]").check();
+      await apply().locator(`button:has-text('${button}')`).click();
+      await settle();
+    };
+    const buttons = (name) => apply().locator(`button:has-text('${name}')`).count();
+    // A hostile client: change the hidden fields and drop the "required" tick box.
+    const forge = async ({ id, intent, ticked }) => {
+      await apply()
+        .locator("form")
+        .first()
+        .evaluate(
+          (form, x) => {
+            if (x.id) form.querySelector("input[name=id]").value = x.id;
+            if (x.intent) form.querySelector("input[name=intent]").value = x.intent;
+            const box = form.querySelector("input[name=confirmed]");
+            box.required = false;
+            box.checked = x.ticked;
+            form.requestSubmit();
+          },
+          { id, intent, ticked },
+        );
+      await settle();
+    };
+
+    await P.goto(`${BASE}/profile`);
+    await P.fill("[name=headline]", "Transportation operations leader");
+    await P.fill("[name=summary]", "Managed regional routing and driver teams.");
+    await P.locator("form:has([name=headline]) button").click();
+    await settle();
+
+    const good = await addLead("Northway", "https://example.test/apply/north");
+    check(
+      "unverified lead: link can be opened to check it, but not prepared",
+      (await apply().locator("a:has-text('to check it')").count()) === 1 &&
+        (await buttons("Prepare application")) === 0,
+    );
+    await verify("verified");
+    check(
+      "cover note uses the saved profile",
+      (await apply().locator("textarea").inputValue()).includes(
+        "Managed regional routing and driver teams.",
+      ),
+    );
+    await apply().locator("button:has-text('Prepare application')").click();
+    await settle();
+    check(
+      "the tick box is required before preparing",
+      (await buttons("Prepare application")) === 1,
+    );
+    await forge({ ticked: false });
+    check(
+      "forged prepare without the confirmation changes nothing",
+      (await main()).includes("No status changes yet."),
+    );
+    await forge({ intent: "submitted", ticked: true });
+    check(
+      "forged 'submitted' before preparing changes nothing",
+      (await main()).includes("No status changes yet."),
+    );
+    await P.goto(good);
+    await tickAndClick("Prepare application");
+    check(
+      "prepared: employer link opens in a new tab",
+      (await apply()
+        .locator("a:has-text('Apply on employer site')")
+        .getAttribute("href")) === "https://example.test/apply/north" &&
+        (await apply()
+          .locator("a:has-text('Apply on employer site')")
+          .getAttribute("target")) === "_blank",
+    );
+    await forge({ ticked: false });
+    check(
+      "forged submission without the confirmation changes nothing",
+      (await buttons("Confirm submission")) === 1,
+    );
+    const w = await P.evaluate(() => [
+      document.documentElement.scrollWidth,
+      window.innerWidth,
+    ]);
+    check("iPhone: apply screen has no sideways scrolling", w[0] <= w[1] + 1, `${w}`);
+    check(
+      "iPhone: apply button is at least 44px tall",
+      (await apply().locator("button:has-text('Confirm submission')").boundingBox())
+        .height >= 44,
+    );
+    if (shots) {
+      await apply().screenshot({ path: path.join(shots, "apply-iphone.png") });
+    }
+    const stale = await phone.newPage();
+    await stale.goto(good);
+    await tickAndClick("Confirm submission");
+    await stale.locator("#apply input[name=confirmed]").check();
+    await stale.locator("#apply button:has-text('Confirm submission')").click();
+    await stale.waitForLoadState("networkidle");
+    await stale.waitForTimeout(500);
+    await stale.close();
+    await P.goto(good);
+    const history = await main();
+    check(
+      "history shows each step exactly once, even after a repeat from a stale tab",
+      count(history, "Discovered → Application preparing") === 1 &&
+        count(history, "Application preparing → Application submitted") === 1 &&
+        history.includes("Application marked submitted"),
+      history.slice(-400),
+    );
+
+    const other = await addLead("Southgate", "https://example.test/apply/south");
+    await verify("verified");
+    const target = await addLead("Eastline", "https://example.test/apply/east");
+    await verify("verified");
+    await M.goto(`${BASE}/discover`);
+    check(
+      "Michelle's workspace does not show Keith's leads",
+      !(await M.locator("main").innerText()).includes("Southgate"),
+    );
+    // Michelle gets a lead of her own, then points its form at Keith's lead.
+    await M.locator("summary:has-text('Add an opportunity')").click();
+    await M.fill("input[name=employer]", "Mapleview");
+    await M.fill("input[name=title]", "Mapleview Coordinator");
+    await M.selectOption("select[name=category]", { index: 0 });
+    await M.fill("input[name=application_url]", "https://example.test/apply/maple");
+    await M.click("button:has-text('Add to inbox')");
+    await M.waitForURL(/added=1/);
+    await M.locator("a:has-text('Mapleview Coordinator')").first().click();
+    await M.waitForURL(/opportunities\//);
+    await M.selectOption("select[name=verification]", "verified");
+    await M.click("button:has-text('Save verification')");
+    await M.locator("#apply button:has-text('Prepare application')").waitFor();
+    await M.locator("#apply form").evaluate((form, id) => {
+      form.querySelector("input[name=id]").value = id;
+      form.querySelector("input[name=confirmed]").checked = true;
+      form.requestSubmit();
+    }, other.split("/").pop());
+    await M.waitForLoadState("networkidle");
+    await M.waitForTimeout(500);
+    await P.goto(other);
+    check(
+      "Michelle's forged request cannot change Keith's lead",
+      (await main()).includes("No status changes yet."),
+    );
+
+    await P.goto(target);
+    await P.click("button:has-text('Dismiss')");
+    await settle();
+    check("dismissed lead cannot be prepared", (await buttons("Prepare")) === 0);
+    await P.goto(other);
+    await verify("expired");
+    check("expired lead cannot be prepared", (await buttons("Prepare")) === 0);
+    await P.goto(target);
+    await P.click("button:has-text('Restore to inbox')");
+    await settle();
+    await verify("fraudulent");
+    check(
+      "fraudulent lead: no link, nothing to prepare",
+      (await apply().locator("a").count()) === 0 && (await buttons("Prepare")) === 0,
+    );
+
+    await addLead("Nolink", "");
+    await verify("verified");
+    check(
+      "lead with no link cannot be prepared and says why",
+      (await buttons("Prepare")) === 0 &&
+        (await apply().innerText()).includes("No application link on record."),
+    );
+    await addLead("Plainhttp", "http://example.test/apply/plain");
+    await verify("verified");
+    check(
+      "plain http link is not opened or prepared, and says why",
+      (await buttons("Prepare")) === 0 &&
+        (await apply().locator("a[href^='http://']").count()) === 0 &&
+        (await apply().innerText()).includes("not a secure https address"),
+    );
+    await phone.close();
+  }
 
   // ---- import: JSON preview, commit, repeat, CSV
   await K.goto(`${BASE}/import`);
