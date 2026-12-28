@@ -1,4 +1,4 @@
-/* global setTimeout, document, window */
+/* global setTimeout, document, window, Buffer */
 // End-to-end browser test for the Professional Revenue Center, against a real PostgreSQL
 // (PRC_DATABASE_URL) and the production build (`pnpm build` first). Starts its own server.
 // Chromium + Playwright come from the environment (not a repo dependency).
@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { tinyPdf } from "../src/test/pdf.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = path.join(here, "..");
@@ -314,6 +315,129 @@ try {
       (await K.locator("main").innerText()).includes("Application submitted"),
   );
   check("Michelle cannot open Keith's opportunity", await denied(M, oppUrl));
+
+  // ---- private résumé, approved facts, saved cover letter (synthetic data only)
+  const pdf = (text) => ({
+    name: "Synthetic Resume.pdf",
+    mimeType: "application/pdf",
+    buffer: tinyPdf([text]),
+  });
+  const FACT =
+    "Managed transportation contracts and carrier routing for a regional freight fleet.";
+  const upload = async (page, file, result) => {
+    await page.goto(`${BASE}/profile`);
+    await page.setInputFiles("input[name=resume]", file);
+    await page.click("#resume button:has-text('résumé')");
+    await page.waitForURL(new RegExp(`resume=${result}(#|$)`));
+  };
+  const main = (page) => page.locator("main").innerText();
+  await upload(
+    K,
+    { name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") },
+    "not-pdf",
+  );
+  check("a file that is not a PDF is refused", (await main(K)).includes("not a PDF"));
+  await upload(
+    K,
+    {
+      ...pdf("x"),
+      buffer: Buffer.concat([Buffer.from("%PDF-"), Buffer.alloc(5_300_000)]),
+    },
+    "too-large",
+  );
+  check("an oversize file is refused", (await main(K)).includes("larger than 5 MB"));
+  await upload(K, pdf(FACT), "saved");
+  check(
+    "upload shows file name and version",
+    (await main(K)).includes("Synthetic Resume.pdf") &&
+      (await main(K)).includes("Version 1"),
+  );
+  const file = await K.request.get(`${BASE}/profile/resume?download=1`);
+  check(
+    "owner downloads the exact file, uncached",
+    file.status() === 200 &&
+      (await file.body()).equals(tinyPdf([FACT])) &&
+      file.headers()["content-disposition"].startsWith("attachment") &&
+      file.headers()["cache-control"].includes("no-store"),
+  );
+  check(
+    "signed-out download is refused",
+    (await fetch(`${BASE}/profile/resume`)).status === 401,
+  );
+  check(
+    "other workspace gets nothing, whatever it asks for",
+    (await M.request.get(`${BASE}/profile/resume?workspace=k-${tag}`)).status() === 404,
+  );
+  await M.goto(`${BASE}/profile`);
+  check(
+    "other workspace does not see the file",
+    !(await main(M)).includes("Synthetic Resume"),
+  );
+  check(
+    "nothing is a fact until ticked",
+    (await main(K)).includes("None approved yet."),
+  );
+  await K.check(`#facts input[name=fact][value="${FACT}"]`);
+  await K.click("button:has-text('Approve ticked facts')");
+  await K.locator("#facts li:has-text('Managed transportation')").waitFor();
+  check("ticked suggestion becomes an approved fact", true);
+
+  await K.goto(oppUrl);
+  await K.click("button:has-text('Draft a cover letter')");
+  const box = K.locator("textarea[name=body]");
+  await box.waitFor();
+  check(
+    "letter is drafted from the approved fact",
+    (await box.inputValue()).includes(FACT) &&
+      (await main(K)).includes("Draft: not approved"),
+  );
+  await box.fill("Dear team,\n\nMy own edited words.");
+  await K.click("button:has-text('Save and approve')");
+  await K.locator("text=Saved, but not approved").waitFor();
+  check(
+    "approval needs the fact check box",
+    (await main(K)).includes("Draft: not approved"),
+  );
+  await K.check("#apply input[name=reviewed]");
+  await K.click("button:has-text('Save and approve')");
+  await K.locator("#apply .tag.ok:has-text('Approved by you')").waitFor();
+  await K.goto(oppUrl);
+  check(
+    "edited letter and approval persist",
+    (await box.inputValue()).includes("My own edited words.") &&
+      (await main(K)).includes("Approved by you"),
+  );
+  await upload(K, pdf(`${FACT} Updated.`), "saved");
+  check("replacing bumps the version", (await main(K)).includes("Version 2"));
+  await K.goto(oppUrl);
+  check(
+    "letter is flagged after the résumé changes",
+    (await main(K)).includes("résumé changed") &&
+      (await main(K)).includes("Draft: not approved"),
+  );
+  await K.setViewportSize({ width: 390, height: 844 });
+  for (const [name, url] of [
+    ["letter", oppUrl],
+    ["profile", `${BASE}/profile`],
+  ]) {
+    await K.goto(url);
+    check(
+      `${name} page fits a phone screen`,
+      await K.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    );
+    if (shots)
+      await K.screenshot({ path: `${shots}/${name}-phone.png`, fullPage: true });
+  }
+  await K.setViewportSize({ width: 1280, height: 900 });
+  await K.check("#resume input[name=confirmed]");
+  await K.click("button:has-text('Delete résumé')");
+  await K.waitForURL(/resume=deleted/);
+  check(
+    "deleted file is gone",
+    (await K.request.get(`${BASE}/profile/resume`)).status() === 404,
+  );
+  await upload(K, pdf(FACT), "saved");
+  check("version numbers are not reused", (await main(K)).includes("Version 3"));
   await M.goto(`${BASE}/discover`);
   check(
     "Michelle's inbox does not contain Keith's records",
@@ -364,8 +488,7 @@ try {
     // A hostile client: change the hidden fields and drop the "required" tick box.
     const forge = async ({ id, intent, ticked }) => {
       await apply()
-        .locator("form")
-        .first()
+        .locator("form:has(input[name=intent])")
         .evaluate(
           (form, x) => {
             if (x.id) form.querySelector("input[name=id]").value = x.id;
@@ -393,11 +516,14 @@ try {
         (await buttons("Prepare application")) === 0,
     );
     await verify("verified");
+    await apply().locator("button:has-text('Draft a cover letter')").click();
+    await apply().locator("textarea[name=body]").waitFor();
+    const drafted = await apply().locator("textarea[name=body]").inputValue();
     check(
-      "cover note uses the saved profile",
-      (await apply().locator("textarea").inputValue()).includes(
-        "Managed regional routing and driver teams.",
-      ),
+      "cover letter uses approved facts, not pasted profile text",
+      drafted.includes("Managed transportation contracts") &&
+        !drafted.includes("Managed regional routing and driver teams."),
+      drafted,
     );
     await apply().locator("button:has-text('Prepare application')").click();
     await settle();
@@ -484,7 +610,7 @@ try {
     await M.selectOption("select[name=verification]", "verified");
     await M.click("button:has-text('Save verification')");
     await M.locator("#apply button:has-text('Prepare application')").waitFor();
-    await M.locator("#apply form").evaluate((form, id) => {
+    await M.locator("#apply form:has(input[name=intent])").evaluate((form, id) => {
       form.querySelector("input[name=id]").value = id;
       form.querySelector("input[name=confirmed]").checked = true;
       form.requestSubmit();

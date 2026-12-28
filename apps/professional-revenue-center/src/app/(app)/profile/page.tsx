@@ -1,10 +1,18 @@
 import { requireViewer } from "@/lib/session.ts";
 import { getProfile } from "@/lib/queries.ts";
 import { saveProfileAction } from "@/lib/actions.ts";
+import { resumeData } from "@/lib/resume-store.ts";
+import { ResumePanel } from "@/components/ResumePanel.tsx";
 
-export default async function Profile() {
+export default async function Profile({
+  searchParams,
+}: {
+  searchParams: Promise<{ resume?: string }>;
+}) {
   const v = await requireViewer(),
-    p = await getProfile(v);
+    p = await getProfile(v),
+    documents = await resumeData(v),
+    { resume } = await searchParams;
   return (
     <>
       <h1>Professional profile</h1>
@@ -12,6 +20,7 @@ export default async function Profile() {
         Only what you write here is used. Nothing is assumed about your degrees,
         certifications, dates or experience: confirm and expand it yourself.
       </p>
+      <ResumePanel data={documents} result={resume} />
       <form action={saveProfileAction} className="card form">
         <label>
           Name

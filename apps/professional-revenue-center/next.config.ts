@@ -16,6 +16,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   transpilePackages: ["@hl-bos/prc-core"],
+  // Room for a 5 MB résumé upload; the action enforces the file limit itself.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   headers() {
     return Promise.resolve([
       {
