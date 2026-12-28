@@ -10,6 +10,7 @@ import {
 import { asService, getPool } from "./db.ts";
 import { audit, newToken, sha256 } from "./auth.ts";
 import { prefsFor } from "./scoring-prefs.ts";
+import { importedVerification } from "./verification.ts";
 
 const CREDENTIAL_PREFIX = "prc_live_";
 
@@ -22,7 +23,13 @@ async function insertOpportunity(
   kind: string,
   now: Date,
 ) {
-  const score = scoreOpportunity(rec, prefsFor(kind), { now, fingerprint: fp });
+  // `record` below keeps what the source claimed; the row and its score do not rely on it.
+  const verification = importedVerification(rec.verification_status);
+  const score = scoreOpportunity(
+    { ...rec, verification_status: verification },
+    prefsFor(kind),
+    { now, fingerprint: fp },
+  );
   const fit = rec.fit_score ?? score.score;
   const { rows } = await c.query(
     `insert into prc.opportunities (workspace_id,batch_id,external_source_id,fingerprint,employer,title,category,description,source_url,application_url,location,work_mode,employment_type,posted_at,deadline,comp_min,comp_max,comp_unit,verification_status,fit_score,score_detail,priority,next_action,record)
@@ -46,7 +53,7 @@ async function insertOpportunity(
       rec.comp_min ?? null,
       rec.comp_max ?? null,
       rec.comp_unit,
-      rec.verification_status,
+      verification,
       fit,
       JSON.stringify(score),
       rec.priority ??

@@ -285,6 +285,15 @@ try {
   );
   await K.selectOption("select[name=status]", "application_submitted");
   await K.click("button:has-text('Update status')");
+  await K.locator("#status .notice.err").waitFor();
+  check(
+    "status dropdown cannot record a submission without the confirmation",
+    (await K.locator("main").innerText()).includes("No status changes yet."),
+  );
+  await K.selectOption("select[name=status]", "application_submitted");
+  await K.check("#status input[name=confirmed]");
+  await K.click("button:has-text('Update status')");
+  await K.waitForURL((u) => !u.search.includes("confirm"));
   await K.waitForLoadState("networkidle");
   check(
     "status change recorded in history",
@@ -519,7 +528,105 @@ try {
         (await apply().locator("a[href^='http://']").count()) === 0 &&
         (await apply().innerText()).includes("not a secure https address"),
     );
+    // ---- past deadline
+    await P.goto(`${BASE}/discover`);
+    await P.locator("summary:has-text('Add an opportunity')").click();
+    await P.fill("input[name=employer]", "Lapsed");
+    await P.fill("input[name=title]", "Lapsed Manager");
+    await P.selectOption("select[name=category]", "employment");
+    await P.fill("input[name=application_url]", "https://example.test/apply/late");
+    await P.fill("input[name=deadline]", "2020-01-31");
+    await P.click("button:has-text('Add to inbox')");
+    await P.waitForURL(/added=1/);
+    await P.locator("a:has-text('Lapsed Manager')").first().click();
+    await P.waitForURL(/opportunities\//);
+    const late = P.url().split("#")[0];
+    await verify("verified");
+    check(
+      "past deadline: verified lead with a good link still cannot be prepared",
+      (await main()).includes("Deadline 2020-01-31") &&
+        (await buttons("Prepare")) === 0,
+    );
+    // The server must refuse too: borrow a prepare form and aim it at the lapsed lead.
+    const open = await addLead("Westfield", "https://example.test/apply/west");
+    await verify("verified");
+    await forge({ id: late.split("/").pop(), ticked: true });
+    await P.goto(late);
+    check(
+      "past deadline: forged prepare changes nothing",
+      (await main()).includes("No status changes yet."),
+    );
+
+    // ---- the status form cannot be forged into an unconfirmed submission
+    await P.goto(open);
+    await P.locator("#status").evaluate((form) => {
+      form.querySelector("select[name=status]").value = "application_submitted";
+      form.querySelector("input[name=confirmed]").value = "no";
+      form.querySelector("input[name=confirmed]").checked = true;
+      form.requestSubmit();
+    });
+    await settle();
+    await P.goto(open);
+    check(
+      "forged status request without a real confirmation changes nothing",
+      (await main()).includes("No status changes yet."),
+    );
     await phone.close();
+  }
+
+  // ---- a source saying "verified" is not the owner's verification
+  {
+    await K.goto(`${BASE}/import`);
+    await K.fill(
+      "textarea[name=data]",
+      JSON.stringify([
+        {
+          external_source_id: `claim-${tag}`,
+          employer: "Claimed",
+          title: "Claimed Verified Role",
+          category: "employment",
+          verification_status: "verified",
+          application_url: "https://example.test/apply/claimed",
+        },
+      ]),
+    );
+    await K.selectOption("select[name=format]", "json");
+    await K.click("button:has-text('Import')");
+    await K.locator(".notice:has-text('Imported')").waitFor();
+    const sql = (q) =>
+      execFileSync("psql", [env.PRC_DATABASE_URL, "-tAc", q], {
+        encoding: "utf8",
+      }).trim();
+    const where = `external_source_id='claim-${tag}'`;
+    check(
+      "import claiming verified is stored unverified, claim kept as evidence",
+      sql(
+        `select verification_status || ' ' || (record->>'verification_status') from prc.opportunities where ${where}`,
+      ) === "unverified verified",
+    );
+    const id = sql(`select id from prc.opportunities where ${where}`);
+    const url = `${BASE}/opportunities/${id}`;
+    const prepare = () =>
+      K.locator("#apply button:has-text('Prepare application')").count();
+
+    // A row written by the code before this change.
+    sql(`update prc.opportunities set verification_status='verified' where ${where}`);
+    await K.goto(url);
+    check(
+      "existing imported 'verified' row cannot be prepared until the owner checks",
+      (await prepare()) === 0 &&
+        (await K.locator("main").innerText()).includes("That is not your check"),
+    );
+    check(
+      "and is not silently rewritten",
+      sql(`select verification_status from prc.opportunities where ${where}`) ===
+        "verified",
+    );
+    await K.selectOption("select[name=verification]", "verified");
+    await K.click("button:has-text('Save verification')");
+    await K.locator("#apply button:has-text('Prepare application')").waitFor();
+    check("owner's own verification enables Apply", (await prepare()) === 1);
+    check("Michelle cannot open the imported lead", await denied(M, url));
   }
 
   // ---- import: JSON preview, commit, repeat, CSV

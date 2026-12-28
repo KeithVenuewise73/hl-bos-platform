@@ -17,9 +17,16 @@ import {
 } from "@/lib/assisted-application.ts";
 import { label } from "@/components/Opp.tsx";
 
-export default async function Detail({ params }: { params: Promise<{ id: string }> }) {
+export default async function Detail({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ confirm?: string }>;
+}) {
   const v = await requireViewer(),
-    { id } = await params;
+    { id } = await params,
+    { confirm } = await searchParams;
   const r = await getOpportunity(v, id);
   if (!r) notFound();
   const { opp: o, comms, hist } = r,
@@ -72,6 +79,12 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           ) : null}
         </div>
       </div>
+      {o.source_said_verified && o.verification_status === "unverified" ? (
+        <p className="notice">
+          The discovery source called this verified. That is not your check: open it,
+          then save your own verification below.
+        </p>
+      ) : null}
       <section className="card form" id="apply">
         <h2>Apply · assisted</h2>
         <p className="muted">
@@ -146,8 +159,14 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           </p>
         )}
       </section>
-      <form action={setStatusAction} className="card form">
+      <form action={setStatusAction} className="card form" id="status">
         <input type="hidden" name="id" value={o.id} />
+        {confirm === "required" && o.status !== "application_submitted" ? (
+          <p className="notice err">
+            Status not changed. To record a submission, tick the box below to confirm
+            you submitted it yourself.
+          </p>
+        ) : null}
         <label>
           Status
           <select name="status" defaultValue={o.status}>
@@ -158,6 +177,13 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
             ))}
           </select>
         </label>
+        {o.status !== "application_submitted" ? (
+          <label className="check">
+            <input type="checkbox" name="confirmed" value="yes" /> I submitted this
+            application myself on the employer&rsquo;s site (required only for
+            &ldquo;Application submitted&rdquo;).
+          </label>
+        ) : null}
         <button className="btn">Update status</button>
       </form>
       <form action={setVerificationAction} className="card form">

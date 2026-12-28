@@ -1,4 +1,5 @@
-import { asUser } from "./db.ts";
+import { asService, asUser } from "./db.ts";
+import { effectiveVerification, OWNER_VERIFIED } from "./verification.ts";
 import { summarize, STAGE_GROUPS, type RevenueRecord } from "@hl-bos/prc-core";
 import type { Viewer } from "./auth-types.ts";
 
@@ -22,7 +23,9 @@ export interface Opp {
       reason: string;
     }[];
   } | null;
+  /** Effective value: see `verification.ts`. */
   verification_status: string;
+  source_said_verified: boolean;
   comp_min: string | null;
   comp_max: string | null;
   comp_unit: string;
@@ -40,8 +43,35 @@ export interface Opp {
   posted_at?: Date | null;
 }
 const COLS =
-  "id,employer,title,category,status,priority,fit_score,score_detail,verification_status,comp_min,comp_max,comp_unit,work_mode,location,deadline,application_url,source_url,next_action,created_at";
+  "id,employer,title,category,status,priority,fit_score,score_detail,verification_status,comp_min,comp_max,comp_unit,work_mode,location,deadline,application_url,source_url,next_action,created_at,coalesce(record->>'verification_status' = 'verified', false) as source_said_verified";
 export const numOrNull = (v: string | null) => (v === null ? null : Number(v));
+
+/** Replace each stored verification with what it is actually worth. */
+async function withOwnerVerification<T extends Opp>(
+  v: Viewer,
+  rows: T[],
+): Promise<T[]> {
+  if (!rows.some((o) => o.source_said_verified)) return rows;
+  const confirmed = await asService(
+    async (c) =>
+      new Set<string>(
+        (
+          await c.query(
+            "select detail->>'id' as id from prc.audit_logs where workspace_id=$1 and action=$2",
+            [v.workspaceId, OWNER_VERIFIED],
+          )
+        ).rows.map((r) => r.id as string),
+      ),
+  );
+  return rows.map((o) => ({
+    ...o,
+    verification_status: effectiveVerification(
+      o.verification_status,
+      o.source_said_verified,
+      confirmed.has(o.id),
+    ),
+  }));
+}
 
 export async function listOpportunities(
   v: Viewer,
@@ -74,7 +104,7 @@ export async function listOpportunities(
       `select ${COLS} from prc.opportunities where ${w.join(" and ")} order by (priority in ('urgent','high')) desc nulls last, fit_score desc nulls last, created_at desc limit 300`,
       p,
     );
-    return r.rows;
+    return withOwnerVerification(v, r.rows);
   });
 }
 export async function getOpportunity(v: Viewer, id: string) {
@@ -93,7 +123,8 @@ export async function getOpportunity(v: Viewer, id: string) {
       "select from_status,to_status,note,created_at from prc.opportunity_status_history where opportunity_id=$1 order by created_at desc",
       [id],
     );
-    return { opp: o.rows[0], comms: comms.rows, hist: hist.rows };
+    const [opp] = await withOwnerVerification(v, o.rows);
+    return { opp: opp!, comms: comms.rows, hist: hist.rows };
   });
 }
 
@@ -133,11 +164,14 @@ export const toRecords = (rows: RevRow[]): RevenueRecord[] =>
 
 export async function dashboard(v: Viewer) {
   return asUser(v.userId, async (c) => {
-    const opps = (
-      await c.query<Opp & { is_seed: boolean }>(
-        `select ${COLS}, coalesce((record->>'seed')::boolean, false) as is_seed from prc.opportunities where dismissed_at is null`,
-      )
-    ).rows;
+    const opps = await withOwnerVerification(
+      v,
+      (
+        await c.query<Opp & { is_seed: boolean }>(
+          `select ${COLS}, coalesce((record->>'seed')::boolean, false) as is_seed from prc.opportunities where dismissed_at is null`,
+        )
+      ).rows,
+    );
     const eng = (
       await c.query(
         "select id,network,topic,stage,accepted_rate_cents,proposed_rate_cents,recruiter,updated_at from prc.consulting_engagements where stage not in ('closed','not_selected') order by updated_at desc",
@@ -297,7 +331,6 @@ export async function getPrefs(v: Viewer) {
   );
 }
 export async function listCredentials(v: Viewer) {
-  const { asService } = await import("./db.ts");
   return asService(
     async (c) =>
       (
