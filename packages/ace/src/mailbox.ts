@@ -84,16 +84,21 @@ export const hashOf = (p: Post): string =>
     .update(`${p.title ?? ""}\n${p.body.replaceAll("\r\n", "\n").trim()}`)
     .digest("hex");
 
+// ChatGPT writes the marker both as FOLLOW-UP and as [FOLLOW-UP].
+const FOLLOW_UP = /^\s*(?:\[FOLLOW-UP\]|FOLLOW-UP\b)/i;
+
 export const isAssignment = (p: Post): boolean =>
   !p.body.includes(MARK) &&
-  (p.commentId ? /^\s*FOLLOW-UP\b/i.test(p.body) : /^\s*\[TASK\]/i.test(p.title ?? ""));
+  (p.commentId ? FOLLOW_UP.test(p.body) : /^\s*\[TASK\]/i.test(p.title ?? ""));
 
 /** The `Action:` line. Two different ones are treated as none. */
 export function actionIn(body: string): string | undefined {
   const found = new Set(
-    [...body.matchAll(/^[ \t]*\**Action\**[ \t]*:[ \t]*\**[ \t]*([A-Za-z_]+)/gim)].map(
-      (m) => m[1]!.toLowerCase(),
-    ),
+    [
+      ...body.matchAll(
+        /^[ \t]*(?:\[?FOLLOW-UP\]?[ \t:—-]*)?\**Action\**[ \t]*:[ \t]*\**[ \t]*([A-Za-z_]+)/gim,
+      ),
+    ].map((m) => m[1]!.toLowerCase()),
   );
   return found.size === 1 ? [...found][0] : undefined;
 }

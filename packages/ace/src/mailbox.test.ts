@@ -167,6 +167,14 @@ describe("the GitHub mailbox", () => {
     expect(f.comments).toHaveLength(1);
   });
 
+  it("accepts a bracketed follow-up with its action on the same line", async () => {
+    const f = fakeGitHub();
+    f.task(1, "Action: research\nWhere?");
+    f.say(1, "[FOLLOW-UP] Action: planning — one more thing");
+    const { new: found } = await box(f).scan();
+    expect(found[1]).toMatchObject({ action: "planning", mayStart: true });
+  });
+
   it("reads the Action line however it is emphasised", () => {
     expect(actionIn("**Action:** Code_on_branch")).toBe("code_on_branch");
     expect(actionIn("no action here")).toBeUndefined();

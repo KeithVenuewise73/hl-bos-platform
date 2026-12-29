@@ -28,9 +28,13 @@ const endpoint = (status = 200) => {
 describe("waking Claude", () => {
   it("wakes for a new task and for a follow-up, passing none of its words on", async () => {
     const e = endpoint();
-    for (const event of [task, comment("FOLLOW-UP\nsecret words")])
+    for (const event of [
+      task,
+      comment("FOLLOW-UP\nsecret words"),
+      comment("[FOLLOW-UP] secret words"),
+    ])
       expect(await wake(event, ["keith"], 0, routine, e.send)).toBe("woken");
-    expect(e.calls).toHaveLength(2);
+    expect(e.calls).toHaveLength(3);
     expect(e.calls[1]!.body).not.toContain("secret words");
   });
 

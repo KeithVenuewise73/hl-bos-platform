@@ -20,7 +20,8 @@ jobs:
     if: >-
       github.event.sender.login == 'KeithVenuewise73' &&
       !github.event.issue.pull_request &&
-      startsWith(github.event.comment.body, 'FOLLOW-UP')
+      (startsWith(github.event.comment.body, 'FOLLOW-UP') ||
+      startsWith(github.event.comment.body, '[FOLLOW-UP]'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
