@@ -4,6 +4,7 @@ import {
   removeFactAction,
   uploadResumeAction,
 } from "@/lib/resume-actions.ts";
+import { PdfInput } from "@/components/PdfInput.tsx";
 import { factSuggestions, MAX_FACT } from "@/lib/resume.ts";
 import type { resumeData } from "@/lib/resume-store.ts";
 
@@ -14,6 +15,7 @@ const RESULTS: Record<string, [boolean, string]> = {
     "Résumé saved. No text could be read from it (it may be a scan), so type your facts below.",
   ],
   deleted: [true, "Résumé deleted."],
+  off: [false, "Not saved: résumé upload is not switched on yet."],
   empty: [false, "Choose a PDF file first."],
   "too-large": [false, "Not saved: the file is larger than 5 MB."],
   "not-pdf": [false, "Not saved: that file is not a PDF."],
@@ -52,7 +54,12 @@ export function ResumePanel({
           any outside service from here.
         </p>
         {message ? (
-          <p className={`notice${message[0] ? "" : " err"}`}>{message[1]}</p>
+          <p
+            className={`notice${message[0] ? "" : " err"}`}
+            role={message[0] ? "status" : "alert"}
+          >
+            {message[1]}
+          </p>
         ) : null}
         {file ? (
           <>
@@ -80,7 +87,7 @@ export function ResumePanel({
         <form action={uploadResumeAction} className="form">
           <label>
             {file ? "Replace with a new PDF" : "Choose your résumé PDF"}
-            <input type="file" name="resume" accept="application/pdf,.pdf" required />
+            <PdfInput />
           </label>
           <button className="btn">{file ? "Replace résumé" : "Upload résumé"}</button>
         </form>
@@ -109,7 +116,9 @@ export function ResumePanel({
               ) : null}
               <form action={removeFactAction}>
                 <input type="hidden" name="id" value={f.id} />
-                <button className="btn alt">Remove</button>
+                <button className="btn alt" aria-label={`Remove fact: ${f.fact}`}>
+                  Remove
+                </button>
               </form>
             </li>
           ))}

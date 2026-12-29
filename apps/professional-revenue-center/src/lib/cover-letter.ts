@@ -4,30 +4,45 @@
  * user's facts. Nothing from its description is ever copied into the letter.
  */
 const STOP = new Set(
-  "about after also and any are because been being both but can company could each experience from have into more most must our over role should some such team than that the their them then there these they this those through under using very was were what when where which while who will with within work working would years you your ability candidate including required requirements responsibilities strong preferred skills".split(
+  "all new etc join help need looking ideal ensure role roles about after also and any are because been being both but can company could each experience from have into more most must our over role should some such team than that the their them then there these they this those through under using very was were what when where which while who will with within work working would years you your ability candidate including required requirements responsibilities strong preferred skills".split(
     " ",
   ),
 );
+/** "managed", "managing" and "management" count as one word; so do "route" and "routing". */
+const stem = (w: string) =>
+  w
+    .replace(/(?<=.{4})(ments?|ings?|ers?|ed|es|s)$/, "")
+    .replace(/(?<=.{3})e$/, "")
+    .replace(/([bdgmnprt])\1$/, "$1");
+
+/** Stem to the word as written, so that what matched can be read back. */
 const words = (s: string) =>
-  new Set(
+  new Map(
     (s.toLowerCase().match(/[a-z][a-z+#-]{2,}/g) ?? [])
-      .map((w) => w.replace(/(?<=[a-z]{3})s$/, ""))
-      .filter((w) => !STOP.has(w)),
+      .filter((w) => !STOP.has(w))
+      .map((w) => [stem(w), w]),
   );
 
+/** Best first. A word the job title uses counts twice. */
 export function rankFacts(
   facts: readonly string[],
-  listing: string,
+  title: string,
+  description = "",
   limit = 3,
 ): { fact: string; shared: string[] }[] {
-  const wanted = words(listing);
+  const inTitle = words(title),
+    wanted = words(`${title} ${description}`);
   return facts
-    .map((fact, i) => ({
-      fact,
-      i,
-      shared: [...words(fact)].filter((w) => wanted.has(w)),
-    }))
-    .sort((a, b) => b.shared.length - a.shared.length || a.i - b.i)
+    .map((fact, i) => {
+      const hits = [...words(fact)].filter(([k]) => wanted.has(k));
+      return {
+        fact,
+        i,
+        score: hits.reduce((n, [k]) => n + (inTitle.has(k) ? 2 : 1), 0),
+        shared: hits.map(([, w]) => w),
+      };
+    })
+    .sort((a, b) => b.score - a.score || a.i - b.i)
     .slice(0, limit)
     .map(({ fact, shared }) => ({ fact, shared }));
 }
@@ -43,9 +58,11 @@ export function composeLetter(a: {
   facts: readonly string[];
 }): { body: string; factsUsed: string[]; matched: boolean } | null {
   if (!a.facts.length) return null;
-  const picked = rankFacts(a.facts, `${a.title} ${a.description ?? ""}`);
-  const matched = picked.some((p) => p.shared.length > 0);
-  const factsUsed = picked.map((p) => p.fact);
+  const ranked = rankFacts(a.facts, a.title, a.description ?? "");
+  const related = ranked.filter((p) => p.shared.length > 0);
+  const matched = related.length > 0;
+  // Never pad the "relate most directly" list with facts that do not relate.
+  const factsUsed = (matched ? related : ranked).map((p) => p.fact);
   const employer = oneLine(a.employer),
     title = oneLine(a.title);
   const lead = matched
@@ -53,7 +70,7 @@ export function composeLetter(a: {
     : "A few points from my background:";
   const body = [
     `Dear ${employer} hiring team,`,
-    `I am applying for the ${title} position.`,
+    `I am applying for the ${title} position at ${employer}.`,
     `${lead}\n${factsUsed.map((f) => `• ${f}`).join("\n")}`,
     `I would welcome a conversation about your priorities for this position and where I can contribute.`,
     `Sincerely,\n${oneLine(a.name)}`,

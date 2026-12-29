@@ -17,10 +17,19 @@ describe("cover letter", () => {
       facts,
     })!;
     expect(r.matched).toBe(true);
-    expect(r.factsUsed.slice(0, 2).sort()).toEqual([facts[1], facts[2]].sort());
-    expect(r.factsUsed).toHaveLength(3);
+    expect([...r.factsUsed].sort()).toEqual([facts[1], facts[2]].sort());
+    expect(r.body).not.toContain(facts[0]!);
     expect(r.body).not.toContain(facts[3]!);
     expect(r.body).toContain("Transport Director");
+  });
+  it("matches word forms and lets the job title count for more", () => {
+    const r = composeLetter({
+      ...base,
+      title: "Dispatch Manager",
+      description: "Onboarding and guides.",
+      facts: [facts[3]!, facts[2]!, "Managed dispatch for a night shift."],
+    })!;
+    expect(r.factsUsed[0]).toBe("Managed dispatch for a night shift.");
   });
   it("copies nothing from the listing description, including instructions", () => {
     const r = composeLetter({

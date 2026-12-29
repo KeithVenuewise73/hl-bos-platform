@@ -337,14 +337,30 @@ try {
     "not-pdf",
   );
   check("a file that is not a PDF is refused", (await main(K)).includes("not a PDF"));
-  await upload(
-    K,
-    {
-      ...pdf("x"),
-      buffer: Buffer.concat([Buffer.from("%PDF-"), Buffer.alloc(5_300_000)]),
-    },
-    "too-large",
+  await K.goto(`${BASE}/profile`);
+  await K.setInputFiles("input[name=resume]", {
+    ...pdf("x"),
+    buffer: Buffer.concat([Buffer.from("%PDF-"), Buffer.alloc(7_000_000)]),
+  });
+  check(
+    "the browser stops a very large file before it is sent",
+    await K.locator("input[name=resume]").evaluate(
+      (e) =>
+        e.validationMessage.includes("larger than 5 MB") && !e.form.checkValidity(),
+    ),
   );
+  // With the browser's own check switched off, the server still refuses.
+  const unchecked = async (file) => {
+    await K.goto(`${BASE}/profile`);
+    await K.setInputFiles("input[name=resume]", file);
+    await K.locator("input[name=resume]").evaluate((e) => e.setCustomValidity(""));
+    await K.click("#resume button:has-text('résumé')");
+    await K.waitForURL(/resume=too-large(#|$)/);
+  };
+  await unchecked({
+    ...pdf("x"),
+    buffer: Buffer.concat([Buffer.from("%PDF-"), Buffer.alloc(5_300_000)]),
+  });
   check("an oversize file is refused", (await main(K)).includes("larger than 5 MB"));
   await upload(K, pdf(FACT), "saved");
   check(
@@ -407,6 +423,28 @@ try {
     (await box.inputValue()).includes("My own edited words.") &&
       (await main(K)).includes("Approved by you"),
   );
+  // Withdrawing a fact the letter states withdraws the approval.
+  await box.fill(`Dear team,\n\n${FACT}`);
+  await K.check("#apply input[name=reviewed]");
+  await K.click("button:has-text('Save and approve')");
+  await K.locator("#apply .tag.ok:has-text('Approved by you')").waitFor();
+  await K.goto(`${BASE}/profile`);
+  await K.click(`button[aria-label="Remove fact: ${FACT}"]`);
+  await K.locator("#facts li:has-text('None approved yet.')").waitFor();
+  await K.goto(oppUrl);
+  check(
+    "removing a fact the letter states withdraws approval",
+    (await main(K)).includes("a fact you have removed") &&
+      (await main(K)).includes("Draft: not approved"),
+  );
+  await K.goto(`${BASE}/profile`);
+  await K.check(`#facts input[name=fact][value="${FACT}"]`);
+  await K.click("button:has-text('Approve ticked facts')");
+  await K.locator("#facts li:has-text('Managed transportation')").waitFor();
+  await K.goto(oppUrl);
+  await K.check("#apply input[name=reviewed]");
+  await K.click("button:has-text('Save and approve')");
+  await K.locator("#apply .tag.ok:has-text('Approved by you')").waitFor();
   await upload(K, pdf(`${FACT} Updated.`), "saved");
   check("replacing bumps the version", (await main(K)).includes("Version 2"));
   await K.goto(oppUrl);

@@ -6,6 +6,7 @@ import { asService, asUser } from "./db.ts";
 import { audit } from "./auth.ts";
 import { requireViewer } from "./session.ts";
 import { composeLetter } from "./cover-letter.ts";
+import { resumeData } from "./resume-store.ts";
 import {
   extractText,
   MAX_FACT,
@@ -27,6 +28,8 @@ function done(path: string, result: string): never {
 
 export async function uploadResumeAction(f: FormData) {
   const v = await requireViewer();
+  // Without the migration there is nowhere to put it; the page says so.
+  if (!(await resumeData(v))) done("/profile", "off");
   const file = f.get("resume");
   if (!(file instanceof File) || !file.size) done("/profile", "empty");
   if (file.size > MAX_RESUME_BYTES) done("/profile", "too-large");
@@ -74,7 +77,8 @@ export async function approveFactsAction(f: FormData) {
     .map((x) => String(x).replace(/\s+/g, " ").trim())
     .filter((x) => x && x.length <= MAX_FACT)
     .slice(0, 40);
-  const version = Number(str(f, "version")) || null;
+  const given = str(f, "version");
+  const version = /^[1-9]\d{0,8}$/.test(given) ? Number(given) : null;
   await asUser(v.userId, async (c) => {
     for (const fact of chosen)
       await c.query(
@@ -89,12 +93,20 @@ export async function removeFactAction(f: FormData) {
   const v = await requireViewer(),
     id = str(f, "id");
   if (!uuid(id)) return;
-  await asUser(v.userId, (c) =>
-    c.query("delete from prc.resume_facts where id=$1 and workspace_id=$2", [
-      id,
-      v.workspaceId,
-    ]),
-  );
+  await asUser(v.userId, async (c) => {
+    const gone = (
+      await c.query<{ fact: string }>(
+        "delete from prc.resume_facts where id=$1 and workspace_id=$2 returning fact",
+        [id, v.workspaceId],
+      )
+    ).rows[0]?.fact;
+    // A letter that states a withdrawn fact is no longer approved.
+    if (gone)
+      await c.query(
+        "update prc.cover_letters set approved_at=null where workspace_id=$1 and approved_at is not null and (strpos(body,$2)>0 or facts_used @> jsonb_build_array($2::text))",
+        [v.workspaceId, gone],
+      );
+  });
   revalidatePath("/", "layout");
 }
 

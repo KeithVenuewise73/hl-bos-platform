@@ -20,6 +20,10 @@ export function LetterPanel({
   const { resume, facts, letter } = data;
   const file = resume?.filename ? resume : null;
   const changed = letter && letter.resume_version !== (file?.version ?? null);
+  const approved = new Set(facts.map((x) => x.fact));
+  const withdrawn = letter?.facts_used.some(
+    (x) => !approved.has(x) && letter.body.includes(x),
+  );
   return (
     <div className="form">
       <h3>Cover letter</h3>
@@ -47,6 +51,12 @@ export function LetterPanel({
               facts again.
             </p>
           ) : null}
+          {withdrawn ? (
+            <p className="notice">
+              This letter still states a fact you have removed. Edit it out or draft
+              again.
+            </p>
+          ) : null}
           <form action={saveLetterAction} className="form">
             <input type="hidden" name="id" value={opportunityId} />
             <label>
@@ -61,7 +71,7 @@ export function LetterPanel({
               />
             </label>
             {unticked ? (
-              <p className="notice err">
+              <p className="notice err" role="alert">
                 Saved, but not approved. Tick the box below to approve it.
               </p>
             ) : null}

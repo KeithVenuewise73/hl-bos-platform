@@ -1,5 +1,7 @@
 /** The private résumé: what may be stored, and what may be read out of it. */
-export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+import { MAX_RESUME_BYTES } from "./resume-limits.ts";
+
+export { MAX_RESUME_BYTES };
 const MAX_TEXT = 60_000;
 const MAX_PAGES = 15;
 export const MAX_FACT = 600;
