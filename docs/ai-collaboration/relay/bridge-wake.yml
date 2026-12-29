@@ -2,8 +2,7 @@
 # repository, with the two ROUTINE_ secrets set there. See docs/ai-collaboration/BRIDGE.md.
 name: Wake Claude
 on:
-  issues:
-    types: [opened]
+  # New issues are not listed: the Claude routine's own GitHub trigger already wakes for them.
   issue_comment:
     types: [created]
 
@@ -21,8 +20,8 @@ jobs:
     if: >-
       github.event.sender.login == 'KeithVenuewise73' &&
       !github.event.issue.pull_request &&
-      ((github.event_name == 'issues' && startsWith(github.event.issue.title, '[TASK]')) ||
-      (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, 'FOLLOW-UP')))
+      (startsWith(github.event.comment.body, 'FOLLOW-UP') ||
+      startsWith(github.event.comment.body, '[FOLLOW-UP]'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
