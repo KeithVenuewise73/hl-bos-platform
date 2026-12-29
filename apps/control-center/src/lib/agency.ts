@@ -55,9 +55,16 @@ export async function run(
   }
 }
 
+const lookalikes = (r: ImportReport) => {
+  const d = r.possibleDuplicates ?? [];
+  return d.length
+    ? ` Check for duplicates, nothing was merged: ${d.slice(0, 5).join("; ")}${d.length > 5 ? `; and ${d.length - 5} more` : ""}.`
+    : "";
+};
+
 const describe = (r: ImportReport, dry: boolean) =>
   `${dry ? "Check only, nothing saved. " : ""}${r.created} new compan${r.created === 1 ? "y" : "ies"}, ${r.matchedExisting} already on file, ` +
-  `${r.skipped} skipped, ${r.contactsAdded} contacts added${r.contactsSuppressed ? `, ${r.contactsSuppressed} skipped as unsubscribed` : ""}.`;
+  `${r.skipped} skipped, ${r.contactsAdded} contacts added${r.contactsSuppressed ? `, ${r.contactsSuppressed} skipped as unsubscribed` : ""}.${lookalikes(r)}`;
 
 export function importCsv(
   repo: AgencyRepository,
@@ -86,6 +93,10 @@ export function importCsv(
             contactsAdded: tot.contactsAdded + r.contactsAdded,
             contactsSuppressed: tot.contactsSuppressed + r.contactsSuppressed,
             factsAdded: tot.factsAdded + r.factsAdded,
+            possibleDuplicates: [
+              ...(tot.possibleDuplicates ?? []),
+              ...(r.possibleDuplicates ?? []),
+            ],
           }
         : r;
     }
