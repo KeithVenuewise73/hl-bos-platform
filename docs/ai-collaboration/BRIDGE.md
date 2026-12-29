@@ -105,5 +105,6 @@ request activity; this has not been confirmed with OpenAI or tried, and it would
 receipts. It refuses a public repository, refuses verification or a passed gate without evidence, and leaves the page
 alone when nothing but the time changed, so its date is that of the last change. Code: `portfolio.ts`, `publish.ts`.
 
-Phase 2, not built: a portfolio section in `/ace` reading the same file through the console's GitHub access, with no
-second copy of the data.
+Phase 2, first slice: a Portfolio card in `/ace` reads the same file through the console's GitHub token on each visit
+(`portfolio-view.ts`), with no second copy. It flags a task whose evidence pull request has merged while the record says
+otherwise; it does not change the record. It does not read any host, so deployment status is only what is recorded.
