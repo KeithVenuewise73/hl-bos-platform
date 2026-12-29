@@ -12,6 +12,7 @@ import {
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { Suspense } from "react";
 
 import {
   assignAction,
@@ -30,6 +31,7 @@ import {
   vendorAction,
 } from "@/actions/ace";
 import { Banner, btn, primary } from "@/components/agency-ui";
+import { PortfolioPanel } from "@/components/portfolio-panel";
 import { C, input } from "@/components/presence-style";
 import { Card, Empty, Row } from "@/components/ui";
 import { FileAceRepository } from "@/lib/ace-store";
@@ -197,6 +199,10 @@ export default async function AcePage({
       {!v.auditIntact ? (
         <Banner err="The history log has been altered outside this console. Do not rely on it." />
       ) : null}
+
+      <Suspense fallback={<p style={small}>Reading the portfolio from GitHub…</p>}>
+        <PortfolioPanel />
+      </Suspense>
 
       <Card
         title={v.stop.active ? "Emergency stop is ON" : "Emergency stop"}
