@@ -78,9 +78,7 @@ async function act(page, fn) {
     timeout: 30000,
   });
   await fn();
-  // The reply streams: it has only started when the response arrives. Wait for all of
-  // it, or a slow machine reads the page as it was before the action.
-  await (await posted).finished();
+  await posted;
   await page.waitForLoadState("load");
   await page.waitForTimeout(400);
 }
@@ -202,6 +200,11 @@ function loadPlaywright() {
       "goblue26",
       [varsityGame],
     );
+    // The page redraws after the reply starts; give it time on a slow machine. If the
+    // text never appears, the check below still fails.
+    await owner
+      .waitForSelector("text=the team now sees 1 game", { timeout: 15000 })
+      .catch(() => {});
     check(
       "the page says the team now sees 1 game",
       (await owner.textContent("body")).includes("the team now sees 1 game"),
@@ -391,6 +394,14 @@ function loadPlaywright() {
     await owner.goto(`${BASE}/galleries/${varsity.id}`);
     await act(owner, () => owner.click("text=Switch the link back on"));
     await act(owner, () => owner.click("text=Make a new link"));
+    // As above: wait for the new link to be on the page before reading it.
+    await owner
+      .waitForFunction(
+        (old) => document.querySelector("[data-testid=gallery-link]")?.value !== old,
+        varsity.link,
+        { timeout: 15000 },
+      )
+      .catch(() => {});
     const fresh = await owner.inputValue("[data-testid=gallery-link]");
     await parent.goto(varsity.link);
     check(
