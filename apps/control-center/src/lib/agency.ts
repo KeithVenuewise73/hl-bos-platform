@@ -9,6 +9,7 @@ import {
   createDraft,
   decideDraft,
   disqualify,
+  importRecruitCsv,
   loadFmcsa,
   logReply,
   markSent,
@@ -17,6 +18,7 @@ import {
   recordUnsubscribe,
   scoreAll,
   verifyFact,
+  verifyHiring,
   type AgencyRepository,
   type AgencyState,
   type Ctx,
@@ -113,6 +115,51 @@ export function importCsv(
         : "",
     ].filter(Boolean);
     return [describe(tot!, dry), ...notes].join(" ");
+  });
+}
+
+/** Load the recruitment research queue. Nothing is contacted and nothing is marked verified. */
+export function importRecruits(
+  repo: AgencyRepository,
+  text: string,
+  dry: boolean,
+): Promise<Outcome> {
+  return run(repo, (s, c) => {
+    const work: AgencyState = dry ? structuredClone(s) : s;
+    const r = importRecruitCsv(work, text, c);
+    const notes = [
+      r.skipped.length
+        ? ` Skipped: ${r.skipped
+            .slice(0, 5)
+            .map((x) => `line ${x.line} (${x.reason})`)
+            .join("; ")}.`
+        : "",
+      r.possibleDuplicates.length
+        ? ` Check for duplicates, nothing was merged: ${r.possibleDuplicates.slice(0, 5).join("; ")}.`
+        : "",
+      r.heldElsewhere.length
+        ? ` ${r.heldElsewhere.length} already belong to another division and stay there.`
+        : "",
+      r.ignoredColumns.length
+        ? ` Columns not used: ${r.ignoredColumns.join(", ")}.`
+        : "",
+    ].join("");
+    return `${dry ? "Check only, nothing saved. " : ""}${r.added} carriers added to the queue, ${r.alreadyQueued} already in it.${notes}`;
+  });
+}
+
+export function recordHiringCheck(
+  repo: AgencyRepository,
+  dotNumber: string,
+  url: string,
+): Promise<Outcome> {
+  return run(repo, (s, c) => {
+    const rec = Object.values(s.recruiting ?? {}).find(
+      (r) => r.dotNumber === dotNumber.trim(),
+    );
+    if (!rec) throw new Error("No carrier in the queue has that DOT number.");
+    verifyHiring(s, rec.companyId, url.trim(), c);
+    return "Recorded. The carrier now shows as hiring checked.";
   });
 }
 

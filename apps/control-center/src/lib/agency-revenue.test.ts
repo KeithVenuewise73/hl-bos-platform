@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 
-import { MemoryRepository, type AiProvider } from "@hl-bos/agency-os";
+import {
+  MemoryRepository,
+  applyImport,
+  createOpportunity,
+  emptyState,
+  type AiProvider,
+} from "@hl-bos/agency-os";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -314,5 +320,42 @@ describe("manual entry and research notes", () => {
       /Meeting brief/,
     );
     expect((await assistCompany(repo, id, "bogus", undefined)).ok).toBe(false);
+  });
+});
+
+describe("recruitment legal hold", () => {
+  it("records no recruitment money, by pipeline or by platform", async () => {
+    const s = emptyState();
+    let n = 0;
+    const c = { now: () => new Date("2026-12-30"), newId: () => `h${++n}`, actor: "t" };
+    applyImport(
+      s,
+      [{ legalName: "Sample Freight", identifiers: [], facts: [] }],
+      "x",
+      c,
+    );
+    const companyId = s.companies[0]!.id;
+    const recruit = createOpportunity(
+      s,
+      { companyId, pipeline: "hscs_driver_recruitment" },
+      c,
+    );
+    const consult = createOpportunity(s, { companyId, pipeline: "hscs_consulting" }, c);
+    const repo = new MemoryRepository(s);
+    for (const [opportunityId, platform] of [
+      [recruit, "agency_os"],
+      [consult, "driver_recruitment"],
+    ] as const) {
+      const r = await revenue.money(repo, {
+        opportunityId,
+        kind: "invoiced",
+        billing: "placement_fee",
+        dollars: "500",
+        platform,
+        ref: "INV-1",
+      });
+      expect(r.message).toMatch(/legal hold/);
+    }
+    expect((await repo.load()).revenue ?? []).toHaveLength(0);
   });
 });

@@ -181,6 +181,8 @@ export interface AgencyState {
   events: AuditEvent[];
   opportunities?: Opportunity[];
   revenue?: RevenueEntry[];
+  /** Driver-recruitment research queue, by company id. Employers only. See recruitment.ts. */
+  recruiting?: Record<string, import("./recruitment.ts").RecruitRecord>;
   aiUsage?: AiUsage[];
   /** AI employee work: queued, running, awaiting approval, done. See agents.ts. */
   agentTasks?: import("./agents.ts").AgentTask[];
