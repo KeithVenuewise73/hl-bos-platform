@@ -105,5 +105,35 @@ request activity; this has not been confirmed with OpenAI or tried, and it would
 receipts. It refuses a public repository, refuses verification or a passed gate without evidence, and leaves the page
 alone when nothing but the time changed, so its date is that of the last change. Code: `portfolio.ts`, `publish.ts`.
 
-Phase 2, not built: a portfolio section in `/ace` reading the same file through the console's GitHub access, with no
-second copy of the data.
+Phase 2, first slice: a Portfolio card in `/ace` reads the same file through the console's GitHub token on each visit
+(`portfolio-view.ts`), with no second copy. It flags a task whose evidence pull request has merged while the record says
+otherwise; it does not change the record. It does not read any host, so deployment status is only what is recorded.
+
+## The execution loop
+
+A task in `portfolio.json` may carry a `loop` (`packages/ace/src/loop.ts`): stage, who has it, failures, next action and
+every event with its evidence. `node scripts/loop.mts` is the only writer; a state edited by hand is refused.
+
+assigned → implementing → in_review → (correcting → in_review) → approved_for_release → awaiting_acceptance → complete
+
+- A repeated event id changes nothing, so a retried or restarted run is safe.
+- Three failed tests or reviews put the task in the exception queue. So does nothing else.
+- `owner_gate` holds a decision for Keith; clearing it needs evidence that the decision happened. The record is not
+  itself an approval.
+- A task reads `verified` only when its loop is `complete`.
+- Nothing here wakes anyone. Wake-ups remain the native new-issue event and the hourly check.
+
+## Delivering discovery results to the Professional Revenue Center
+
+`node scripts/discovery-sync.mts <run.json> [--commit]` sends one discovery run to the existing
+`POST /api/v1/discovery/import`, one workspace at a time, previewing unless `--commit` is given.
+
+- `run.json`: `{"source": "...", "lanes": {"keith": [records], "michelle": [records]}}`. Records use the import API's v1
+  shape (`/api/v1/discovery/instructions`) and need `external_source_id`. This is the shape the client accepts; the
+  ChatGPT discovery task does not produce it until told to.
+- Each lane needs its own credential, issued by that workspace's owner on the Settings page, and its workspace id. They
+  are read from the environment and never written to a file or the mailbox.
+- The same file sent twice is a replay. A credential from the wrong workspace is rejected by the server.
+- It searches for nothing, applies to nothing, contacts no one and schedules nothing.
+
+Without a credential, the signed-in **Import** page already takes the same records as a pasted JSON array.

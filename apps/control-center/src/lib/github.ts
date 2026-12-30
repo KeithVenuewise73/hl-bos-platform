@@ -70,6 +70,14 @@ async function gh<T>(path: string, tk: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** A GET with the console's token, or null when GitHub is not connected. */
+export async function githubReader(): Promise<
+  ((path: string) => Promise<unknown>) | null
+> {
+  const tk = await token();
+  return tk ? (path) => gh<unknown>(path, tk) : null;
+}
+
 export async function githubState(slug: string | null): Promise<GitHubState> {
   const tk = await token();
   if (!tk) {
