@@ -76,15 +76,21 @@ export async function PortfolioPanel() {
     p.tasks.filter((t) => t.blocker).map((t) => ({ p, t })),
   );
 
+  const queued = projects.flatMap((p) =>
+    p.tasks
+      .filter((t) => t.loop && ["exception", "owner_gate"].includes(t.loop.stage))
+      .map((t) => ({ p, t })),
+  );
+
   return (
     <Card
       title="Portfolio"
       sub={`Read from GitHub ${when(view.readAt)}. Record last changed: ${view.recordChangedAt ? when(view.recordChangedAt) : "unknown"}. Deployment status is not read from any host.`}
     >
-      {view.unchecked ? (
+      {view.unknown.length ? (
         <p style={small}>
-          {view.unchecked} pull request link(s) could not be checked, so their state is
-          unknown.
+          {view.unknown.length} pull request link(s) could not be checked, so their
+          state is unknown.
         </p>
       ) : null}
 
@@ -113,6 +119,14 @@ export async function PortfolioPanel() {
           ))}
         </details>
       ) : null}
+
+      <h3 style={head}>Exception queue</h3>
+      {queued.length === 0 ? <Empty>Empty.</Empty> : null}
+      {queued.map(({ p, t }) => (
+        <p key={`${p.name}/${t.title}`} style={{ ...small, ...item }}>
+          {p.name}: {t.title}. {words(t.loop!.stage)}: {t.loop!.nextAction}
+        </p>
+      ))}
 
       <h3 style={head}>Blocked</h3>
       {blocked.length === 0 ? <Empty>Nothing recorded.</Empty> : null}
@@ -146,6 +160,18 @@ export async function PortfolioPanel() {
                     <Out href={issue(t.issue)}>{`Mailbox #${t.issue}`}</Out>
                   ) : null}
                 </p>
+                {t.loop ? (
+                  <p style={small}>
+                    Loop: {words(t.loop.stage)}, with {t.loop.owner}.{" "}
+                    {t.loop.nextAction}
+                    {t.loop.history.length
+                      ? ` Last: ${when(t.loop.history.at(-1)!.at)}, ${t.loop.history.at(-1)!.note}`
+                      : ""}
+                  </p>
+                ) : null}
+                {t.evidence && view.unknown.includes(t.evidence) ? (
+                  <p style={small}>Evidence not checked: state unknown.</p>
+                ) : null}
                 {stale ? <p style={{ ...small, color: "#d29922" }}>{stale}</p> : null}
               </div>
             );

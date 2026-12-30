@@ -13,11 +13,15 @@ export interface PortfolioView {
   needsOwner: { number: number; title: string }[];
   /** Keyed by the evidence link: the date its pull request merged. */
   merged: Record<string, string>;
-  /** Evidence pull requests GitHub would not show. Their state is unknown, not unmerged. */
-  unchecked: number;
+  /** Evidence links not checked: refused by GitHub or over the limit. Unknown, which is not "unmerged". */
+  unknown: string[];
   recordChangedAt?: string;
   readAt: string;
 }
+
+export const MAX_PULL_CHECKS = 30;
+const PARALLEL_CHECKS = 4;
+const MAX_ISSUE_PAGES = 3;
 
 const PULL = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/pull\/(\d+)\/?$/;
 
@@ -37,32 +41,41 @@ export async function readPortfolio(
   );
   const data = check(JSON.parse(new TextDecoder().decode(bytes)) as Portfolio);
 
+  // Open issues only: a closed one is history (still on the issue itself and the dashboard page), not a wait.
   const needsOwner: PortfolioView["needsOwner"] = [];
-  for (let page = 1; ; page++) {
+  for (let page = 1; page <= MAX_ISSUE_PAGES; page++) {
     const rows = (await get(
-      `/repos/${repo}/issues?state=all&labels=status%3Aneeds-owner&per_page=100&page=${page}`,
+      `/repos/${repo}/issues?state=open&labels=status%3Aneeds-owner&per_page=100&page=${page}`,
     )) as { number: number; title: string; pull_request?: unknown }[];
     for (const i of rows)
       if (!i.pull_request) needsOwner.push({ number: i.number, title: i.title });
     if (rows.length < 100) break;
   }
 
-  const links = new Set(
-    data.projects.flatMap((p) => p.tasks.flatMap((t) => t.evidence ?? [])),
-  );
+  // One request per pull request however many tasks cite it, a bounded number in all, a few at a time.
+  const links = new Map<string, string[]>();
+  for (const link of data.projects.flatMap((p) =>
+    p.tasks.flatMap((t) => t.evidence ?? []),
+  )) {
+    const m = PULL.exec(link);
+    if (!m) continue;
+    const path = `/repos/${m[1]}/pulls/${m[2]}`;
+    links.set(path, [...new Set([...(links.get(path) ?? []), link])]);
+  }
+  const queue = [...links].slice(0, MAX_PULL_CHECKS);
   const merged: PortfolioView["merged"] = {};
-  let unchecked = 0;
+  const unknown = [...links].slice(MAX_PULL_CHECKS).flatMap(([, l]) => l);
   await Promise.all(
-    [...links].map(async (link) => {
-      const m = PULL.exec(link);
-      if (!m) return;
-      try {
-        const pr = (await get(`/repos/${m[1]}/pulls/${m[2]}`)) as {
-          merged_at: string | null;
-        };
-        if (pr.merged_at) merged[link] = pr.merged_at.slice(0, 10);
-      } catch {
-        unchecked++;
+    Array.from({ length: PARALLEL_CHECKS }, async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        const [path, cited] = next;
+        try {
+          const pr = (await get(path)) as { merged_at: string | null };
+          if (pr.merged_at)
+            for (const l of cited) merged[l] = pr.merged_at.slice(0, 10);
+        } catch {
+          unknown.push(...cited);
+        }
       }
     }),
   );
@@ -76,7 +89,7 @@ export async function readPortfolio(
     data,
     needsOwner,
     merged,
-    unchecked,
+    unknown,
     ...(recordChangedAt ? { recordChangedAt } : {}),
     readAt: now.toISOString(),
   };

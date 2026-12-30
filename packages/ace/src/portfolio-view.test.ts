@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { outOfDate, readPortfolio, type GitHubGet } from "./portfolio-view.ts";
+import {
+  MAX_PULL_CHECKS,
+  outOfDate,
+  readPortfolio,
+  type GitHubGet,
+} from "./portfolio-view.ts";
 import type { PortfolioTask } from "./portfolio.ts";
 
 const pull = (n: number) => `https://github.com/k/code/pull/${n}`;
@@ -49,13 +54,30 @@ describe("the console's portfolio", () => {
   it("flags a merged pull request without promoting the task", async () => {
     const tasks = [1, 2, 9].map((n) => task({ evidence: pull(n) }));
     const view = await read(github({ tasks }));
-    expect(view.unchecked).toBe(1);
+    expect(view.unknown).toEqual([pull(9)]);
     expect(tasks.map((t) => outOfDate(t, view.merged))).toEqual([
       expect.stringContaining("#1 merged on 2026-01-02"),
       undefined,
       undefined,
     ]);
     expect(view.data.projects[0]!.tasks[0]!.state).toBe("in_review");
+  });
+
+  it("asks only for open issues, and each pull request once, within the limit", async () => {
+    const seen: string[] = [];
+    const tasks = [
+      ...Array.from({ length: MAX_PULL_CHECKS + 5 }, (_, i) =>
+        task({ evidence: pull(i + 1) }),
+      ),
+      task({ evidence: pull(1) }),
+    ];
+    const inner = github({ tasks });
+    const view = await read((path) => (seen.push(path), inner(path)));
+    expect(seen.filter((p) => p.includes("/issues?"))).toEqual([
+      expect.stringContaining("state=open"),
+    ]);
+    expect(seen.filter((p) => p.includes("/pulls/"))).toHaveLength(MAX_PULL_CHECKS);
+    expect(view.unknown).toContain(pull(MAX_PULL_CHECKS + 5));
   });
 
   it("says nothing about a verified task", () => {

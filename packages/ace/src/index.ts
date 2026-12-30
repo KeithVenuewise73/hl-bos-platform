@@ -22,3 +22,5 @@ export * from "./wake.ts";
 export * from "./portfolio.ts";
 export * from "./publish.ts";
 export * from "./portfolio-view.ts";
+export * from "./loop.ts";
+export * from "./discovery-sync.ts";
