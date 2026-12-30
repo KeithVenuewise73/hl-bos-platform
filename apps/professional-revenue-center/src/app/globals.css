@@ -448,3 +448,9 @@ td {
     position: static;
   }
 }
+.file {
+  overflow-wrap: anywhere;
+}
+input[type="file"] {
+  max-width: 100%;
+}

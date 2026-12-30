@@ -5,7 +5,15 @@ import {
   STAGE_GROUPS,
 } from "@hl-bos/prc-core";
 import { requireViewer } from "@/lib/session.ts";
-import { listOpportunities } from "@/lib/queries.ts";
+import { descriptions, listOpportunities } from "@/lib/queries.ts";
+import { resumeData } from "@/lib/resume-store.ts";
+import {
+  byCoverage,
+  coverage,
+  inFamily,
+  searchPlan,
+  type Coverage,
+} from "@/lib/fit.ts";
 import { createOpportunityAction } from "@/lib/actions.ts";
 import { OppCard, label } from "@/components/Opp.tsx";
 
@@ -19,11 +27,34 @@ export default async function Discover({
   const sections = DASHBOARD_SECTIONS[v.kind];
   const sec = sections.find((s) => s.key === sp["section"]);
   const showClosed = sp["view"] === "dismissed";
-  const rows = await listOpportunities(v, {
+  const found = await listOpportunities(v, {
     ...(sec ? { category: sec.categories } : {}),
     ...(sp["q"] ? { q: sp["q"] } : {}),
     ...(showClosed ? { dismissed: true } : { statuses: [...STAGE_GROUPS.inbox] }),
   });
+  const families = searchPlan(v.kind);
+  const family = families.find((f) => f.key === sp["family"]);
+  const inView = family
+    ? found.filter((o) => inFamily(o.title, family.key, v.kind))
+    : found;
+  const facts = (await resumeData(v))?.facts.map((f) => f.fact) ?? [];
+  const covered = new Map<string, Coverage>();
+  if (facts.length) {
+    const text = await descriptions(
+      v,
+      inView.map((o) => o.id),
+    );
+    for (const o of inView) covered.set(o.id, coverage(text.get(o.id) ?? null, facts));
+  }
+  const byFacts = sp["order"] === "facts" && facts.length > 0;
+  const rows = byFacts ? byCoverage(inView, (o) => covered.get(o.id) ?? null) : inView;
+  const fitLine = (id: string) => {
+    if (!facts.length) return undefined;
+    const c = covered.get(id);
+    return c
+      ? `Approved facts relate to ${c.related} of ${c.total} requirements${c.check ? `; ${c.check} to check yourself` : ""}`
+      : "Fit to your facts unknown: no requirements stated";
+  };
   return (
     <>
       <h1>Discover</h1>
@@ -44,6 +75,20 @@ export default async function Discover({
             </option>
           ))}
         </select>
+        <select name="family" defaultValue={family?.key ?? ""} aria-label="Role family">
+          <option value="">All role families</option>
+          {families.map((f) => (
+            <option key={f.key} value={f.key}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+        {facts.length ? (
+          <select name="order" defaultValue={sp["order"] ?? ""} aria-label="Order">
+            <option value="">Order: fit score</option>
+            <option value="facts">Order: my approved facts</option>
+          </select>
+        ) : null}
         <select name="view" defaultValue={sp["view"] ?? ""} aria-label="View">
           <option value="">Inbox</option>
           <option value="dismissed">Dismissed</option>
@@ -55,7 +100,7 @@ export default async function Discover({
         records stay unverified until you check them.
       </p>
       {rows.map((o) => (
-        <OppCard key={o.id} o={o} />
+        <OppCard key={o.id} o={o} {...(fitLine(o.id) ? { fit: fitLine(o.id)! } : {})} />
       ))}
       {!rows.length ? (
         <p className="card">
@@ -64,6 +109,20 @@ export default async function Discover({
           shown unless it is real data you or an authorized discovery source supplied.
         </p>
       ) : null}
+      <details className="card">
+        <summary>What to search for</summary>
+        <p className="muted">
+          Nothing here searches the web for you. These are the terms an authorized
+          discovery source reads, or that you can paste into a job board.
+        </p>
+        <ul className="list">
+          {families.map((f) => (
+            <li key={f.key}>
+              <b>{f.label}:</b> {f.terms.join(", ")}
+            </li>
+          ))}
+        </ul>
+      </details>
       <details className="card">
         <summary>Add an opportunity by hand</summary>
         <form action={createOpportunityAction} className="form">

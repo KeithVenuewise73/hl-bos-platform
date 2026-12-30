@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { APPLICATION_STAGES, compText } from "@hl-bos/prc-core";
 import { requireViewer } from "@/lib/session.ts";
-import { getOpportunity, getProfile, numOrNull } from "@/lib/queries.ts";
+import { getOpportunity, numOrNull } from "@/lib/queries.ts";
 import {
   addCommunicationAction,
   assistedApplicationAction,
@@ -10,12 +10,11 @@ import {
   setStatusAction,
   setVerificationAction,
 } from "@/lib/actions.ts";
-import {
-  applicationDraft,
-  applicationLink,
-  PREPARABLE_STAGES,
-} from "@/lib/assisted-application.ts";
+import { applicationLink, PREPARABLE_STAGES } from "@/lib/assisted-application.ts";
 import { label } from "@/components/Opp.tsx";
+import { LetterPanel } from "@/components/LetterPanel.tsx";
+import { resumeData } from "@/lib/resume-store.ts";
+import { FitPanel } from "@/components/FitPanel.tsx";
 
 export default async function Detail({
   params,
@@ -31,8 +30,7 @@ export default async function Detail({
   if (!r) notFound();
   const { opp: o, comms, hist } = r,
     s = o.score_detail;
-  const profile = await getProfile(v);
-  const draft = applicationDraft(o, profile ?? {}, v.name);
+  const documents = await resumeData(v, o.id);
   const url = applicationLink(o.application_url);
   const preparing = o.status === "application_preparing" && !o.dismissed_at;
   const activeLink =
@@ -85,30 +83,22 @@ export default async function Detail({
           then save your own verification below.
         </p>
       ) : null}
+      <FitPanel
+        kind={v.kind}
+        title={o.title}
+        description={o.description ?? null}
+        verification={o.verification_status}
+        facts={documents?.facts.map((f) => f.fact) ?? null}
+      />
       <section className="card form" id="apply">
         <h2>Apply · assisted</h2>
         <p className="muted">
-          Review your application draft, open the employer portal and submit there. This
+          Review your cover letter, open the employer portal and submit there. This
           feature does not automatically send your information.
         </p>
-        {draft ? (
-          <label>
-            Suggested cover note (from your saved profile)
-            <textarea rows={9} defaultValue={draft} />
-            <span className="muted">
-              Review, edit and copy into the application. Changes here are not saved.
-            </span>
-          </label>
-        ) : (
-          <p>
-            <a href="/profile">Complete your professional profile</a> to generate a
-            suggested cover note.
-          </p>
-        )}
-        <p className="muted">
-          Attach your current resume directly in the employer portal; resume upload to
-          this dashboard is not yet available.
-        </p>
+        {o.verification_status !== "fraudulent" ? (
+          <LetterPanel data={documents} opportunityId={o.id} problem={confirm} />
+        ) : null}
         {!preparing && url && o.verification_status !== "fraudulent" ? (
           <a className="btn alt" href={url} target="_blank" rel="noopener noreferrer">
             Open application page to check it ↗

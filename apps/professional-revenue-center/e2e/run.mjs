@@ -1,4 +1,4 @@
-/* global setTimeout, document, window */
+/* global setTimeout, document, window, Buffer */
 // End-to-end browser test for the Professional Revenue Center, against a real PostgreSQL
 // (PRC_DATABASE_URL) and the production build (`pnpm build` first). Starts its own server.
 // Chromium + Playwright come from the environment (not a repo dependency).
@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { tinyPdf } from "../src/test/pdf.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = path.join(here, "..");
@@ -21,7 +22,7 @@ const shots = process.argv.includes("--shots")
   ? process.argv[process.argv.indexOf("--shots") + 1]
   : null;
 if (shots) mkdirSync(shots, { recursive: true });
-const env = { ...process.env, PRC_PUBLIC_URL: BASE };
+const env = { ...process.env, PRC_PUBLIC_URL: BASE, PRC_AI_DRAFTING: "test" };
 if (!env.PRC_DATABASE_URL) throw new Error("PRC_DATABASE_URL required");
 
 let pass = 0,
@@ -46,6 +47,7 @@ const denied = async (page, url) => {
 };
 const tag = Math.random().toString(36).slice(2, 8);
 const PW = "correct horse battery 1";
+const tag0 = tag;
 
 const server = spawn(
   path.join(app, "node_modules/.bin/next"),
@@ -314,13 +316,473 @@ try {
       (await K.locator("main").innerText()).includes("Application submitted"),
   );
   check("Michelle cannot open Keith's opportunity", await denied(M, oppUrl));
+
+  // ---- private résumé, approved facts, saved cover letter (synthetic data only)
+  const pdf = (text) => ({
+    name: "Synthetic Resume.pdf",
+    mimeType: "application/pdf",
+    buffer: tinyPdf([text]),
+  });
+  const FACT =
+    "Managed transportation contracts and carrier routing for a regional freight fleet.";
+  const upload = async (page, file, result) => {
+    await page.goto(`${BASE}/profile`);
+    await page.setInputFiles("input[name=resume]", file);
+    await page.click("#resume button:has-text('résumé')");
+    await page.waitForURL(new RegExp(`resume=${result}(#|$)`));
+  };
+  const main = (page) => page.locator("main").innerText();
+  await upload(
+    K,
+    { name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") },
+    "not-pdf",
+  );
+  check("a file that is not a PDF is refused", (await main(K)).includes("not a PDF"));
+  await K.goto(`${BASE}/profile`);
+  await K.setInputFiles("input[name=resume]", {
+    ...pdf("x"),
+    buffer: Buffer.concat([Buffer.from("%PDF-"), Buffer.alloc(7_000_000)]),
+  });
+  check(
+    "the browser stops a very large file before it is sent",
+    await K.locator("input[name=resume]").evaluate(
+      (e) =>
+        e.validationMessage.includes("larger than 5 MB") && !e.form.checkValidity(),
+    ),
+  );
+  // With the browser's own check switched off, the server still refuses.
+  const unchecked = async (file) => {
+    await K.goto(`${BASE}/profile`);
+    await K.setInputFiles("input[name=resume]", file);
+    await K.locator("input[name=resume]").evaluate((e) => e.setCustomValidity(""));
+    await K.click("#resume button:has-text('résumé')");
+    await K.waitForURL(/resume=too-large(#|$)/);
+  };
+  await unchecked({
+    ...pdf("x"),
+    buffer: Buffer.concat([Buffer.from("%PDF-"), Buffer.alloc(5_300_000)]),
+  });
+  check("an oversize file is refused", (await main(K)).includes("larger than 5 MB"));
+  await upload(K, pdf(FACT), "saved");
+  check(
+    "upload shows file name and version",
+    (await main(K)).includes("Synthetic Resume.pdf") &&
+      (await main(K)).includes("Version 1"),
+  );
+  const file = await K.request.get(`${BASE}/profile/resume?download=1`);
+  check(
+    "owner downloads the exact file, uncached",
+    file.status() === 200 &&
+      (await file.body()).equals(tinyPdf([FACT])) &&
+      file.headers()["content-disposition"].startsWith("attachment") &&
+      file.headers()["cache-control"].includes("no-store"),
+  );
+  check(
+    "signed-out download is refused",
+    (await fetch(`${BASE}/profile/resume`)).status === 401,
+  );
+  check(
+    "other workspace gets nothing, whatever it asks for",
+    (await M.request.get(`${BASE}/profile/resume?workspace=k-${tag}`)).status() === 404,
+  );
+  await M.goto(`${BASE}/profile`);
+  check(
+    "other workspace does not see the file",
+    !(await main(M)).includes("Synthetic Resume"),
+  );
+  check(
+    "nothing is a fact until ticked",
+    (await main(K)).includes("None approved yet."),
+  );
+  await K.check(`#facts input[name=fact][value="${FACT}"]`);
+  await K.click("button:has-text('Approve ticked facts')");
+  await K.locator("#facts li:has-text('Managed transportation')").waitFor();
+  check("ticked suggestion becomes an approved fact", true);
+
+  await K.goto(oppUrl);
+  await K.click("button:has-text('Draft a cover letter')");
+  const box = K.locator("textarea[name=body]");
+  await box.waitFor();
+  check(
+    "letter is drafted from the approved fact",
+    (await box.inputValue()).includes(FACT) &&
+      (await main(K)).includes("Draft: not approved"),
+  );
+  await box.fill("Dear team,\n\nMy own edited words.");
+  await K.click("button:has-text('Save and approve')");
+  await K.locator("text=Saved, but not approved").waitFor();
+  check(
+    "approval needs the fact check box",
+    (await main(K)).includes("Draft: not approved"),
+  );
+  await K.check("#apply input[name=reviewed]");
+  await K.click("button:has-text('Save and approve')");
+  await K.locator("#apply .tag.ok:has-text('Approved by you')").waitFor();
+  await K.goto(oppUrl);
+  check(
+    "edited letter and approval persist",
+    (await box.inputValue()).includes("My own edited words.") &&
+      (await main(K)).includes("Approved by you"),
+  );
+  // Withdrawing a fact the letter states withdraws the approval.
+  await box.fill(`Dear team,\n\n${FACT}`);
+  await K.check("#apply input[name=reviewed]");
+  await K.click("button:has-text('Save and approve')");
+  await K.locator("#apply .tag.ok:has-text('Approved by you')").waitFor();
+  await K.goto(`${BASE}/profile`);
+  await K.click(`button[aria-label="Remove fact: ${FACT}"]`);
+  await K.locator("#facts li:has-text('None approved yet.')").waitFor();
+  await K.goto(oppUrl);
+  check(
+    "removing a fact the letter states withdraws approval",
+    (await main(K)).includes("a fact you have removed") &&
+      (await main(K)).includes("Draft: not approved"),
+  );
+  await K.goto(`${BASE}/profile`);
+  await K.check(`#facts input[name=fact][value="${FACT}"]`);
+  await K.click("button:has-text('Approve ticked facts')");
+  await K.locator("#facts li:has-text('Managed transportation')").waitFor();
+  await K.goto(oppUrl);
+  await K.check("#apply input[name=reviewed]");
+  await K.click("button:has-text('Save and approve')");
+  await K.locator("#apply .tag.ok:has-text('Approved by you')").waitFor();
+  await upload(K, pdf(`${FACT} Updated.`), "saved");
+  check("replacing bumps the version", (await main(K)).includes("Version 2"));
+  await K.goto(oppUrl);
+  check(
+    "letter is flagged after the résumé changes",
+    (await main(K)).includes("résumé changed") &&
+      (await main(K)).includes("Draft: not approved"),
+  );
+  await K.setViewportSize({ width: 390, height: 844 });
+  for (const [name, url] of [
+    ["letter", oppUrl],
+    ["profile", `${BASE}/profile`],
+  ]) {
+    await K.goto(url);
+    check(
+      `${name} page fits a phone screen`,
+      await K.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    );
+    if (shots)
+      await K.screenshot({ path: `${shots}/${name}-phone.png`, fullPage: true });
+  }
+  await K.setViewportSize({ width: 1280, height: 900 });
+  await K.check("#resume input[name=confirmed]");
+  await K.click("button:has-text('Delete résumé')");
+  await K.waitForURL(/resume=deleted/);
+  check(
+    "deleted file is gone",
+    (await K.request.get(`${BASE}/profile/resume`)).status() === 404,
+  );
+  await upload(K, pdf(FACT), "saved");
+  check("version numbers are not reused", (await main(K)).includes("Version 3"));
   await M.goto(`${BASE}/discover`);
   check(
     "Michelle's inbox does not contain Keith's records",
     !(await M.locator("main").innerText()).includes("Acme Freight"),
   );
 
-  // ---- assisted apply, as Keith on an iPhone-sized screen
+  // ---- approval cannot outlive the facts it was checked against; hostile files; fit; drafting
+  {
+    const letterBox = K.locator("textarea[name=body]");
+    // Wait for the action's answer and the re-render, not merely for a quiet network.
+    const submit = async (button) => {
+      await Promise.all([
+        K.waitForResponse((r) => r.request().method() === "POST"),
+        K.click(`button:has-text('${button}')`),
+      ]);
+      await K.waitForLoadState("networkidle");
+      await K.waitForTimeout(500);
+    };
+    const approveNow = async ({ recheck = false } = {}) => {
+      await K.check("#apply input[name=reviewed]");
+      if (recheck) await K.check("#apply input[name=rechecked]");
+      await submit("Save and approve");
+    };
+    const tag = () => K.locator("#apply .tag.ok:has-text('Approved by you')");
+    const addFact = async (fact) => {
+      await K.goto(`${BASE}/profile`);
+      await K.fill("#facts textarea[name=fact]", fact);
+      await K.click("button:has-text('Add fact')");
+      await K.locator(`#facts li:has-text('${fact}')`).waitFor();
+    };
+    const removeFact = async (fact) => {
+      await K.goto(`${BASE}/profile`);
+      await K.click(`button[aria-label="Remove fact: ${fact}"]`);
+      await K.waitForLoadState("networkidle");
+      await K.locator(`#facts li:has-text('${fact}')`).waitFor({ state: "detached" });
+    };
+    const EXTRA = "Trained twelve dispatchers on a new scheduling process.";
+
+    await K.goto(oppUrl);
+    await approveNow();
+    check(
+      "a letter drafted from an older résumé needs the extra re-check",
+      (await main(K)).includes("Tick both boxes") && (await tag().count()) === 0,
+    );
+    await approveNow({ recheck: true });
+    check("re-check then approve works", (await tag().count()) === 1);
+    await submit("Save draft");
+    check("saving a draft clears approval", (await tag().count()) === 0);
+
+    await approveNow();
+    await letterBox.fill("Dear team,\n\nI ran carrier agreements, in other words.");
+    await approveNow();
+    check("reworded letter approved", (await tag().count()) === 1);
+    await addFact(EXTRA);
+    await K.goto(oppUrl);
+    check(
+      "any change to the facts lapses approval",
+      (await tag().count()) === 0 &&
+        (await main(K)).includes("changed since you approved"),
+    );
+    await approveNow();
+    await removeFact(FACT);
+    await K.goto(oppUrl);
+    check(
+      "removing a fact lapses approval even after the letter reworded it",
+      (await tag().count()) === 0 && (await main(K)).includes("no rewording"),
+    );
+    await approveNow();
+    check("it is not re-approved without the re-check", (await tag().count()) === 0);
+    await letterBox.fill(`Dear team,\n\n${FACT}`);
+    await approveNow({ recheck: true });
+    check(
+      "a letter stating a withdrawn fact cannot be approved",
+      (await main(K)).includes("it still states a fact you removed") &&
+        (await tag().count()) === 0,
+    );
+
+    // Withdrawal while the letter page is open.
+    await addFact(FACT);
+    await K.goto(oppUrl);
+    const other = await desk.newPage();
+    await other.goto(`${BASE}/profile`);
+    await other.click(`button[aria-label="Remove fact: ${EXTRA}"]`);
+    await other
+      .locator(`#facts li:has-text('${EXTRA}')`)
+      .waitFor({ state: "detached" });
+    await approveNow({
+      recheck: (await K.locator("input[name=rechecked]").count()) > 0,
+    });
+    check(
+      "a fact withdrawn while the page was open blocks approval",
+      (await main(K)).includes("while this page was open") &&
+        (await tag().count()) === 0,
+    );
+    // Two tabs editing one letter.
+    await K.goto(oppUrl);
+    await other.goto(oppUrl);
+    await other.locator("textarea[name=body]").fill("Saved first, in the other tab.");
+    await other.click("button:has-text('Save draft')");
+    await other.waitForLoadState("networkidle");
+    await letterBox.fill("Stale words from the old tab.");
+    await K.click("button:has-text('Save draft')");
+    await K.waitForURL(/confirm=conflict/);
+    check(
+      "a stale tab cannot overwrite a newer letter",
+      (await letterBox.inputValue()) === "Saved first, in the other tab.",
+    );
+    await other.close();
+
+    // Import, then fit
+    await K.goto(`${BASE}/import`);
+    await K.fill(
+      "textarea[name=data]",
+      JSON.stringify([
+        {
+          external_source_id: "fit-1",
+          employer: "Fit Freight",
+          title: "Director of Client Success",
+          category: "employment",
+          work_mode: "remote",
+          description:
+            "Experience managing transportation contracts. Must have a bachelor degree. Experience with Salesforce renewals.",
+        },
+      ]),
+    );
+    await K.click("button:has-text('Import')");
+    await K.locator(".notice:has-text('Imported')").waitFor();
+    await K.goto(`${BASE}/discover`);
+    await K.locator("a:has-text('Director of Client Success')").first().click();
+    await K.waitForURL(/opportunities\//);
+    const fitUrl = K.url();
+    const fit = await K.locator("#fit").innerText();
+    check(
+      "fit shows families, the supporting fact, gaps and unverified source",
+      [
+        "Customer success / account management",
+        "Listing not verified",
+        "Related fact found",
+        "Check this yourself",
+        "No approved fact found",
+        `Your fact: ${FACT}`,
+      ].every((t) => fit.includes(t)),
+      fit,
+    );
+    check("Michelle cannot see the fit page", await denied(M, fitUrl));
+
+    // Opt-in drafting with the synthetic test drafter
+    await K.click("button:has-text('Draft with the test drafter')");
+    check(
+      "drafting needs consent",
+      await K.locator("input[name=consent]").evaluate((e) => !e.validity.valid),
+    );
+    await K.check("input[name=consent]");
+    await K.click("button:has-text('Draft with the test drafter')");
+    await letterBox.waitFor();
+    check(
+      "test draft is grounded and unapproved",
+      (await letterBox.inputValue()).includes(FACT) && (await tag().count()) === 0,
+    );
+    if (shots) {
+      await K.setViewportSize({ width: 390, height: 844 });
+      await K.screenshot({ path: `${shots}/fit-phone.png`, fullPage: true });
+      await K.setViewportSize({ width: 1280, height: 900 });
+      await K.screenshot({ path: `${shots}/fit-desktop.png`, fullPage: true });
+    }
+    check(
+      "drafting is audited",
+      Number(admin("audit-count", `k-${tag0}`, "letter.ai_draft")) === 1,
+    );
+
+    // Files that must not be stored
+    const bad = async (name, buffer, result, words) => {
+      await upload(K, { name, mimeType: "application/pdf", buffer }, result);
+      check(`${name} is refused clearly`, (await main(K)).includes(words));
+    };
+    await bad(
+      "broken.pdf",
+      Buffer.from("%PDF-1.4 nonsense %%EOF"),
+      "damaged",
+      "incomplete or damaged",
+    );
+    check(
+      "the résumé on file survives a refused upload",
+      (await main(K)).includes("Version 3"),
+    );
+  }
+
+  // ---- A to B to A, stale drafts, and discovery by role family
+  {
+    const submit = async (page, button) => {
+      await Promise.all([
+        page.waitForResponse((r) => r.request().method() === "POST"),
+        page.click(`button:has-text('${button}')`),
+      ]);
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(500);
+    };
+    await K.goto(`${BASE}/discover`);
+    await K.locator("a:has-text('Director of Client Success')").first().click();
+    await K.waitForURL(/opportunities\//);
+    const url = K.url().split(/[?#]/)[0];
+    const body = K.locator("textarea[name=body]");
+    const approved = () =>
+      K.locator("#apply .tag.ok:has-text('Approved by you')").count();
+    await K.check("#apply input[name=reviewed]");
+    if (await K.locator("input[name=rechecked]").count())
+      await K.check("#apply input[name=rechecked]");
+    await submit(K, "Save and approve");
+    check("approved before the A to B to A test", (await approved()) === 1);
+
+    const other = await desk.newPage();
+    const PASSING = "A passing fact that is added and then withdrawn again.";
+    await other.goto(`${BASE}/profile`);
+    await other.fill("#facts textarea[name=fact]", PASSING);
+    await other.click("button:has-text('Add fact')");
+    await other.locator(`#facts li:has-text('${PASSING}')`).waitFor();
+    await other.click(`button[aria-label="Remove fact: ${PASSING}"]`);
+    await other
+      .locator(`#facts li:has-text('${PASSING}')`)
+      .waitFor({ state: "detached" });
+    await K.goto(url);
+    check(
+      "adding then removing a fact does not revive approval",
+      (await approved()) === 0,
+    );
+
+    for (const [button, boxes] of [
+      ["Draft again", []],
+      ["Draft with the test drafter", ["input[name=consent]"]],
+    ]) {
+      await K.goto(url);
+      await other.goto(url);
+      await other.locator("textarea[name=body]").fill(`Newer than ${button}.`);
+      await submit(other, "Save draft");
+      const form = K.locator(`form:has(button:has-text('${button}'))`);
+      for (const b of boxes) await form.locator(b).check();
+      await form.locator("input[name=replace]").check();
+      await submit(K, button);
+      check(
+        `${button} from a stale tab keeps the newer edit`,
+        (await body.inputValue()) === `Newer than ${button}.` &&
+          (await main(K)).includes("Nothing was replaced"),
+      );
+    }
+    await other.close();
+
+    // Discovery: ask what to search for, import the results, filter and order them.
+    const token = admin("credential", `k-${tag}`, "queries-test", "1");
+    const asked = await fetch(`${BASE}/api/v1/discovery/queries`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const plan = await asked.json();
+    check(
+      "a discovery source reads this workspace's role families only",
+      asked.status === 200 &&
+        plan.families.some((f) => f.key === "logistics") &&
+        !plan.families.some((f) => f.key === "healthcare_admin") &&
+        !JSON.stringify(plan).includes(FACT),
+    );
+    check(
+      "search terms need a credential",
+      (await fetch(`${BASE}/api/v1/discovery/queries`)).status === 401,
+    );
+    const lead = (id, title, description) => ({
+      external_source_id: id,
+      employer: `Order Co ${id}`,
+      title,
+      category: "employment",
+      work_mode: "remote",
+      description,
+    });
+    const sent = await fetch(`${BASE}/api/v1/discovery/import`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        batch: { source: "e2e" },
+        records: [
+          lead("o1", "Logistics Unknown Lead", "A friendly team."),
+          lead("o2", "Logistics Gap Lead", "Experience with Salesforce renewals."),
+          lead(
+            "o3",
+            "Logistics Match Lead",
+            "Experience managing transportation contracts.",
+          ),
+        ],
+      }),
+    });
+    check("results come back through the import API", sent.ok);
+    await K.goto(`${BASE}/discover?family=logistics&order=facts`);
+    const list = await main(K);
+    const at = (s) => list.indexOf(s);
+    check(
+      "inbox filters by role family and orders by approved facts",
+      at("Logistics Match Lead") >= 0 &&
+        at("Logistics Match Lead") < at("Logistics Gap Lead") &&
+        at("Logistics Gap Lead") < at("Logistics Unknown Lead") &&
+        !list.includes("Director of Client Success") &&
+        list.includes("relate to 1 of 1 requirements") &&
+        list.includes("unknown: no requirements stated"),
+      list.slice(0, 600),
+    );
+  }
+
   {
     const phone = await browser.newContext({ ...devices["iPhone 13"] });
     const P = await phone.newPage();
@@ -364,8 +826,7 @@ try {
     // A hostile client: change the hidden fields and drop the "required" tick box.
     const forge = async ({ id, intent, ticked }) => {
       await apply()
-        .locator("form")
-        .first()
+        .locator("form:has(input[name=intent])")
         .evaluate(
           (form, x) => {
             if (x.id) form.querySelector("input[name=id]").value = x.id;
@@ -393,11 +854,14 @@ try {
         (await buttons("Prepare application")) === 0,
     );
     await verify("verified");
+    await apply().locator("button:has-text('Draft a cover letter')").click();
+    await apply().locator("textarea[name=body]").waitFor();
+    const drafted = await apply().locator("textarea[name=body]").inputValue();
     check(
-      "cover note uses the saved profile",
-      (await apply().locator("textarea").inputValue()).includes(
-        "Managed regional routing and driver teams.",
-      ),
+      "cover letter uses approved facts, not pasted profile text",
+      drafted.includes("Managed transportation contracts") &&
+        !drafted.includes("Managed regional routing and driver teams."),
+      drafted,
     );
     await apply().locator("button:has-text('Prepare application')").click();
     await settle();
@@ -484,7 +948,7 @@ try {
     await M.selectOption("select[name=verification]", "verified");
     await M.click("button:has-text('Save verification')");
     await M.locator("#apply button:has-text('Prepare application')").waitFor();
-    await M.locator("#apply form").evaluate((form, id) => {
+    await M.locator("#apply form:has(input[name=intent])").evaluate((form, id) => {
       form.querySelector("input[name=id]").value = id;
       form.querySelector("input[name=confirmed]").checked = true;
       form.requestSubmit();

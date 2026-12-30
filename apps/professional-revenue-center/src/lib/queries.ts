@@ -107,6 +107,20 @@ export async function listOpportunities(
     return withOwnerVerification(v, r.rows);
   });
 }
+export async function descriptions(v: Viewer, ids: readonly string[]) {
+  return asUser(
+    v.userId,
+    async (c) =>
+      new Map(
+        (
+          await c.query<{ id: string; description: string | null }>(
+            "select id, description from prc.opportunities where workspace_id=$1 and id = any($2)",
+            [v.workspaceId, ids],
+          )
+        ).rows.map((r) => [r.id, r.description]),
+      ),
+  );
+}
 export async function getOpportunity(v: Viewer, id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   return asUser(v.userId, async (c) => {
