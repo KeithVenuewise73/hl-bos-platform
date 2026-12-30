@@ -78,7 +78,9 @@ async function act(page, fn) {
     timeout: 30000,
   });
   await fn();
-  await posted;
+  // The reply streams: it has only started when the response arrives. Wait for all of
+  // it, or a slow machine reads the page as it was before the action.
+  await (await posted).finished();
   await page.waitForLoadState("load");
   await page.waitForTimeout(400);
 }
