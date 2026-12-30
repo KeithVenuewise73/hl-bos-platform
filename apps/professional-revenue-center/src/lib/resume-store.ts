@@ -42,6 +42,11 @@ export const reviewGeneration = async (c: PoolClient, workspaceId: string) =>
 export async function resumeData(v: Viewer, opportunityId?: string) {
   try {
     return await asUser(v.userId, async (c) => {
+      // Read the monotonic generation BEFORE facts and résumé. Under READ COMMITTED
+      // a concurrent change between reads can otherwise label old facts with the
+      // newer generation and let an approval appear current. Reading first
+      // makes any intervening write invalidate this snapshot conservatively.
+      const basis = await reviewGeneration(c, v.workspaceId);
       const resume =
         (
           await c.query<ResumeInfo>(
@@ -63,7 +68,6 @@ export async function resumeData(v: Viewer, opportunityId?: string) {
             )
           ).rows[0] ?? null)
         : null;
-      const basis = await reviewGeneration(c, v.workspaceId);
       return { resume, facts, letter, basis };
     });
   } catch (e) {
