@@ -7,6 +7,7 @@ export const dynamic = "force-static";
 export function GET() {
   return Response.json({
     version: "v1",
+    queries: { method: "GET", path: "/api/v1/discovery/queries" },
     import: {
       method: "POST",
       path: "/api/v1/discovery/import",

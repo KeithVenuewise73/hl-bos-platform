@@ -4,7 +4,7 @@ import { numOrNull, type Opp } from "@/lib/queries.ts";
 
 export const label = (s: string) =>
   s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
-export function OppCard({ o }: { o: Opp }) {
+export function OppCard({ o, fit }: { o: Opp; fit?: string }) {
   const band = o.score_detail?.band;
   return (
     <article className="card opp">
@@ -41,6 +41,7 @@ export function OppCard({ o }: { o: Opp }) {
           <span className="tag">Deadline {o.deadline.toISOString().slice(0, 10)}</span>
         ) : null}
       </div>
+      {fit ? <div className="muted">{fit}</div> : null}
       {o.next_action ? <div className="next">Next: {o.next_action}</div> : null}
       <div className="row actions">
         {o.application_url ? null : (

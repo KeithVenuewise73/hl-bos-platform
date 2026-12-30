@@ -6,6 +6,7 @@ import { audit } from "./auth.ts";
 import { loadConfig } from "./config.ts";
 import { requireViewer } from "./session.ts";
 import { resumeData } from "./resume-store.ts";
+import { storeDraft } from "./save-draft.ts";
 import { rankFacts } from "./cover-letter.ts";
 import { draftProvider, redact, unsupported, withinBudget } from "./ai-draft.ts";
 
@@ -30,6 +31,13 @@ export async function aiDraftAction(f: FormData) {
       ).rows[0],
   );
   if (!data?.facts.length || !o) return;
+  const seen = {
+    basis: String(f.get("basis") ?? ""),
+    revision: String(f.get("revision") ?? ""),
+    replace: f.get("replace") === "yes",
+  };
+  // Refuse before drafting anything if the page is out of date.
+  if (seen.basis !== data.basis) back("draft-stale");
   // The listing's description only chooses the facts; it is never sent.
   const chosen = rankFacts(
     data.facts.map((x) => x.fact),
@@ -83,20 +91,21 @@ export async function aiDraftAction(f: FormData) {
   const used = chosen.filter((_, i) =>
     paragraphs.some((p) => p.factRefs.includes(`F${i + 1}`)),
   );
-  const replace = f.get("replace") === "yes";
-  await asUser(v.userId, (c) =>
-    c.query(
-      `insert into prc.cover_letters (opportunity_id,workspace_id,body,facts_used,resume_version) values ($1,$2,$3,$4,$5)
-       on conflict (opportunity_id) do ${replace ? "update set body=excluded.body, facts_used=excluded.facts_used, resume_version=excluded.resume_version, approved_at=null, review_basis=null" : "nothing"}`,
-      [
-        id,
-        v.workspaceId,
+  const outcome = await asUser(v.userId, (c) =>
+    storeDraft(
+      c,
+      {
+        workspaceId: v.workspaceId,
+        opportunityId: id,
         body,
-        JSON.stringify(used),
-        data.resume?.filename ? data.resume.version : null,
-      ],
+        factsUsed: used,
+        resumeVersion: data.resume?.filename ? data.resume.version : null,
+      },
+      seen,
     ),
   );
   revalidatePath("/", "layout");
-  redirect(`/opportunities/${id}#apply`);
+  redirect(
+    `/opportunities/${id}${outcome === "saved" ? "" : `?confirm=draft-${outcome}`}#apply`,
+  );
 }

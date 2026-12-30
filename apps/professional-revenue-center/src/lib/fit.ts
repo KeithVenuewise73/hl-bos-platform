@@ -36,6 +36,58 @@ const FAMILIES = {
 } as const;
 export type Family = keyof typeof FAMILIES;
 
+/** What a discovery source should search for. Titles these return are caught by the patterns above. */
+const TERMS: Record<Family, readonly string[]> = {
+  customer_success: [
+    "customer success",
+    "client success",
+    "account manager",
+    "client services",
+  ],
+  operations_leadership: [
+    "director of operations",
+    "operations manager",
+    "general manager",
+  ],
+  logistics: ["logistics", "supply chain", "transportation", "distribution", "fleet"],
+  consulting: ["consultant", "advisor", "expert network"],
+  healthcare_admin: ["medical office", "patient services", "healthcare administration"],
+  administrative: [
+    "administrative assistant",
+    "office coordinator",
+    "scheduling coordinator",
+  ],
+  education_support: ["school office", "classroom aide", "education coordinator"],
+  virtual_assistance: ["virtual assistant", "executive assistant"],
+  ai_data: ["AI trainer", "data annotation", "AI rater"],
+};
+
+const wanted = (kind: string) => WANTED[kind] ?? (Object.keys(FAMILIES) as Family[]);
+
+export const searchPlan = (kind: string) =>
+  wanted(kind).map((key) => ({ key, label: FAMILIES[key][0], terms: TERMS[key] }));
+
+export const inFamily = (title: string, family: string, kind: string) =>
+  wanted(kind).some((f) => f === family && FAMILIES[f][1].test(title));
+
+/** How much of a listing the approved facts speak to. Null: it states nothing to compare. */
+export function coverage(description: string | null, facts: readonly string[]) {
+  const rows = assessFit({ description, facts });
+  if (!rows.length) return null;
+  return {
+    total: rows.length,
+    related: rows.filter((r) => r.status === "related").length,
+    check: rows.filter((r) => r.status === "check").length,
+  };
+}
+
+/** Most of the requirements answered first; listings that cannot be compared come last. */
+export function byCoverage<T>(rows: readonly T[], of: (row: T) => Coverage): T[] {
+  const share = (c: Coverage) => (c ? c.related / c.total : -1);
+  return [...rows].sort((a, b) => share(of(b)) - share(of(a)));
+}
+export type Coverage = ReturnType<typeof coverage>;
+
 /** The role families each kind of dashboard is looking for. */
 const WANTED: Record<string, readonly Family[]> = {
   keith: [
@@ -56,7 +108,7 @@ const WANTED: Record<string, readonly Family[]> = {
 };
 
 export function familiesFor(kind: string, title: string): string[] {
-  return (WANTED[kind] ?? (Object.keys(FAMILIES) as Family[]))
+  return wanted(kind)
     .filter((f) => FAMILIES[f][1].test(title))
     .map((f) => FAMILIES[f][0]);
 }

@@ -1,0 +1,69 @@
+name: PRC
+#
+# Professional Revenue Center: its own checks on the final commit of any pull request
+# that touches it, whatever the base branch. Synthetic data only; deploys nothing.
+
+on:
+  pull_request:
+    paths:
+      - "apps/professional-revenue-center/**"
+      - "packages/prc-core/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/prc.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prc:
+    name: PRC tests, database isolation, browser and container
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: prc
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-retries 20
+    env:
+      PRC_DATABASE_URL: postgres://postgres@127.0.0.1:5432/prc
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Unit tests
+        run: pnpm vitest run apps/professional-revenue-center packages/prc-core
+      - name: Apply migrations and check isolation
+        working-directory: apps/professional-revenue-center
+        run: |
+          q() { psql -q -v ON_ERROR_STOP=1 "$PRC_DATABASE_URL" "$@"; }
+          q -f db/tests/prc_harness_local.sql
+          for f in db/migrations/*.sql; do q -f "$f"; done
+          for f in db/tests/*isolation.sql; do
+            out=$(q -f "$f" 2>&1); echo "$out"
+            echo "$out" | grep -q " 0 failed" || exit 1
+          done
+      - name: Build, then typecheck
+        run: |
+          pnpm --filter @hl-bos/professional-revenue-center build
+          pnpm --filter @hl-bos/professional-revenue-center typecheck
+      - name: Browser tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT_PATH="$RUNNER_TEMP/pw/node_modules/playwright" \
+            node apps/professional-revenue-center/e2e/run.mjs
+      - name: Container build
+        run: docker build -f apps/professional-revenue-center/Dockerfile -t prc:ci .

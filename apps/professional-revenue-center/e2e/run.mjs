@@ -664,7 +664,125 @@ try {
     );
   }
 
-  // ---- assisted apply, as Keith on an iPhone-sized screen
+  // ---- A to B to A, stale drafts, and discovery by role family
+  {
+    const submit = async (page, button) => {
+      await Promise.all([
+        page.waitForResponse((r) => r.request().method() === "POST"),
+        page.click(`button:has-text('${button}')`),
+      ]);
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(500);
+    };
+    await K.goto(`${BASE}/discover`);
+    await K.locator("a:has-text('Director of Client Success')").first().click();
+    await K.waitForURL(/opportunities\//);
+    const url = K.url().split(/[?#]/)[0];
+    const body = K.locator("textarea[name=body]");
+    const approved = () =>
+      K.locator("#apply .tag.ok:has-text('Approved by you')").count();
+    await K.check("#apply input[name=reviewed]");
+    if (await K.locator("input[name=rechecked]").count())
+      await K.check("#apply input[name=rechecked]");
+    await submit(K, "Save and approve");
+    check("approved before the A to B to A test", (await approved()) === 1);
+
+    const other = await desk.newPage();
+    const PASSING = "A passing fact that is added and then withdrawn again.";
+    await other.goto(`${BASE}/profile`);
+    await other.fill("#facts textarea[name=fact]", PASSING);
+    await other.click("button:has-text('Add fact')");
+    await other.locator(`#facts li:has-text('${PASSING}')`).waitFor();
+    await other.click(`button[aria-label="Remove fact: ${PASSING}"]`);
+    await other
+      .locator(`#facts li:has-text('${PASSING}')`)
+      .waitFor({ state: "detached" });
+    await K.goto(url);
+    check(
+      "adding then removing a fact does not revive approval",
+      (await approved()) === 0,
+    );
+
+    for (const [button, boxes] of [
+      ["Draft again", []],
+      ["Draft with the test drafter", ["input[name=consent]"]],
+    ]) {
+      await K.goto(url);
+      await other.goto(url);
+      await other.locator("textarea[name=body]").fill(`Newer than ${button}.`);
+      await submit(other, "Save draft");
+      const form = K.locator(`form:has(button:has-text('${button}'))`);
+      for (const b of boxes) await form.locator(b).check();
+      await form.locator("input[name=replace]").check();
+      await submit(K, button);
+      check(
+        `${button} from a stale tab keeps the newer edit`,
+        (await body.inputValue()) === `Newer than ${button}.` &&
+          (await main(K)).includes("Nothing was replaced"),
+      );
+    }
+    await other.close();
+
+    // Discovery: ask what to search for, import the results, filter and order them.
+    const token = admin("credential", `k-${tag}`, "queries-test", "1");
+    const asked = await fetch(`${BASE}/api/v1/discovery/queries`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const plan = await asked.json();
+    check(
+      "a discovery source reads this workspace's role families only",
+      asked.status === 200 &&
+        plan.families.some((f) => f.key === "logistics") &&
+        !plan.families.some((f) => f.key === "healthcare_admin") &&
+        !JSON.stringify(plan).includes(FACT),
+    );
+    check(
+      "search terms need a credential",
+      (await fetch(`${BASE}/api/v1/discovery/queries`)).status === 401,
+    );
+    const lead = (id, title, description) => ({
+      external_source_id: id,
+      employer: `Order Co ${id}`,
+      title,
+      category: "employment",
+      work_mode: "remote",
+      description,
+    });
+    const sent = await fetch(`${BASE}/api/v1/discovery/import`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        batch: { source: "e2e" },
+        records: [
+          lead("o1", "Logistics Unknown Lead", "A friendly team."),
+          lead("o2", "Logistics Gap Lead", "Experience with Salesforce renewals."),
+          lead(
+            "o3",
+            "Logistics Match Lead",
+            "Experience managing transportation contracts.",
+          ),
+        ],
+      }),
+    });
+    check("results come back through the import API", sent.ok);
+    await K.goto(`${BASE}/discover?family=logistics&order=facts`);
+    const list = await main(K);
+    const at = (s) => list.indexOf(s);
+    check(
+      "inbox filters by role family and orders by approved facts",
+      at("Logistics Match Lead") >= 0 &&
+        at("Logistics Match Lead") < at("Logistics Gap Lead") &&
+        at("Logistics Gap Lead") < at("Logistics Unknown Lead") &&
+        !list.includes("Director of Client Success") &&
+        list.includes("relate to 1 of 1 requirements") &&
+        list.includes("unknown: no requirements stated"),
+      list.slice(0, 600),
+    );
+  }
+
   {
     const phone = await browser.newContext({ ...devices["iPhone 13"] });
     const P = await phone.newPage();

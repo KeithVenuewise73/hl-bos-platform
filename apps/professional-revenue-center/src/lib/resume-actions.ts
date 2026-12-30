@@ -7,6 +7,7 @@ import { audit } from "./auth.ts";
 import { requireViewer } from "./session.ts";
 import { composeLetter } from "./cover-letter.ts";
 import { resumeData } from "./resume-store.ts";
+import { storeDraft } from "./save-draft.ts";
 import { readPdfText } from "./pdf-text.ts";
 import { allow } from "./ratelimit.ts";
 import { isApproved, statedWithdrawn, withdrawnFacts } from "./review.ts";
@@ -108,7 +109,7 @@ export async function draftLetterAction(f: FormData) {
   const v = await requireViewer(),
     id = str(f, "id");
   if (!uuid(id)) return;
-  await asUser(v.userId, async (c) => {
+  const outcome = await asUser(v.userId, async (c) => {
     const o = (
       await c.query(
         "select employer, title, description from prc.opportunities where id=$1 and workspace_id=$2",
@@ -131,15 +132,26 @@ export async function draftLetterAction(f: FormData) {
           [v.workspaceId],
         )
       ).rows[0]?.version ?? null;
-    // An existing letter is replaced only when the user said so.
-    const replace = str(f, "replace") === "yes";
-    await c.query(
-      `insert into prc.cover_letters (opportunity_id,workspace_id,body,facts_used,resume_version) values ($1,$2,$3,$4,$5)
-       on conflict (opportunity_id) do ${replace ? "update set body=excluded.body, facts_used=excluded.facts_used, resume_version=excluded.resume_version, approved_at=null, review_basis=null" : "nothing"}`,
-      [id, v.workspaceId, letter.body, JSON.stringify(letter.factsUsed), version],
+    return storeDraft(
+      c,
+      {
+        workspaceId: v.workspaceId,
+        opportunityId: id,
+        body: letter.body,
+        factsUsed: letter.factsUsed,
+        resumeVersion: version,
+      },
+      {
+        basis: str(f, "basis"),
+        revision: str(f, "revision"),
+        replace: str(f, "replace") === "yes",
+      },
     );
   });
   revalidatePath("/", "layout");
+  redirect(
+    `/opportunities/${id}${outcome && outcome !== "saved" ? `?confirm=draft-${outcome}` : ""}#apply`,
+  );
 }
 
 /**

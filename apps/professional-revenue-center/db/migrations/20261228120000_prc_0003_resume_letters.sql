@@ -12,7 +12,8 @@
 --
 -- rollback (destroys uploaded résumés, facts and saved letters only):
 --   set role prc_app;
---   drop table prc.cover_letters, prc.resume_facts, prc.resumes;
+--   drop table prc.cover_letters, prc.resume_facts, prc.resumes, prc.review_generations;
+--   drop function prc.bump_review();
 --   alter table prc.opportunities drop constraint opportunities_id_workspace_key;
 --   reset role;
 -- ===========================================================================
@@ -50,11 +51,29 @@ create table prc.cover_letters (
   facts_used     jsonb not null default '[]',
   resume_version int,
   approved_at    timestamptz,
-  -- What the user was looking at when they approved: résumé version + approved fact ids.
+  -- The review generation the user was looking at when they approved.
   review_basis   text,
   updated_at     timestamptz not null default now(),
   foreign key (opportunity_id, workspace_id) references prc.opportunities(id, workspace_id) on delete cascade
 );
+
+-- Counts every change to a workspace's facts or résumé. It only moves forward, so an
+-- approval can never come back to life by restoring an earlier state. No foreign key:
+-- the triggers also run while a workspace is being deleted.
+create table prc.review_generations (
+  workspace_id uuid primary key,
+  generation   bigint not null
+);
+create function prc.bump_review() returns trigger language plpgsql security definer set search_path = '' as $$
+declare ws uuid := case when tg_op = 'DELETE' then old.workspace_id else new.workspace_id end;
+begin
+  insert into prc.review_generations as g values (ws, 1)
+    on conflict (workspace_id) do update set generation = g.generation + 1;
+  return null;
+end $$;
+revoke all on function prc.bump_review() from public;
+create trigger t_review after insert or update or delete on prc.resume_facts for each row execute function prc.bump_review();
+create trigger t_review after insert or update or delete on prc.resumes for each row execute function prc.bump_review();
 
 create trigger t_touch before update on prc.cover_letters for each row execute function prc.touch();
 create trigger t_lock before update on prc.resumes for each row execute function prc.lock_ownership();
@@ -63,6 +82,10 @@ create trigger t_lock before update on prc.cover_letters for each row execute fu
 alter table prc.resumes enable row level security;
 alter table prc.resume_facts enable row level security;
 alter table prc.cover_letters enable row level security;
+alter table prc.review_generations enable row level security;
+revoke all on prc.review_generations from public;
+create policy review_generations_member on prc.review_generations for select to prc_user using (prc.is_member(workspace_id));
+grant select on prc.review_generations to prc_user;
 revoke all on prc.resumes, prc.resume_facts, prc.cover_letters from public;
 
 do $$ declare t text; begin

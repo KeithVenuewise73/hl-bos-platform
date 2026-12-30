@@ -1,5 +1,5 @@
+import type { PoolClient } from "pg";
 import { asUser } from "./db.ts";
-import { reviewBasis } from "./review.ts";
 import type { Viewer } from "./auth-types.ts";
 
 /** Metadata only; the file bytes are read by the download route alone. */
@@ -29,6 +29,15 @@ export interface Letter {
 /** Migration prc_0003 has not been applied: undefined_table. */
 const notInstalled = (e: unknown) => (e as { code?: string } | null)?.code === "42P01";
 
+/** How many times this workspace's facts or résumé have changed. */
+export const reviewGeneration = async (c: PoolClient, workspaceId: string) =>
+  (
+    await c.query<{ generation: string }>(
+      "select generation::text from prc.review_generations where workspace_id=$1",
+      [workspaceId],
+    )
+  ).rows[0]?.generation ?? "0";
+
 /** Null means the feature is not switched on in this database yet. */
 export async function resumeData(v: Viewer, opportunityId?: string) {
   try {
@@ -54,10 +63,7 @@ export async function resumeData(v: Viewer, opportunityId?: string) {
             )
           ).rows[0] ?? null)
         : null;
-      const basis = reviewBasis(
-        resume?.filename ? resume.version : null,
-        facts.map((f) => f.id),
-      );
+      const basis = await reviewGeneration(c, v.workspaceId);
       return { resume, facts, letter, basis };
     });
   } catch (e) {

@@ -13,6 +13,10 @@ const PROBLEMS: Record<string, string> = {
   recheck: "Saved, but not approved. Tick both boxes after comparing with your facts.",
   conflict:
     "Not saved: this letter was changed somewhere else. The latest version is shown.",
+  "draft-stale":
+    "Nothing was drafted: your facts or résumé changed while this page was open.",
+  "draft-conflict":
+    "Nothing was replaced: this letter was changed somewhere else. It is kept as shown.",
   "ai-consent": "Nothing was drafted: tick the consent box first.",
   "ai-budget": "Nothing was drafted: the drafting budget does not allow it.",
   "ai-rejected":
@@ -147,6 +151,8 @@ export function LetterPanel({
       {facts.length && provider ? (
         <form action={aiDraftAction} className="form">
           <input type="hidden" name="id" value={opportunityId} />
+          <input type="hidden" name="basis" value={data.basis} />
+          <input type="hidden" name="revision" value={letter?.revision ?? ""} />
           <label className="check">
             <input type="checkbox" name="consent" value="yes" required /> Use{" "}
             {provider.label}. It receives the job title, employer and my approved facts
@@ -164,6 +170,8 @@ export function LetterPanel({
       {facts.length ? (
         <form action={draftLetterAction} className="form">
           <input type="hidden" name="id" value={opportunityId} />
+          <input type="hidden" name="basis" value={data.basis} />
+          <input type="hidden" name="revision" value={letter?.revision ?? ""} />
           {letter ? (
             <label className="check">
               <input type="checkbox" name="replace" value="yes" required /> Replace the

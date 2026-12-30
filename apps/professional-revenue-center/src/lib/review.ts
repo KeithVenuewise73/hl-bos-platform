@@ -1,19 +1,8 @@
 /**
- * When does an approval still stand? Only while the résumé version and the set of approved
- * facts are exactly what the user was looking at when they approved. Words can be
- * paraphrased, so ANY change to the facts or the résumé asks for a new review.
+ * When does an approval still stand? Only while nothing about the facts or the résumé has
+ * changed since the user approved. Words can be paraphrased, so ANY change asks for a new
+ * review. The database counts changes and the count only moves forward.
  */
-import { createHash } from "node:crypto";
-
-export function reviewBasis(
-  resumeVersion: number | null,
-  factIds: readonly string[],
-): string {
-  return createHash("sha256")
-    .update(JSON.stringify([resumeVersion, [...factIds].sort()]))
-    .digest("hex");
-}
-
 export const isApproved = (
   letter: { approved_at: Date | null; review_basis: string | null },
   basis: string,

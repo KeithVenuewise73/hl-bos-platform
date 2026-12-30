@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { assessFit, familiesFor, requirementsIn } from "./fit.ts";
+import {
+  assessFit,
+  byCoverage,
+  coverage,
+  familiesFor,
+  inFamily,
+  requirementsIn,
+  searchPlan,
+} from "./fit.ts";
 
 const facts = [
   "Managed carrier contracts and dispatch routing for a regional freight fleet.",
@@ -31,5 +39,23 @@ describe("fit against approved facts", () => {
       "Administrative / office",
     ]);
     expect(familiesFor("michelle", "Supply Chain Consultant")).toEqual([]);
+  });
+  it("searches only with terms its own family filter would catch", () => {
+    for (const kind of ["keith", "michelle"])
+      for (const f of searchPlan(kind))
+        for (const term of f.terms)
+          expect(inFamily(term, f.key, kind), `${f.key}: ${term}`).toBe(true);
+  });
+  it("orders by requirements answered and puts the unknown last", () => {
+    const rows = [
+      "We are nice.",
+      "Experience with Salesforce renewals.",
+      "Experience managing carrier contracts and routing.",
+    ];
+    expect(byCoverage(rows, (d) => coverage(d, facts))).toEqual([
+      rows[2],
+      rows[1],
+      rows[0],
+    ]);
   });
 });
