@@ -32,6 +32,7 @@ import {
   parseDiscoveryJson,
   recommend,
   recordRevenue,
+  recruitmentHold,
   resolveConfig,
   runAi,
   runResearch,
@@ -562,24 +563,29 @@ export const revenue = {
       ref: string;
     },
   ) =>
-    run(
-      repo,
-      (s, c) => (
-        recordRevenue(
-          s,
-          {
-            opportunityId: v.opportunityId,
-            kind: v.kind as RevenueKind,
-            billing: v.billing as BillingKind,
-            amountCents: Math.round(Number(v.dollars) * 100),
-            platform: v.platform,
-            ref: v.ref,
-          },
-          c,
-        ),
-        "Revenue recorded."
-      ),
-    ),
+    run(repo, (s, c) => {
+      // No money is recorded for recruitment while its offer is on legal hold.
+      const opp = s.opportunities?.find((x) => x.id === v.opportunityId);
+      const hold =
+        opp?.pipeline === "hscs_driver_recruitment" ||
+        v.platform === "driver_recruitment"
+          ? recruitmentHold(s)
+          : undefined;
+      if (hold) throw new Error(`Recruitment is on legal hold: ${hold}`);
+      recordRevenue(
+        s,
+        {
+          opportunityId: v.opportunityId,
+          kind: v.kind as RevenueKind,
+          billing: v.billing as BillingKind,
+          amountCents: Math.round(Number(v.dollars) * 100),
+          platform: v.platform,
+          ref: v.ref,
+        },
+        c,
+      );
+      return "Revenue recorded.";
+    }),
   proposal: (
     repo: AgencyRepository,
     v: {

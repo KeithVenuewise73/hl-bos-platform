@@ -26,3 +26,5 @@ export * from "./rd-agent.ts";
 export * from "./sm-agent.ts";
 export * from "./discovery-profile.ts";
 export * from "./software.ts";
+export * from "./recruitment.ts";
+export * from "./placement-sim.ts";

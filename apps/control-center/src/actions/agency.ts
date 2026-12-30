@@ -2,7 +2,14 @@
 
 import { redirect } from "next/navigation";
 
-import { actions, importCsv, importFmcsa, type Outcome } from "@/lib/agency";
+import {
+  actions,
+  importCsv,
+  importFmcsa,
+  importRecruits,
+  recordHiringCheck,
+  type Outcome,
+} from "@/lib/agency";
 import {
   importDiscovery,
   importManual,
@@ -35,6 +42,24 @@ export async function importCsvAction(fd: FormData): Promise<void> {
   done(
     await importCsv(repo(), f(fd, "csv"), f(fd, "source"), f(fd, "mode") === "check"),
     "/agency",
+  );
+}
+
+export async function importRecruitsAction(fd: FormData): Promise<void> {
+  const file = fd.get("file");
+  if (file instanceof File && file.size > 1_000_000)
+    done({ ok: false, message: "That file is over 1 MB." }, "/agency/recruitment");
+  const text = file instanceof File && file.size ? await file.text() : f(fd, "csv");
+  done(
+    await importRecruits(repo(), text, f(fd, "mode") === "check"),
+    "/agency/recruitment",
+  );
+}
+
+export async function recordHiringCheckAction(fd: FormData): Promise<void> {
+  done(
+    await recordHiringCheck(repo(), f(fd, "dot"), f(fd, "url")),
+    "/agency/recruitment",
   );
 }
 

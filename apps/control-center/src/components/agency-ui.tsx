@@ -66,6 +66,9 @@ export function Page({
         <a href="/agency/prospects" style={{ color: C.link, textDecoration: "none" }}>
           Prospects
         </a>
+        <a href="/agency/recruitment" style={{ color: C.link, textDecoration: "none" }}>
+          Recruitment
+        </a>
         <a href="/agency/drafts" style={{ color: C.link, textDecoration: "none" }}>
           Messages
         </a>
