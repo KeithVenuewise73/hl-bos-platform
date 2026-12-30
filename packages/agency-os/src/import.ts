@@ -180,6 +180,8 @@ export interface ImportReport {
   contactsAdded: number;
   contactsSuppressed: number;
   factsAdded: number;
+  /** Companies created although they look like one already on file. Nothing is merged; a person decides. */
+  possibleDuplicates?: string[];
 }
 
 export interface Ctx {
@@ -212,6 +214,32 @@ function findCompany(s: AgencyState, row: ProspectRow): Company | undefined {
       (c.region ?? "") === (row.region ?? "") &&
       c.identifiers.length === 0,
   );
+}
+
+/** Why a row about to become a new company may be one already on file, in plain words. */
+function lookalike(s: AgencyState, row: ProspectRow): string | undefined {
+  const k = nameKey(row.legalName);
+  const sameName = s.companies.find(
+    (c) =>
+      k !== "" &&
+      nameKey(c.legalName) === k &&
+      (!c.region || !row.region || c.region === row.region) &&
+      // Two different DOT numbers are two different carriers, whatever they are called.
+      !row.identifiers.some(
+        (id) =>
+          id.kind === "dot_number" &&
+          c.identifiers.some((x) => x.kind === id.kind && x.value !== id.value),
+      ),
+  );
+  if (sameName) return `${row.legalName.trim()} (same name as ${sameName.legalName})`;
+  const email = row.contact?.email;
+  const owner = email
+    ? s.contacts.find((x) => x.email === email)?.companyId
+    : undefined;
+  const sameEmail = s.companies.find((c) => c.id === owner);
+  return sameEmail
+    ? `${row.legalName.trim()} (same contact email as ${sameEmail.legalName})`
+    : undefined;
 }
 
 /**
@@ -250,6 +278,8 @@ export function applyImport(
       if (!c.city && row.city) c.city = row.city;
       if (!c.region && row.region) c.region = row.region;
     } else {
+      const warning = lookalike(state, row);
+      if (warning) (rep.possibleDuplicates ??= []).push(warning);
       c = {
         id: ctx.newId(),
         legalName: row.legalName.trim(),
