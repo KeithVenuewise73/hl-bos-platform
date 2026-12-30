@@ -20,6 +20,15 @@ const RESULTS: Record<string, [boolean, string]> = {
   "too-large": [false, "Not saved: the file is larger than 5 MB."],
   "not-pdf": [false, "Not saved: that file is not a PDF."],
   damaged: [false, "Not saved: the PDF looks incomplete or damaged."],
+  encrypted: [
+    false,
+    "Not saved: the PDF is password protected. Save a copy without a password.",
+  ],
+  "too-complex": [
+    false,
+    "Not saved: the PDF is too complex to read safely. Export a simpler copy.",
+  ],
+  busy: [false, "Not saved: too many uploads right now. Try again in a few minutes."],
 };
 
 export function ResumePanel({
@@ -104,8 +113,8 @@ export function ResumePanel({
       <section className="card form" id="facts">
         <h2>Approved facts</h2>
         <p className="muted">
-          Cover letters use only what is listed here. Job matching does not read your
-          résumé or these facts.
+          Cover letters and the fit check on each opportunity use only what is listed
+          here. The numeric fit score does not read your résumé or these facts.
         </p>
         <ul className="list">
           {facts.map((f) => (

@@ -50,6 +50,8 @@ create table prc.cover_letters (
   facts_used     jsonb not null default '[]',
   resume_version int,
   approved_at    timestamptz,
+  -- What the user was looking at when they approved: résumé version + approved fact ids.
+  review_basis   text,
   updated_at     timestamptz not null default now(),
   foreign key (opportunity_id, workspace_id) references prc.opportunities(id, workspace_id) on delete cascade
 );
@@ -72,5 +74,5 @@ grant select, insert on prc.resumes to prc_user;
 grant update (version, filename, content, extracted_text, uploaded_by, uploaded_at) on prc.resumes to prc_user;
 grant select, insert, delete on prc.resume_facts to prc_user;
 grant select, insert on prc.cover_letters to prc_user;
-grant update (body, facts_used, resume_version, approved_at) on prc.cover_letters to prc_user;
+grant update (body, facts_used, resume_version, approved_at, review_basis) on prc.cover_letters to prc_user;
 reset role;

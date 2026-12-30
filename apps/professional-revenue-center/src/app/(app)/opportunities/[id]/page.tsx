@@ -14,6 +14,7 @@ import { applicationLink, PREPARABLE_STAGES } from "@/lib/assisted-application.t
 import { label } from "@/components/Opp.tsx";
 import { LetterPanel } from "@/components/LetterPanel.tsx";
 import { resumeData } from "@/lib/resume-store.ts";
+import { FitPanel } from "@/components/FitPanel.tsx";
 
 export default async function Detail({
   params,
@@ -82,6 +83,13 @@ export default async function Detail({
           then save your own verification below.
         </p>
       ) : null}
+      <FitPanel
+        kind={v.kind}
+        title={o.title}
+        description={o.description ?? null}
+        verification={o.verification_status}
+        facts={documents?.facts.map((f) => f.fact) ?? null}
+      />
       <section className="card form" id="apply">
         <h2>Apply · assisted</h2>
         <p className="muted">
@@ -89,11 +97,7 @@ export default async function Detail({
           feature does not automatically send your information.
         </p>
         {o.verification_status !== "fraudulent" ? (
-          <LetterPanel
-            data={documents}
-            opportunityId={o.id}
-            unticked={confirm === "letter"}
-          />
+          <LetterPanel data={documents} opportunityId={o.id} problem={confirm} />
         ) : null}
         {!preparing && url && o.verification_status !== "fraudulent" ? (
           <a className="btn alt" href={url} target="_blank" rel="noopener noreferrer">

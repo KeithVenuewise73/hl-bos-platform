@@ -22,7 +22,7 @@ const shots = process.argv.includes("--shots")
   ? process.argv[process.argv.indexOf("--shots") + 1]
   : null;
 if (shots) mkdirSync(shots, { recursive: true });
-const env = { ...process.env, PRC_PUBLIC_URL: BASE };
+const env = { ...process.env, PRC_PUBLIC_URL: BASE, PRC_AI_DRAFTING: "test" };
 if (!env.PRC_DATABASE_URL) throw new Error("PRC_DATABASE_URL required");
 
 let pass = 0,
@@ -47,6 +47,7 @@ const denied = async (page, url) => {
 };
 const tag = Math.random().toString(36).slice(2, 8);
 const PW = "correct horse battery 1";
+const tag0 = tag;
 
 const server = spawn(
   path.join(app, "node_modules/.bin/next"),
@@ -481,6 +482,187 @@ try {
     "Michelle's inbox does not contain Keith's records",
     !(await M.locator("main").innerText()).includes("Acme Freight"),
   );
+
+  // ---- approval cannot outlive the facts it was checked against; hostile files; fit; drafting
+  {
+    const letterBox = K.locator("textarea[name=body]");
+    // Wait for the action's answer and the re-render, not merely for a quiet network.
+    const submit = async (button) => {
+      await Promise.all([
+        K.waitForResponse((r) => r.request().method() === "POST"),
+        K.click(`button:has-text('${button}')`),
+      ]);
+      await K.waitForLoadState("networkidle");
+      await K.waitForTimeout(500);
+    };
+    const approveNow = async ({ recheck = false } = {}) => {
+      await K.check("#apply input[name=reviewed]");
+      if (recheck) await K.check("#apply input[name=rechecked]");
+      await submit("Save and approve");
+    };
+    const tag = () => K.locator("#apply .tag.ok:has-text('Approved by you')");
+    const addFact = async (fact) => {
+      await K.goto(`${BASE}/profile`);
+      await K.fill("#facts textarea[name=fact]", fact);
+      await K.click("button:has-text('Add fact')");
+      await K.locator(`#facts li:has-text('${fact}')`).waitFor();
+    };
+    const removeFact = async (fact) => {
+      await K.goto(`${BASE}/profile`);
+      await K.click(`button[aria-label="Remove fact: ${fact}"]`);
+      await K.waitForLoadState("networkidle");
+      await K.locator(`#facts li:has-text('${fact}')`).waitFor({ state: "detached" });
+    };
+    const EXTRA = "Trained twelve dispatchers on a new scheduling process.";
+
+    await K.goto(oppUrl);
+    await approveNow();
+    check(
+      "a letter drafted from an older résumé needs the extra re-check",
+      (await main(K)).includes("Tick both boxes") && (await tag().count()) === 0,
+    );
+    await approveNow({ recheck: true });
+    check("re-check then approve works", (await tag().count()) === 1);
+    await submit("Save draft");
+    check("saving a draft clears approval", (await tag().count()) === 0);
+
+    await approveNow();
+    await letterBox.fill("Dear team,\n\nI ran carrier agreements, in other words.");
+    await approveNow();
+    check("reworded letter approved", (await tag().count()) === 1);
+    await addFact(EXTRA);
+    await K.goto(oppUrl);
+    check(
+      "any change to the facts lapses approval",
+      (await tag().count()) === 0 &&
+        (await main(K)).includes("changed since you approved"),
+    );
+    await approveNow();
+    await removeFact(FACT);
+    await K.goto(oppUrl);
+    check(
+      "removing a fact lapses approval even after the letter reworded it",
+      (await tag().count()) === 0 && (await main(K)).includes("no rewording"),
+    );
+    await approveNow();
+    check("it is not re-approved without the re-check", (await tag().count()) === 0);
+    await letterBox.fill(`Dear team,\n\n${FACT}`);
+    await approveNow({ recheck: true });
+    check(
+      "a letter stating a withdrawn fact cannot be approved",
+      (await main(K)).includes("it still states a fact you removed") &&
+        (await tag().count()) === 0,
+    );
+
+    // Withdrawal while the letter page is open.
+    await addFact(FACT);
+    await K.goto(oppUrl);
+    const other = await desk.newPage();
+    await other.goto(`${BASE}/profile`);
+    await other.click(`button[aria-label="Remove fact: ${EXTRA}"]`);
+    await other
+      .locator(`#facts li:has-text('${EXTRA}')`)
+      .waitFor({ state: "detached" });
+    await approveNow({
+      recheck: (await K.locator("input[name=rechecked]").count()) > 0,
+    });
+    check(
+      "a fact withdrawn while the page was open blocks approval",
+      (await main(K)).includes("while this page was open") &&
+        (await tag().count()) === 0,
+    );
+    // Two tabs editing one letter.
+    await K.goto(oppUrl);
+    await other.goto(oppUrl);
+    await other.locator("textarea[name=body]").fill("Saved first, in the other tab.");
+    await other.click("button:has-text('Save draft')");
+    await other.waitForLoadState("networkidle");
+    await letterBox.fill("Stale words from the old tab.");
+    await K.click("button:has-text('Save draft')");
+    await K.waitForURL(/confirm=conflict/);
+    check(
+      "a stale tab cannot overwrite a newer letter",
+      (await letterBox.inputValue()) === "Saved first, in the other tab.",
+    );
+    await other.close();
+
+    // Import, then fit
+    await K.goto(`${BASE}/import`);
+    await K.fill(
+      "textarea[name=data]",
+      JSON.stringify([
+        {
+          external_source_id: "fit-1",
+          employer: "Fit Freight",
+          title: "Director of Client Success",
+          category: "employment",
+          work_mode: "remote",
+          description:
+            "Experience managing transportation contracts. Must have a bachelor degree. Experience with Salesforce renewals.",
+        },
+      ]),
+    );
+    await K.click("button:has-text('Import')");
+    await K.locator(".notice:has-text('Imported')").waitFor();
+    await K.goto(`${BASE}/discover`);
+    await K.locator("a:has-text('Director of Client Success')").first().click();
+    await K.waitForURL(/opportunities\//);
+    const fitUrl = K.url();
+    const fit = await K.locator("#fit").innerText();
+    check(
+      "fit shows families, the supporting fact, gaps and unverified source",
+      [
+        "Customer success / account management",
+        "Listing not verified",
+        "Related fact found",
+        "Check this yourself",
+        "No approved fact found",
+        `Your fact: ${FACT}`,
+      ].every((t) => fit.includes(t)),
+      fit,
+    );
+    check("Michelle cannot see the fit page", await denied(M, fitUrl));
+
+    // Opt-in drafting with the synthetic test drafter
+    await K.click("button:has-text('Draft with the test drafter')");
+    check(
+      "drafting needs consent",
+      await K.locator("input[name=consent]").evaluate((e) => !e.validity.valid),
+    );
+    await K.check("input[name=consent]");
+    await K.click("button:has-text('Draft with the test drafter')");
+    await letterBox.waitFor();
+    check(
+      "test draft is grounded and unapproved",
+      (await letterBox.inputValue()).includes(FACT) && (await tag().count()) === 0,
+    );
+    if (shots) {
+      await K.setViewportSize({ width: 390, height: 844 });
+      await K.screenshot({ path: `${shots}/fit-phone.png`, fullPage: true });
+      await K.setViewportSize({ width: 1280, height: 900 });
+      await K.screenshot({ path: `${shots}/fit-desktop.png`, fullPage: true });
+    }
+    check(
+      "drafting is audited",
+      Number(admin("audit-count", `k-${tag0}`, "letter.ai_draft")) === 1,
+    );
+
+    // Files that must not be stored
+    const bad = async (name, buffer, result, words) => {
+      await upload(K, { name, mimeType: "application/pdf", buffer }, result);
+      check(`${name} is refused clearly`, (await main(K)).includes(words));
+    };
+    await bad(
+      "broken.pdf",
+      Buffer.from("%PDF-1.4 nonsense %%EOF"),
+      "damaged",
+      "incomplete or damaged",
+    );
+    check(
+      "the résumé on file survives a refused upload",
+      (await main(K)).includes("Version 3"),
+    );
+  }
 
   // ---- assisted apply, as Keith on an iPhone-sized screen
   {

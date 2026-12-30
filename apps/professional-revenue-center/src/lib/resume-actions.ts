@@ -7,13 +7,10 @@ import { audit } from "./auth.ts";
 import { requireViewer } from "./session.ts";
 import { composeLetter } from "./cover-letter.ts";
 import { resumeData } from "./resume-store.ts";
-import {
-  extractText,
-  MAX_FACT,
-  MAX_RESUME_BYTES,
-  resumeProblem,
-  safeFilename,
-} from "./resume.ts";
+import { readPdfText } from "./pdf-text.ts";
+import { allow } from "./ratelimit.ts";
+import { isApproved, statedWithdrawn, withdrawnFacts } from "./review.ts";
+import { MAX_FACT, MAX_RESUME_BYTES, resumeProblem, safeFilename } from "./resume.ts";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const uuid = (s: string) => /^[0-9a-f-]{36}$/i.test(s);
@@ -36,7 +33,11 @@ export async function uploadResumeAction(f: FormData) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const problem = resumeProblem(bytes);
   if (problem) done("/profile", problem);
-  const text = await extractText(bytes);
+  if (!allow(`resume:${v.userId}`, 10, 10 * 60_000)) done("/profile", "busy");
+  const read = await readPdfText(bytes);
+  // A file we cannot read safely is not stored; the one on file stays.
+  if (!read.ok) done("/profile", read.reason);
+  const text = read.text;
   const version = await asUser(
     v.userId,
     async (c) =>
@@ -94,18 +95,11 @@ export async function removeFactAction(f: FormData) {
     id = str(f, "id");
   if (!uuid(id)) return;
   await asUser(v.userId, async (c) => {
-    const gone = (
-      await c.query<{ fact: string }>(
-        "delete from prc.resume_facts where id=$1 and workspace_id=$2 returning fact",
-        [id, v.workspaceId],
-      )
-    ).rows[0]?.fact;
-    // A letter that states a withdrawn fact is no longer approved.
-    if (gone)
-      await c.query(
-        "update prc.cover_letters set approved_at=null where workspace_id=$1 and approved_at is not null and (strpos(body,$2)>0 or facts_used @> jsonb_build_array($2::text))",
-        [v.workspaceId, gone],
-      );
+    // Approvals are judged against the current facts, so nothing else needs touching.
+    await c.query("delete from prc.resume_facts where id=$1 and workspace_id=$2", [
+      id,
+      v.workspaceId,
+    ]);
   });
   revalidatePath("/", "layout");
 }
@@ -141,30 +135,69 @@ export async function draftLetterAction(f: FormData) {
     const replace = str(f, "replace") === "yes";
     await c.query(
       `insert into prc.cover_letters (opportunity_id,workspace_id,body,facts_used,resume_version) values ($1,$2,$3,$4,$5)
-       on conflict (opportunity_id) do ${replace ? "update set body=excluded.body, facts_used=excluded.facts_used, resume_version=excluded.resume_version, approved_at=null" : "nothing"}`,
+       on conflict (opportunity_id) do ${replace ? "update set body=excluded.body, facts_used=excluded.facts_used, resume_version=excluded.resume_version, approved_at=null, review_basis=null" : "nothing"}`,
       [id, v.workspaceId, letter.body, JSON.stringify(letter.factsUsed), version],
     );
   });
   revalidatePath("/", "layout");
 }
 
-/** Saving clears approval; approving saves exactly the text on screen. Nothing is sent. */
+/**
+ * "Save draft" always clears approval. "Save and approve" approves exactly the text on
+ * screen, against exactly the facts and résumé the page showed. Nothing is sent.
+ */
 export async function saveLetterAction(f: FormData) {
   const v = await requireViewer(),
     id = str(f, "id"),
     body = str(f, "body").replaceAll("\r\n", "\n");
   if (!uuid(id) || !body || body.length > 6000) return;
-  const approve = str(f, "intent") === "approve" && str(f, "reviewed") === "yes";
-  await asUser(v.userId, (c) =>
+  const data = await resumeData(v, id);
+  if (!data?.letter) return;
+  const { letter, basis, facts } = data;
+  const current = facts.map((x) => x.fact);
+  const version = data.resume?.filename ? data.resume.version : null;
+  const changedSinceDraft =
+    letter.resume_version !== version ||
+    withdrawnFacts(letter.facts_used, current).length > 0;
+
+  let problem: string | null = null;
+  if (str(f, "intent") === "approve") {
+    if (str(f, "reviewed") !== "yes") problem = "unticked";
+    else if (str(f, "basis") !== basis) problem = "stale";
+    else if (statedWithdrawn(body, letter.facts_used, current).length)
+      problem = "withdrawn";
+    else if (
+      changedSinceDraft &&
+      !isApproved(letter, basis) &&
+      str(f, "rechecked") !== "yes"
+    )
+      problem = "recheck";
+  }
+  const approve = str(f, "intent") === "approve" && !problem;
+  // If the facts change after this read, the stored basis no longer matches and the
+  // letter shows as not approved; no lock is needed for that.
+  const saved = await asUser(v.userId, (c) =>
     c.query(
       `update prc.cover_letters set body=$3,
-         approved_at = case when $4 then now() when body = $3 then approved_at end,
-         resume_version = case when $4 then (select version from prc.resumes where workspace_id=$2 and content is not null) else resume_version end
-       where opportunity_id=$1 and workspace_id=$2`,
-      [id, v.workspaceId, body, approve],
+         approved_at = case when $4 then now() end,
+         review_basis = case when $4 then $5::text end,
+         resume_version = case when $4 then $6::int else resume_version end,
+         facts_used = case when $4 then $7::jsonb else facts_used end
+       where opportunity_id=$1 and workspace_id=$2 and updated_at::text=$8`,
+      [
+        id,
+        v.workspaceId,
+        body,
+        approve,
+        basis,
+        version,
+        JSON.stringify(letter.facts_used.filter((x) => current.includes(x))),
+        str(f, "revision"),
+      ],
     ),
   );
+  // Someone (another tab) saved first: theirs is kept, this text is not stored.
+  if (!saved.rowCount) problem = "conflict";
   revalidatePath("/", "layout");
-  const unticked = str(f, "intent") === "approve" && !approve;
-  redirect(`/opportunities/${id}${unticked ? "?confirm=letter" : ""}#apply`);
+  redirect(`/opportunities/${id}${problem ? `?confirm=${problem}` : ""}#apply`);
 }

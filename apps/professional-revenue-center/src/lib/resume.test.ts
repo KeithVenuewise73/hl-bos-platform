@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { tinyPdf } from "../test/pdf.ts";
 import {
-  extractText,
   factSuggestions,
   MAX_RESUME_BYTES,
   resumeProblem,
@@ -22,13 +21,6 @@ describe("résumé files", () => {
     expect(safeFilename('C:\\x\\My "CV"\r\n.PDF')).toBe("My _CV_.pdf");
     expect(safeFilename(".pdf")).toBe("resume.pdf");
     expect(safeFilename("a".repeat(400)).length).toBeLessThanOrEqual(124);
-  });
-  it("reads text without consuming the caller's bytes", async () => {
-    const pdf = tinyPdf(["Led a team (of nine)"]);
-    const size = pdf.length;
-    expect(await extractText(pdf)).toContain("Led a team (of nine)");
-    expect(pdf.length).toBe(size);
-    expect(await extractText(Buffer.from("%PDF-garbage %%EOF"))).toBeNull();
   });
   it("suggests whole accomplishments and leaves out contact details", () => {
     expect(

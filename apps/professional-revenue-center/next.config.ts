@@ -16,6 +16,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   transpilePackages: ["@hl-bos/prc-core"],
+  // Loaded by the PDF worker thread from node_modules, so it must ship unbundled.
+  serverExternalPackages: ["unpdf"],
+  outputFileTracingIncludes: { "/profile": ["./node_modules/unpdf/**"] },
   // Room for a 5 MB résumé upload; the action enforces the file limit itself.
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   headers() {

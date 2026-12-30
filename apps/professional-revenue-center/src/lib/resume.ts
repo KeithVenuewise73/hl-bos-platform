@@ -2,8 +2,6 @@
 import { MAX_RESUME_BYTES } from "./resume-limits.ts";
 
 export { MAX_RESUME_BYTES };
-const MAX_TEXT = 60_000;
-const MAX_PAGES = 15;
 export const MAX_FACT = 600;
 
 /** Keep a readable name; drop paths and anything that could break a header. */
@@ -26,32 +24,6 @@ export function resumeProblem(bytes: Uint8Array): string | null {
   if (!ascii(0, 5).startsWith("%PDF-")) return "not-pdf";
   if (!ascii(Math.max(0, bytes.length - 2048)).includes("%%EOF")) return "damaged";
   return null;
-}
-
-/** Plain text, or null when the PDF has none we can read (a scan, or encrypted). */
-export async function extractText(bytes: Uint8Array): Promise<string | null> {
-  try {
-    const { getDocumentProxy } = await import("unpdf");
-    // A copy: the parser takes ownership of the buffer it is given.
-    const doc = await getDocumentProxy(new Uint8Array(bytes));
-    try {
-      const lines: string[] = [];
-      for (let n = 1; n <= Math.min(doc.numPages, MAX_PAGES); n++) {
-        const page = await (await doc.getPage(n)).getTextContent();
-        lines.push(
-          page.items
-            .map((i) => ("str" in i ? i.str + (i.hasEOL ? "\n" : "") : ""))
-            .join(""),
-        );
-      }
-      const text = lines.join("\n").replaceAll("\0", "").slice(0, MAX_TEXT).trim();
-      return text || null;
-    } finally {
-      await doc.loadingTask.destroy();
-    }
-  } catch {
-    return null;
-  }
 }
 
 const BULLET = /^\s*[•●▪◦‣∙·*-]\s*/;

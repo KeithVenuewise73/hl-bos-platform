@@ -475,6 +475,34 @@ export const APPLICATIONS: ApplicationRecord[] = [
     evidence: "apps/control-center; CLAUDE.md operating contract",
   },
 
+  {
+    key: "professional-revenue-center",
+    name: "Professional Revenue Center",
+    description:
+      "Private opportunity discovery, pipelines and revenue for independent workspaces, with its own accounts and PostgreSQL schema.",
+    category: "vertical_product",
+    repository: REPO,
+    owner: "KeithVenuewise73",
+    executiveOwner: "Keith Herman (CEO)",
+    currentBranch: "claude/jolly-knuth-0s3z5k",
+    environment: "production",
+    developmentStatus: "live",
+    deploymentStatus: "deployed",
+    productionUrl: null,
+    stagingUrl: null,
+    localUrl: null,
+    supabaseProject: null,
+    version: "0.1.0",
+    health: "unknown",
+    hosting: "Render web service, auto-deploy off",
+    dependencies: ["@hl-bos/prc-core", "PostgreSQL"],
+    reusableModules: [],
+    softwareFactoryIntegration: "None yet.",
+    notes:
+      "Render reports commit 6debf0c live. Health not checked here. Résumé features are not deployed.",
+    evidence: "apps/professional-revenue-center; Render deploy history",
+  },
+
   // ======================================================================
   // VERTICAL PRODUCTS (HL-BOS)
   // ======================================================================

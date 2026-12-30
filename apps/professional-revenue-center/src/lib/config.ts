@@ -6,6 +6,10 @@ export interface PrcConfig {
   /** Public CA certificate of the database server; set it to get a verified TLS connection. */
   databaseCa: string | null;
   bootstrap: BootstrapConfig | null;
+  /** "test" turns on the synthetic drafter. No live provider exists. */
+  aiDrafting: string | null;
+  /** Monthly ceiling for a paid drafter; 0 refuses anything that costs money. */
+  aiBudgetCents: number;
 }
 export interface BootstrapConfig {
   token: string;
@@ -34,5 +38,7 @@ export function loadConfig(): PrcConfig {
       (e["PRC_PUBLIC_URL"] ?? "").startsWith("https://"),
     databaseCa: e["PRC_DATABASE_CA"]?.replaceAll("\\n", "\n") || null,
     bootstrap: loadBootstrap(e),
+    aiDrafting: e["PRC_AI_DRAFTING"] ?? null,
+    aiBudgetCents: Number(e["PRC_AI_BUDGET_CENTS"] ?? 0),
   };
 }
