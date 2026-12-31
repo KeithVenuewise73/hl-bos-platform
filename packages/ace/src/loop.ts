@@ -2,7 +2,8 @@
  * The execution loop of one task: where it is, who has it, what happens next and what proves it.
  *
  * Stored beside the task in portfolio.json, so a new session carries on from the record. It is a record, not an
- * authorization: nothing here performs work, and an owner gate clears only against evidence that the decision happened.
+ * authorization: nothing here performs work. Every `by` and `evidence` is a string the writer supplied. The roles are
+ * checked for consistency, not authenticated, so a cleared owner gate means a decision was reported, never proven.
  */
 export const STAGES = [
   "assigned",
@@ -35,11 +36,12 @@ export type EventKind = (typeof EVENT_KINDS)[number];
 export const MAX_FAILURES = 3;
 
 export interface LoopEvent {
-  /** Unique within the task. Delivering it again changes nothing. */
+  /** Unique within the task. The same event again changes nothing; a different one under the same id is refused. */
   id: string;
   kind: EventKind;
+  /** Self-reported. */
   by: string;
-  /** ISO time, UTC. */
+  /** ISO time, UTC. Never earlier than the event before it. */
   at: string;
   /** What happened; for owner_needed, the decision wanted and what waits on it. */
   note: string;
@@ -103,6 +105,23 @@ const NEEDS_EVIDENCE: readonly EventKind[] = [
   "retry",
 ];
 
+/** Who may record each step. Kinds not listed only hold or unblock a task, so anyone may record them. */
+const ROLE: Partial<Record<EventKind, "implementer" | "reviewer">> = {
+  start: "implementer",
+  submit: "implementer",
+  test_failed: "implementer",
+  review_passed: "reviewer",
+  review_failed: "reviewer",
+  accept: "reviewer",
+};
+
+const FIELDS = ["id", "kind", "by", "at", "note", "evidence"] as const;
+const UTC = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?Z$/;
+
+/** Owner gates this task has passed. Each one is a report: it authorizes nothing and nothing here can verify it. */
+export const reportedOwnerDecisions = (loop: Loop): LoopEvent[] =>
+  loop.history.filter((h) => h.kind === "owner_cleared");
+
 const NEXT: Record<Stage, string> = {
   assigned: "Start the work",
   implementing: "Implement, test and submit for review",
@@ -115,19 +134,31 @@ const NEXT: Record<Stage, string> = {
   exception: "Find the cause, then retry with evidence of a changed approach",
 };
 
-/** The one way a task moves. A repeated event is ignored; an impossible one is refused. */
+/** The one way a task moves. The same event again is ignored; an impossible or conflicting one is refused. */
 export function advance(loop: Loop, e: LoopEvent): Loop {
-  if (loop.history.some((h) => h.id === e.id)) return loop;
   const no = (why: string) => {
     throw new Error(`${e.kind} refused: ${why}`);
   };
-  if (!e.id || !e.by || !e.note || Number.isNaN(Date.parse(e.at)))
-    no("it needs an id, who, when and what");
+  const before = loop.history.find((h) => h.id === e.id);
+  if (before) {
+    if (FIELDS.some((k) => before[k] !== e[k]))
+      no(`id ${e.id} is already another event`);
+    return loop;
+  }
+  // A field this record does not know, such as a claim to be authenticated, would be stored as if it meant something.
+  const unknown = Object.keys(e).find(
+    (k) => !(FIELDS as readonly string[]).includes(k),
+  );
+  if (unknown) no(`unknown field "${unknown}"`);
+  if (!e.id || !e.by || !e.note || !UTC.test(e.at) || Number.isNaN(Date.parse(e.at)))
+    no("it needs an id, who, a UTC time and what");
+  const last = loop.history.at(-1);
+  if (last && Date.parse(e.at) < Date.parse(last.at))
+    no("it is earlier than the event before it");
   if (!FROM[e.kind]?.includes(loop.stage)) no(`the task is ${loop.stage}`);
   if (NEEDS_EVIDENCE.includes(e.kind) && !e.evidence) no("it needs evidence");
-  if (["review_passed", "review_failed", "accept"].includes(e.kind)) {
-    if (e.by === loop.implementer) no("the implementer cannot review their own work");
-  }
+  const role = ROLE[e.kind];
+  if (role && e.by !== loop[role]) no(`only the ${role}, ${loop[role]}, records it`);
 
   const next: Loop = { ...loop };
   delete next.resume;
@@ -178,7 +209,9 @@ export function advance(loop: Loop, e: LoopEvent): Loop {
   return next;
 }
 
-/** Rebuilding from the events must give the stored state, or the record was altered by hand. */
+/** Every stored field is derived from the events. Any difference means the record was altered by hand. */
+const DERIVED = ["stage", "owner", "failures", "nextAction", "resume"] as const;
+
 export function problemsIn(loop: Loop): string | undefined {
   try {
     const replayed = loop.history.reduce(
@@ -190,11 +223,10 @@ export function problemsIn(loop: Loop): string | undefined {
       },
       newLoop(loop.implementer, loop.reviewer),
     );
-    return replayed.stage === loop.stage &&
-      replayed.failures === loop.failures &&
-      replayed.owner === loop.owner
-      ? undefined
-      : "the stored state does not follow from its history";
+    const wrong = DERIVED.filter((k) => replayed[k] !== loop[k]);
+    return wrong.length
+      ? `the stored state does not follow from its history (${wrong.join(", ")})`
+      : undefined;
   } catch {
     return "the history is not a possible sequence of events";
   }

@@ -45,6 +45,8 @@ try {
     .find((p) => p.name === project)
     ?.tasks.find((t) => t.title === title);
   if (!task) throw new Error(`No task "${title}" in "${project}".`);
+  // An altered record is refused before it moves, not after its values have been built on.
+  check(data);
   const before = JSON.stringify(task.loop);
   for (const { assign: who, ...e } of events) {
     if (!task.loop && !who) throw new Error("A new loop needs assign.");

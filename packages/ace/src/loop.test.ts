@@ -5,6 +5,7 @@ import {
   newLoop,
   MAX_FAILURES,
   problemsIn,
+  reportedOwnerDecisions,
   type EventKind,
   type Loop,
   type LoopEvent,
@@ -76,7 +77,9 @@ describe("a task's execution loop", () => {
     expect(() => run(["start", "released"])).toThrow("implementing");
     expect(() => run(["start", "accept"])).toThrow("implementing");
     const inReview = run(["start", "submit"]);
-    expect(() => advance(inReview, event("review_passed", { by: "I" }))).toThrow("own");
+    expect(() => advance(inReview, event("review_passed", { by: "I" }))).toThrow(
+      "only the reviewer",
+    );
     const live = run(["review_passed", "released"], inReview);
     expect(() => advance(live, event("accept", { evidence: "" }))).toThrow("evidence");
     expect(() => newLoop("I", "I")).toThrow("different reviewer");
@@ -117,5 +120,66 @@ describe("a task's execution loop", () => {
     expect(() =>
       check({ projects: [{ name: "P", kind: "internal", tasks: [task] }] }),
     ).toThrow("loop is complete");
+  });
+
+  it("lets only the assigned reviewer and implementer record their steps", () => {
+    const inReview = run(["start", "submit"]);
+    const live = run(["review_passed", "released"], inReview);
+    for (const by of ["I", "someone-invented"]) {
+      for (const kind of ["review_passed", "review_failed"] as const)
+        expect(() => advance(inReview, event(kind, { by }))).toThrow(
+          "only the reviewer",
+        );
+      expect(() => advance(live, event("accept", { by }))).toThrow("only the reviewer");
+    }
+    for (const kind of ["submit", "test_failed"] as const)
+      expect(() => advance(run(["start"]), event(kind, { by: "R" }))).toThrow(
+        "only the implementer",
+      );
+    expect(() => run(["start"], newLoop("X", "R"))).toThrow("only the implementer");
+  });
+
+  it("records an owner decision as reported and refuses a claim to more", () => {
+    const held = run(["start", "owner_needed"]);
+    const claimed = { ...event("owner_cleared"), authenticated: true };
+    expect(() => advance(held, claimed)).toThrow('unknown field "authenticated"');
+    const cleared = advance(held, event("owner_cleared", { by: "anyone" }));
+    expect(reportedOwnerDecisions(cleared).map((d) => d.by)).toEqual(["anyone"]);
+  });
+
+  it("refuses a tampered derived field", () => {
+    const gated = run(["start", "submit", "owner_needed"]);
+    const forged: Partial<Loop>[] = [
+      { resume: "approved_for_release" },
+      { nextAction: "Release now" },
+      { owner: "I" },
+      { failures: 2 },
+    ];
+    for (const change of forged)
+      expect(problemsIn({ ...gated, ...change })).toContain(Object.keys(change)[0]);
+    expect(problemsIn({ ...run(["start"]), resume: "complete" })).toContain("resume");
+    expect(problemsIn(gated)).toBeUndefined();
+  });
+
+  it("requires UTC times that never go backwards", () => {
+    const started = advance(
+      newLoop("I", "R"),
+      event("start", { at: "2026-01-02T00:00:00Z" }),
+    );
+    for (const at of ["2026-01-01T00:00:00Z", "tomorrow", "2026-01-03 10:00"])
+      expect(() => advance(started, event("submit", { at }))).toThrow("refused");
+    const two = run(["start", "submit"]);
+    two.history[1]!.at = "2025-01-01T00:00:00Z";
+    expect(problemsIn(two)).toContain("not a possible");
+  });
+
+  it("refuses a repeated id that says something else", () => {
+    const first = event("test_failed");
+    const once = advance(run(["start"]), first);
+    expect(() => advance(once, { ...first, note: "something else" })).toThrow(
+      "already another event",
+    );
+    const doubled = { ...once, history: [...once.history, once.history.at(-1)!] };
+    expect(problemsIn(doubled)).toContain("not a possible");
   });
 });

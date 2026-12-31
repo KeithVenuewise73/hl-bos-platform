@@ -4,7 +4,7 @@
  * It shows what is recorded and nothing else. A missing fact reads "not recorded", and a claim of verification or of a
  * passed gate without evidence is refused rather than shown. Revenue appears only with its source.
  */
-import { problemsIn, type Loop } from "./loop.ts";
+import { problemsIn, reportedOwnerDecisions, type Loop } from "./loop.ts";
 
 export const TASK_STATES = [
   "proposed",
@@ -208,7 +208,10 @@ export function render(data: Portfolio, box: MailboxView, asOf: Date): string {
   );
   const running = (l: Loop) => {
     const last = l.history.at(-1);
-    return `\n  - loop: ${words(l.stage)} · with: ${line(l.owner)} · failures: ${l.failures} · next: ${line(l.nextAction)}${last ? `\n  - last: ${last.at.slice(0, 16).replace("T", " ")} UTC · ${line(last.by)}: ${line(last.note)}${last.evidence ? ` ([evidence](${last.evidence}))` : ""}` : ""}`;
+    const decisions = reportedOwnerDecisions(l).length
+      ? "\n  - owner decision: reported, not authenticated; this record authorizes nothing"
+      : "";
+    return `\n  - loop: ${words(l.stage)} · with: ${line(l.owner)} · failures: ${l.failures} · next: ${line(l.nextAction)}${last ? `\n  - last: ${last.at.slice(0, 16).replace("T", " ")} UTC · ${line(last.by)}: ${line(last.note)}${last.evidence ? ` ([evidence](${last.evidence}))` : ""}` : ""}${decisions}`;
   };
 
   const project = (p: Project) =>
