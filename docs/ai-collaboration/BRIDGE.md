@@ -154,13 +154,13 @@ Until one is shown to work, ChatGPT reviews when Keith or ChatGPT next starts it
 `node scripts/discovery-sync.mts <run.json> [--commit]` sends one discovery run to the existing
 `POST /api/v1/discovery/import`, one workspace at a time, previewing unless `--commit` is given.
 
-- `run.json`: `{"source": "...", "lanes": {"keith": [records], "michelle": [records]}}`. Records use the import API's v1
-  shape (`/api/v1/discovery/instructions`) and need `external_source_id`. This is the shape the client accepts; the
-  ChatGPT discovery task does not produce it until told to.
+- `run.json`: the daily discovery task's import request, `{"batch": {"source": "prc_daily_discovery"}, "records": [...]}`,
+  which is delivered as Keith's and nobody else's. The older `{"source": "...", "lanes": {...}}` form still works for
+  other workspaces. Records use the import API's v1 shape and need `external_source_id`.
 - `PRC_SYNC_URL` must equal the separately set `PRC_SYNC_ALLOWED_ORIGIN`, or nothing is sent. Only status, counts and
   error codes are printed, never the server's reply.
-- Each lane needs its own credential, issued by that workspace's owner on the Settings page, and its workspace id. They
-  are read from the environment and never written to a file or the mailbox.
+- Each lane needs its own credential, issued by that workspace's owner on the Settings page. It is read from the
+  environment and never written to a file or the mailbox. With more than one lane, each also needs its workspace id.
 - The same file sent twice is a replay. A credential from the wrong workspace is rejected by the server.
 - It searches for nothing, applies to nothing, contacts no one and schedules nothing.
 

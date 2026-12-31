@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { planSync, sync, type DiscoveryRun } from "./discovery-sync.ts";
+import { planSync, readRun, sync, type DiscoveryRun } from "./discovery-sync.ts";
 
 const lanes = {
   keith: { token: "token-k", workspaceId: "ws-k" },
@@ -129,5 +129,40 @@ describe("delivering a discovery run", () => {
     const failed = await sync(site, site, run, lanes, true, page.send);
     expect(JSON.stringify(failed)).not.toContain("Pat");
     expect(failed[0]!.error).toBe("unreadable_reply");
+  });
+});
+
+describe("the daily task's import request", () => {
+  const request = {
+    batch: { source: "prc_daily_discovery" },
+    records: [{ external_source_id: "k1" }],
+  };
+
+  it("becomes Keith's lane only, and needs no workspace id", () => {
+    const run = readRun(request);
+    expect(Object.keys(run.lanes)).toEqual(["keith"]);
+    const [sent] = planSync(run, { keith: { token: "token-k" } });
+    expect((JSON.parse(sent!.body) as { records: unknown }).records).toEqual(
+      request.records,
+    );
+    expect(planSync(run, { keith: { token: "token-k" } })[0]!.key).toBe(sent!.key);
+  });
+
+  it("refuses another source, extra keys, no records, or a workspace it cannot check", () => {
+    expect(() => readRun({ ...request, batch: { source: "other" } })).toThrow("source");
+    expect(() => readRun({ ...request, lanes: {} })).toThrow("only batch");
+    expect(() => readRun({ ...request, records: [] })).toThrow("non-empty");
+    expect(() => readRun([])).toThrow("one JSON object");
+    const claimed = readRun({
+      ...request,
+      records: [{ external_source_id: "k1", workspace_id: "ws-x" }],
+    });
+    expect(() => planSync(claimed, { keith: { token: "token-k" } })).toThrow("another");
+  });
+
+  it("still requires workspace ids when two lanes are configured", () => {
+    expect(() =>
+      planSync(run, { keith: { token: "a" }, michelle: { token: "b" } }),
+    ).toThrow("workspace id");
   });
 });

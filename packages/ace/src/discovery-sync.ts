@@ -8,7 +8,8 @@ import { createHash } from "node:crypto";
 
 export interface Lane {
   token: string;
-  workspaceId: string;
+  /** Guards against crossed credentials. May be left out only when one lane is configured: nothing to cross. */
+  workspaceId?: string;
 }
 
 export interface DiscoveryRun {
@@ -50,15 +51,39 @@ function originOf(value: string, what: string): string {
   return url.origin;
 }
 
+/** What the daily discovery task emits: the import API's own request. It is Keith's alone, so it has one lane. */
+export const DAILY_SOURCE = "prc_daily_discovery";
+
+export function readRun(input: unknown): DiscoveryRun {
+  if (!isObject(input)) throw new Error("The run file must hold one JSON object.");
+  if (!("batch" in input)) return input as unknown as DiscoveryRun;
+  const { batch, records, ...rest } = input;
+  if (!isObject(batch) || batch["source"] !== DAILY_SOURCE)
+    throw new Error(`An import request must have batch.source "${DAILY_SOURCE}".`);
+  if (Object.keys(rest).length || !Array.isArray(records) || records.length === 0)
+    throw new Error("An import request holds only batch and a non-empty records list.");
+  return {
+    source: DAILY_SOURCE,
+    lanes: { keith: records as Record<string, unknown>[] },
+  };
+}
+
 /** Builds every request before sending any, so a bad lane stops the whole run. */
 export function planSync(run: DiscoveryRun, lanes: Record<string, Lane>) {
   if (typeof run.source !== "string" || !run.source)
     throw new Error("The run needs a source.");
   if (!isObject(run.lanes)) throw new Error("The run needs lanes.");
-  for (const [name, l] of Object.entries(lanes))
-    if (!isObject(l) || !isText(l.token) || !isText(l.workspaceId))
-      throw new Error(`Lane "${name}" needs a token and a workspace id.`);
   const used = Object.values(lanes);
+  for (const [name, l] of Object.entries(lanes)) {
+    if (
+      !isObject(l) ||
+      !isText(l.token) ||
+      (l.workspaceId !== undefined && !isText(l.workspaceId))
+    )
+      throw new Error(`Lane "${name}" needs a token and a well-formed workspace id.`);
+    if (l.workspaceId === undefined && used.length > 1)
+      throw new Error(`Lane "${name}" needs a workspace id.`);
+  }
   for (const k of ["token", "workspaceId"] as const)
     if (new Set(used.map((l) => l[k])).size !== used.length)
       throw new Error(`Two lanes share one ${k}. Each workspace needs its own.`);
@@ -77,9 +102,10 @@ export function planSync(run: DiscoveryRun, lanes: Record<string, Lane>) {
         // A row without its own id would be converted by the server, which drops the workspace check.
         if (typeof r["external_source_id"] !== "string" || !r["external_source_id"])
           throw new Error(`Lane "${name}" record ${i} has no external_source_id.`);
+        // Without a configured id there is nothing to check a claimed workspace against.
         if (r["workspace_id"] && r["workspace_id"] !== lane.workspaceId)
           throw new Error(`Lane "${name}" record ${i} names another workspace.`);
-        return { ...r, workspace_id: lane.workspaceId };
+        return lane.workspaceId ? { ...r, workspace_id: lane.workspaceId } : r;
       });
       const body = JSON.stringify({
         batch: { source: run.source, label: `${name} discovery` },
