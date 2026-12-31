@@ -1,3 +1,7 @@
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -14,6 +18,7 @@ import {
   summarize,
   type Assessment,
 } from "./index.ts";
+import { writeVersion } from "./store.ts";
 
 // Invented businesses only.
 const CSV = `id,name,vertical,website,phone,town
@@ -72,7 +77,7 @@ describe("revenue bridge", () => {
     expect(byId(assessments, "p4").status).toBe("not_assessed");
     expect(byId(assessments, "p5").websiteOpportunity).toBe(true);
     expect(saves).toHaveLength(5);
-    expect(summarize(assessments)).toMatchObject({
+    expect(summarize(assessments, readExport(CSV).records)).toMatchObject({
       assessed: 3,
       duplicates: 1,
       notAssessed: 1,
@@ -124,5 +129,76 @@ describe("revenue bridge", () => {
     await expect(buildDemo(byId(assessments, "p2"), demoDeps)).rejects.toThrow(
       NotEligibleError,
     );
+  });
+
+  it("ranks only current records, and keeps replaced results as history", async () => {
+    const records = readExport(CSV).records;
+    const { assessments } = await run().done;
+    const ranked = (rs: typeof records, refreshBefore?: Date) =>
+      summarize(assessments, rs, refreshBefore ? { refreshBefore } : {});
+    expect(ranked(records).topWebsiteOpportunities.length).toBeGreaterThan(0);
+
+    const withoutP5 = records.filter((r) => r.id !== "p5" && r.id !== "p1");
+    expect(ranked(withoutP5).topWebsiteOpportunities.map((t) => t.prospectId)).toEqual(
+      [],
+    );
+    const changed = records.map((r) => ({ ...r, town: "Lancaster" }));
+    expect(ranked(changed)).toMatchObject({ pending: 5, topWebsiteOpportunities: [] });
+    const later = new Date(NOW.getTime() + 1000);
+    expect(ranked(records, later).topWebsiteOpportunities).toEqual([]);
+
+    const again = await assessBatch(changed, assessments, {
+      egress: fakeEgress(sites),
+      now: () => later,
+      actor: "test",
+      limit: 1,
+      save: () => Promise.resolve(),
+    });
+    expect(again.history.map((a) => a.prospectId)).toEqual(["p1"]);
+    expect(summarize(again.assessments, changed).pending).toBe(2);
+  });
+
+  it("resumes a limited refresh instead of repeating the same records", async () => {
+    const records = readExport(CSV).records;
+    const first = await run().done;
+    const later = new Date(NOW.getTime() + 1000);
+    const refresh = (previous: Assessment[]) =>
+      assessBatch(records, previous, {
+        egress: fakeEgress(sites),
+        now: () => later,
+        actor: "test",
+        limit: 2,
+        refreshBefore: later,
+        save: () => Promise.resolve(),
+      });
+    const a = await refresh(first.assessments);
+    expect(a.remaining).toBe(1);
+    expect((await refresh(a.assessments)).remaining).toBe(0);
+  });
+
+  it("maps a sector only through the supplied table", () => {
+    const [mapped, unmapped] = readExport(
+      JSON.stringify({
+        sectors: { barbershops: "salon_barber" },
+        records: [
+          { id: "a", name: "A", sector: "barbershops" },
+          { id: "b", name: "B", sector: "constructor" },
+        ],
+      }),
+    ).records;
+    expect(mapped?.vertical).toBe("salon_barber");
+    expect(unmapped?.vertical).toBeUndefined();
+  });
+
+  it("writes a demo whole, once, and recovers from a stopped write", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "revenue-"));
+    const dir = path.join(root, "p5", "v-1");
+    await mkdir(`${dir}.partial`, { recursive: true });
+    await writeFile(path.join(`${dir}.partial`, "stale"), "x");
+    expect(await writeVersion(dir, { "demo.html": "one" })).toBe(true);
+    expect(await writeVersion(dir, { "demo.html": "two" })).toBe(false);
+    expect(await readdir(dir)).toEqual(["demo.html"]);
+    expect(await readFile(path.join(dir, "demo.html"), "utf8")).toBe("one");
+    await rm(root, { recursive: true });
   });
 });

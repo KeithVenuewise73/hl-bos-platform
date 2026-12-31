@@ -21,6 +21,17 @@ export class NotEligibleError extends Error {
   }
 }
 
+/**
+ * Names one scan of one version of a record, so a newer scan or a changed
+ * record gets its own demo and proposal and the older ones are left alone.
+ */
+export function demoVersion(a: Assessment): string {
+  let h = 0x811c9dc5;
+  for (const c of `${a.input}|${a.assessedAt}`)
+    h = Math.imul(h ^ c.codePointAt(0)!, 0x01000193) >>> 0;
+  return `v-${a.assessedAt.slice(0, 10)}-${h.toString(16).padStart(8, "0")}`;
+}
+
 export async function buildDemo(
   a: Assessment,
   deps: {

@@ -20,6 +20,10 @@ prospect ID is the key on everything returned. Nothing is sent or published.
 
 Notes, lanes and stages stay in the Revenue Center and are not needed here.
 
+An export that uses the Revenue Center's own sector names adds a `sector` field
+per record and a top-level `"sectors": {"<sector>": "<vertical>"}` table. A
+sector missing from the table is not scored; nothing is guessed.
+
 ## Results (out)
 
 `assessments.json`: per prospect ID a status (`assessed`, `not_assessed`,
@@ -28,27 +32,64 @@ Notes, lanes and stages stay in the Revenue Center and are not needed here.
 confidence; score; qualification; suggested services). Per demo:
 `demo.html`, `draft.json`, `proposal.md`.
 
+Only records in the current export, unchanged since their scan, are counted and
+ranked; `pending` counts the rest. Replaced results are kept in `history.json`.
+Demo files are under `<id>/v-<date>-<hash>/`, written all together and never
+rewritten. Every assessment says `scope: "homepage_only"`: it does not establish
+anything about the business's technology, CRM or other pages.
+
 ## Running it (engineers)
 
 ```
 node --experimental-transform-types scripts/revenue-bridge.mts <export> <out-dir> --limit 5
 ```
 
-Rerun to continue. A changed record is scanned again; `--refresh` rescans all
-up to the limit. The limit is 5 by default and 200 at most, with a 2 second
+Rerun to continue. A changed record is scanned again. `--refresh-before <ISO
+time>` rescans whatever was assessed before then; rerun with the same time to
+continue. The limit is 5 by default and 200 at most, with a 2 second
 pause between records. Output is refused inside the repository except under
 `.data`.
 
-## What the Site needs to do
+## Inside the Site's Worker
 
-1. Export prospects in the format above (read only).
-2. Store each result against the same prospect ID, without overwriting notes,
-   lanes or stages.
-3. Scan / Refresh and Build Website Demo buttons need somewhere to run this:
-   either the Site calls these packages itself (it must supply a network
-   adapter with the same address checks as `presence-scanner/node`) or the
-   batch is run from an export and imported back. Which one is possible depends
-   on what the Site's hosting allows; that has not been established.
+`worker-bundle/revenue-processing.js` is one ES module with no Node imports,
+built from `src/worker.ts` (`pnpm --filter @hl-bos/revenue-bridge build:worker`;
+rebuild it after changing the source). Run on Node with a stand-in network only;
+**not yet run in a Cloudflare Worker.**
+
+```js
+import { createWorkerEgress, processRecord } from "./revenue-processing.js";
+
+const result = await processRecord(
+  { record: { id, name, vertical, website, phone, town } }, // or sector + sectors
+  {
+    egress: createWorkerEgress({ fetch: (url, init) => fetch(url, init) }),
+    now: () => new Date(),
+    newId: () => crypto.randomUUID(),
+    actor: "revenue-center",
+  },
+);
+```
+
+`result` (contract `hlg.revenue-processing.v1`): `prospectId`, `version`,
+`assessment`, `demo` (`{ html, draft }` or `null`), `demoRefused`, `proposal`
+(unsent text or `null`). A record without an ID or name throws `BadRequestError`.
+
+The Site must:
+
+1. Call it only from a signed-in owner route (a POST, same origin). The module
+   has no sign-in of its own.
+2. Read the record from its own database by ID; do not accept a website address
+   from the browser.
+3. Store each result in a new table or column keyed by `prospectId` and
+   `version`. Do not overwrite notes, lanes, stages or earlier versions.
+4. Show `demo.html` in a sandboxed frame (`<iframe sandbox srcdoc>`). Show
+   `proposal` as editable text with no send button.
+5. Process one prospect per request, and pace any batch.
+6. Give the Worker no VPC or private service binding (see `src/worker.ts`).
+
+The address checks run before every request and redirect hop. A Worker cannot
+pin the address it connects to; the Node adapter can.
 
 ## Limits
 

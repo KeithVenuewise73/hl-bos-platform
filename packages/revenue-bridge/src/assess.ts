@@ -25,6 +25,9 @@ export interface Assessment {
   duplicateOf: string | undefined;
   /** What the input looked like, so a changed record is assessed again. */
   input: string;
+  assessedAt: string;
+  /** Nothing beyond the homepage was looked at; no technology or CRM claims. */
+  scope: "homepage_only";
   websiteOpportunity: boolean;
   deficiencies: Finding[];
   unknowns: Finding[];
@@ -38,14 +41,18 @@ export interface AssessDeps {
   actor: string;
   /** How many new websites to look at in this run. */
   limit?: number;
-  refresh?: boolean;
+  /** Rescan anything assessed before this time. A limited run resumes. */
+  refreshBefore?: Date;
+  /** Results replaced in earlier runs, kept apart from the current ones. */
+  history?: Assessment[];
   delayMs?: number;
   /** Called after every record, so progress survives a stopped run. */
-  save: (all: Assessment[]) => Promise<void>;
+  save: (all: Assessment[], history: Assessment[]) => Promise<void>;
 }
 
 export interface AssessRun {
   assessments: Assessment[];
+  history: Assessment[];
   /** Records left for a later run because of the limit. */
   remaining: number;
 }
@@ -79,7 +86,20 @@ export function isWebsiteOpportunity(p: Prospect): boolean {
   );
 }
 
+/** The result still describes this record, and is not older than the refresh. */
+export function isCurrent(
+  a: Assessment,
+  r: RevenueRecord,
+  refreshBefore?: Date,
+): boolean {
+  return (
+    a.input === JSON.stringify(r) &&
+    (!refreshBefore || a.assessedAt >= refreshBefore.toISOString())
+  );
+}
+
 const blank = (
+  now: Date,
   r: RevenueRecord,
   status: Assessment["status"],
   reason: string,
@@ -90,6 +110,8 @@ const blank = (
   reason,
   duplicateOf,
   input: JSON.stringify(r),
+  assessedAt: now.toISOString(),
+  scope: "homepage_only",
   websiteOpportunity: false,
   deficiencies: [],
   unknowns: [],
@@ -103,6 +125,7 @@ export async function assessBatch(
 ): Promise<AssessRun> {
   const limit = Math.min(Math.max(1, deps.limit ?? DEFAULT_LIMIT), MAX_LIMIT);
   const byId = new Map(previous.map((a) => [a.prospectId, a]));
+  const history = [...(deps.history ?? [])];
   const owners = new Map<string, string>();
   const online = deps.egress.online ? await deps.egress.online() : true;
   let used = 0;
@@ -119,6 +142,7 @@ export async function assessBatch(
     let next: Assessment;
     if (duplicateOf)
       next = blank(
+        deps.now(),
         r,
         "duplicate",
         "Shares a website, phone or name and address with another record. Check by hand; nothing was merged.",
@@ -126,23 +150,27 @@ export async function assessBatch(
       );
     else if (!vertical)
       next = blank(
+        deps.now(),
         r,
         "not_assessed",
-        r.vertical
-          ? `Business type "${r.vertical}" is not one the scanner scores.`
-          : "Business type is unknown.",
+        !r.vertical && r.sector
+          ? `Sector "${r.sector}" has no scanner business type in the export's "sectors" table.`
+          : r.vertical
+            ? `Business type "${r.vertical}" is not one the scanner scores.`
+            : "Business type is unknown.",
       );
-    else if (
-      !deps.refresh &&
-      prior?.status === "assessed" &&
-      prior.input === JSON.stringify(r)
-    )
+    else if (prior?.status === "assessed" && isCurrent(prior, r, deps.refreshBefore))
       continue;
     else if (used >= limit) {
       remaining++;
       continue;
     } else if (!online && r.website && !/^none$/i.test(r.website))
-      next = blank(r, "failed", "No internet connection; the website was not checked.");
+      next = blank(
+        deps.now(),
+        r,
+        "failed",
+        "No internet connection; the website was not checked.",
+      );
     else {
       if (used > 0 && deps.delayMs)
         await new Promise((done) => setTimeout(done, deps.delayMs));
@@ -166,7 +194,7 @@ export async function assessBatch(
           },
         );
         next = {
-          ...blank(r, "assessed", ""),
+          ...blank(deps.now(), r, "assessed", ""),
           reason: undefined,
           websiteOpportunity: isWebsiteOpportunity(p),
           deficiencies: p.findings.filter(
@@ -178,27 +206,49 @@ export async function assessBatch(
           prospect: p,
         };
       } catch (e) {
-        next = blank(r, "failed", e instanceof Error ? e.message : String(e));
+        next = blank(
+          deps.now(),
+          r,
+          "failed",
+          e instanceof Error ? e.message : String(e),
+        );
         // Keep the last good evidence for the retry.
         next.prospect = prior?.prospect;
       }
     }
+    // A failed retry carries the last good evidence; it is not a replacement.
+    if (prior?.status === "assessed" && next.status !== "failed") history.push(prior);
     byId.set(r.id, next);
-    await deps.save([...byId.values()]);
+    await deps.save([...byId.values()], history);
   }
-  return { assessments: [...byId.values()], remaining };
+  return { assessments: [...byId.values()], history, remaining };
 }
 
-/** Launch-preparation figures, counted from the results and nothing else. */
-export function summarize(assessments: Assessment[], top = 100) {
+/**
+ * Launch-preparation figures for the records in the current export only. A
+ * result for a record that has left the export, has changed, or predates a
+ * refresh is not counted or ranked; `pending` counts records still to do.
+ */
+export function summarize(
+  assessments: Assessment[],
+  records: RevenueRecord[],
+  options: { top?: number; refreshBefore?: Date } = {},
+) {
+  const byId = new Map(assessments.map((a) => [a.prospectId, a]));
+  const current = records.flatMap((r) => {
+    const a = byId.get(r.id);
+    return a && isCurrent(a, r, options.refreshBefore) ? [a] : [];
+  });
   const count = (s: Assessment["status"]) =>
-    assessments.filter((a) => a.status === s).length;
+    current.filter((a) => a.status === s).length;
   return {
+    scope: "homepage_only" as const,
     assessed: count("assessed"),
     notAssessed: count("not_assessed"),
     duplicates: count("duplicate"),
     failed: count("failed"),
-    topWebsiteOpportunities: assessments
+    pending: records.length - current.length,
+    topWebsiteOpportunities: current
       .filter(
         (a) =>
           a.status === "assessed" &&
@@ -207,7 +257,7 @@ export function summarize(assessments: Assessment[], top = 100) {
           effectiveQualification(a.prospect.qualification) === "qualified",
       )
       .sort((x, y) => y.prospect!.score.total - x.prospect!.score.total)
-      .slice(0, top)
+      .slice(0, options.top ?? 100)
       .map((a) => ({
         prospectId: a.prospectId,
         name: a.prospect!.name,

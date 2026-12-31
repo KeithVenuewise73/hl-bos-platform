@@ -8,12 +8,17 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./worker": {
+      "types": "./src/worker.ts",
+      "default": "./src/worker.ts"
     }
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "clean": "rm -rf dist *.tsbuildinfo"
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "build:worker": "esbuild src/worker.ts --bundle --format=esm --platform=browser --target=es2022 --legal-comments=none --outfile=worker-bundle/revenue-processing.js"
   },
   "dependencies": {
     "@hl-bos/presence-scanner": "workspace:*",
@@ -21,6 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "esbuild": "0.27.7",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

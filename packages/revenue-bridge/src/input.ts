@@ -8,6 +8,8 @@ export interface RevenueRecord {
   id: string;
   name: string;
   vertical: string | undefined;
+  /** The Revenue Center's own sector name, kept when the export supplies one. */
+  sector?: string;
   website: string | undefined;
   phone: string | undefined;
   email: string | undefined;
@@ -55,17 +57,34 @@ function csvRows(text: string): Record<string, string>[] {
 }
 
 /**
+ * A sector becomes a scanner vertical only through the export's own "sectors"
+ * table. A sector missing from the table is left unscored, never guessed.
+ */
+export function withSector(
+  r: RevenueRecord,
+  sector: string | undefined,
+  sectors: Record<string, unknown>,
+): RevenueRecord {
+  if (!sector) return r;
+  const mapped = Object.hasOwn(sectors, sector) ? clean(sectors[sector]) : undefined;
+  return { ...r, sector, vertical: r.vertical ?? mapped };
+}
+
+/**
  * JSON (an array, or {"records": [...]}) or CSV with a header row. Multi-line
  * CSV cells are not supported; use JSON for those.
  */
 export function readExport(text: string): ReadResult {
   const trimmed = text.replace(/^\uFEFF/, "").trim();
   let rows: unknown[];
+  let sectors: Record<string, unknown> = {};
   if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
     const parsed = JSON.parse(trimmed) as unknown;
     const list = Array.isArray(parsed)
       ? parsed
       : (parsed as { records?: unknown }).records;
+    if (!Array.isArray(parsed))
+      sectors = (parsed as { sectors?: Record<string, unknown> }).sectors ?? {};
     if (!Array.isArray(list)) throw new Error('The export has no "records" list.');
     rows = list;
   } else rows = csvRows(trimmed);
@@ -85,7 +104,9 @@ export function readExport(text: string): ReadResult {
     if (reason) out.rejected.push({ row: i + 1, reason });
     else {
       seen.add(v["id"]!);
-      out.records.push(v as unknown as RevenueRecord);
+      out.records.push(
+        withSector(v as unknown as RevenueRecord, clean(r["sector"]), sectors),
+      );
     }
   });
   return out;
