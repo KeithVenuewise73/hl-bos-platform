@@ -78,10 +78,34 @@ function ipv6Blocked(ipRaw: string): string | null {
   )
     return "link_local";
   if (/^f[cd]/.test(ip)) return "unique_local"; // fc00::/7
-  // IPv4-mapped / -embedded (::ffff:a.b.c.d or ::a.b.c.d)
-  const v4 = ip.match(/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
-  if (v4?.[1]) return ipv4Blocked(v4[1]);
-  return null;
+  // IPv4 carried inside IPv6: mapped, compatible, translated or NAT64. The URL
+  // parser rewrites ::ffff:127.0.0.1 as ::ffff:7f00:1, so compare the numbers.
+  const v4 = embeddedIpv4(ip);
+  return v4 ? ipv4Blocked(v4) : null;
+}
+
+function embeddedIpv4(ip: string): string | null {
+  const dotted = ip.match(/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  if (dotted?.[1]) return dotted[1];
+  const [head = "", tail] = ip.split("::");
+  const groups = (s: string) => (s ? s.split(":").map((g) => parseInt(g, 16)) : []);
+  const a = groups(head);
+  const b = groups(tail ?? "");
+  const all =
+    tail === undefined
+      ? a
+      : [...a, ...Array<number>(Math.max(0, 8 - a.length - b.length)).fill(0), ...b];
+  if (all.length !== 8 || all.some((g) => !(g >= 0 && g <= 0xffff))) return null;
+  const prefix = all.slice(0, 6).join(",");
+  const embeds = [
+    "0,0,0,0,0,0",
+    "0,0,0,0,0,65535",
+    "0,0,0,0,65535,0",
+    "100,65435,0,0,0,0", // 64:ff9b::/96
+  ].includes(prefix);
+  if (!embeds) return null;
+  const [hi, lo] = [all[6]!, all[7]!];
+  return [hi >> 8, hi & 255, lo >> 8, lo & 255].join(".");
 }
 
 /** Returns a block reason for an IP literal, or null if it is a public address. */
@@ -111,7 +135,12 @@ export function validateUrl(raw: string, opts: UrlValidationOptions = {}): URL {
   const literal = ipBlockedReason(host.replace(/^\[|\]$/g, ""));
   if (literal) throw new SsrfError(`ip_${literal}`);
   // Reject obvious internal hostnames with no dot (e.g. "localhost", "metadata").
-  if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal"))
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  )
     throw new SsrfError("internal_hostname");
   return url;
 }
