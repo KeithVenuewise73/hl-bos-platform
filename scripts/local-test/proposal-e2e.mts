@@ -171,7 +171,7 @@ try {
           SLUG,
           PID,
           null,
-          doc([{ capability: "client_crm", deliverable_today: true }]),
+          doc([{ capability: "review_engine", deliverable_today: true }]),
         ),
       )) ?? ""
     ).includes("deliverable today"),
@@ -246,7 +246,11 @@ try {
   const pid = list[0]!.id;
 
   // --- 3. The snapshot does not move ----------------------------------------
-  await run(`update barberos.capabilities set status = 'available'
+  // A shipped module may not carry a blocker (0057), so clear it and put it back.
+  const [blocker] = await run(`select blocked_on, blocker_owner
+                                 from barberos.capabilities where key = 'review_engine'`);
+  await run(`update barberos.capabilities
+                set status = 'available', blocked_on = null, blocker_owner = null
               where key = 'review_engine'`);
   const stillDraft = (await loadProposal(run, SLUG, pid))!;
   check(
@@ -254,7 +258,12 @@ try {
     stillDraft.document.offer.find((o) => o.capability === "review_engine")
       ?.deliverable_today === false,
   );
-  await run(`update barberos.capabilities set status = 'planned'
+  const quote = (v: unknown) =>
+    v == null ? "null" : `'${String(v).replaceAll("'", "''")}'`;
+  await run(`update barberos.capabilities
+                set status = 'planned',
+                    blocked_on = ${quote(blocker?.["blocked_on"])},
+                    blocker_owner = ${quote(blocker?.["blocker_owner"])}
               where key = 'review_engine'`);
 
   // --- 4. The words move; the evidence does not ------------------------------

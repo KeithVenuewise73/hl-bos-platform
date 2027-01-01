@@ -133,8 +133,11 @@ try {
   const gaps = matchCapabilities(call.stack, call.catalog);
   const now = deliverableNow(gaps);
   const later = roadmap(gaps);
-  check("something is deliverable today", now.length === 1, `${now.length}`);
-  check("and it is the module that exists", now[0]?.capability === "owned_website");
+  check("something is deliverable today", now.length === 2, `${now.length}`);
+  check(
+    "and they are the modules that exist",
+    now.map((g) => g.capability).join() === "owned_website,client_crm",
+  );
   check(
     "the platform-only shop is told whose page it is",
     now[0]?.because.includes("GlossGenius") === true,

@@ -54,13 +54,13 @@ grant execute on function tests.kh() to public;
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'barberos' and c.relkind = 'r'),
-  14, 't_fourteen_tables');
+  19, 't_nineteen_tables');
 
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'barberos' and c.relkind = 'r'
       and c.relrowsecurity and c.relforcerowsecurity),
-  14, 't_rls_enabled_and_forced_on_all_fourteen');
+  19, 't_rls_enabled_and_forced_on_all_nineteen');
 
 -- FORCE matters specifically: without it the table owner bypasses every policy,
 -- and every write path here is a SECURITY DEFINER function running as the owner.
@@ -135,7 +135,7 @@ select is(barberos.upsert_shop(tests.uid('tenant_a'), 'Herman & Sons', 3, 'Ameri
 -- A capability that has not shipped cannot be switched on. This is the
 -- difference between a roadmap and a lie.
 select throws_ok(
-  $$ select barberos.enable_capability(tests.uid('tenant_a'), 'booking') $$,
+  $$ select barberos.enable_capability(tests.uid('tenant_a'), 'review_engine') $$,
   '23514', null, 't_cannot_enable_a_planned_capability');
 select throws_ok(
   $$ select barberos.enable_capability(tests.uid('tenant_a'), 'payments') $$,

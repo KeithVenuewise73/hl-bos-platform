@@ -211,7 +211,7 @@ select throws_ok(
   '23514', null, 't_the_api_cannot_offer_a_deferred_capability_either');
 select throws_ok(
   format($$ select public.barberos_audit_draft_proposal(%L::uuid, null,
-            '{"offer":[{"capability":"booking","deliverable_today":true}]}'::jsonb) $$,
+            '{"offer":[{"capability":"review_engine","deliverable_today":true}]}'::jsonb) $$,
          tests.api_prospect()),
   '23514', null, 't_nor_call_a_planned_one_deliverable_today');
 

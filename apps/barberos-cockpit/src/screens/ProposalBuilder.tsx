@@ -74,16 +74,16 @@ export default function ProposalBuilder({
   onOnboard: () => void;
 }) {
   const cat = useAsync(() => catalog(), []);
-  const existing = useAsync(
-    () => (proposalId ? proposal(proposalId) : Promise.resolve(null)),
-    [proposalId],
-  );
+  const [id, setId] = useState(proposalId);
+  // Keyed on `id`, not the prop: after "Save as draft" the proposal exists and
+  // its status has to be read back, or the screen stays on "draft" after it is
+  // marked as sent.
+  const existing = useAsync(() => (id ? proposal(id) : Promise.resolve(null)), [id]);
   const rep = useAsync(() => (runId ? report(runId) : Promise.resolve(null)), [runId]);
   const act = useAction();
 
   const [doc, setDoc] = useState<ProposalDocument | null>(null);
   const [decisionNote, setDecisionNote] = useState("");
-  const [id, setId] = useState(proposalId);
 
   // Seed the editor once, from the saved proposal if there is one, otherwise
   // from the audit report. Never re-seed, or an operator's edits would be

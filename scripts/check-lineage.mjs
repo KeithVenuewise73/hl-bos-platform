@@ -67,8 +67,7 @@ for (const [filename, expected] of side) {
     continue;
   }
   const actual = sha256(readFileSync(path.join(MIGR_DIR, filename)));
-  if (actual !== expected)
-    fail(`applied production migration was edited: ${filename}`);
+  if (actual !== expected) fail(`applied production migration was edited: ${filename}`);
 }
 
 const parsed = [];

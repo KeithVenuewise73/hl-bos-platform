@@ -1,3 +1,5 @@
+-- BarberOS cockpit API (migration 0073). Booking (0072) is built, so the
+-- "planned capability" cases use review_engine.
 \ir _fixtures.sql.inc
 
 -- ===========================================================================
@@ -126,14 +128,14 @@ select is(jsonb_array_length(public.barberos_catalog()->'capabilities'), 16,
 select is(
   (select count(*)::int from jsonb_array_elements(public.barberos_catalog()->'capabilities') c
     where (c->>'is_available')::boolean),
-  2, 't_and_exactly_two_of_them_have_actually_shipped');
+  3, 't_and_exactly_three_of_them_have_actually_shipped');
 
 select is(
   (select jsonb_agg(c->>'key' order by c->>'key')
      from jsonb_array_elements(public.barberos_catalog()->'capabilities') c
     where (c->>'is_available')::boolean),
-  '["client_crm","owned_website"]'::jsonb,
-  't_and_names_which_two');
+  '["booking","client_crm","owned_website"]'::jsonb,
+  't_and_names_which_three');
 
 -- A blocker that names nobody is a blocker nobody clears, so the catalog
 -- carries both halves out to the UI.
@@ -177,12 +179,12 @@ select is(
   (select b->>'shipped' || ' of ' || (b->>'total')
      from jsonb_array_elements(public.barberos_catalog()->'bundles') b
     where b->>'key' = 'starter'),
-  '1 of 3', 't_the_starter_bundle_reports_one_shipped_of_three');
+  '2 of 3', 't_the_starter_bundle_reports_two_shipped_of_three');
 
 select is(
   (select b->'blocked_by' from jsonb_array_elements(public.barberos_catalog()->'bundles') b
     where b->>'key' = 'starter'),
-  '["booking","review_engine"]'::jsonb,
+  '["review_engine"]'::jsonb,
   't_and_names_exactly_what_blocks_it');
 
 -- ===========================================================================
@@ -206,7 +208,7 @@ select is(public.barberos_capability_state(tests.uid('tenant_a'))->0->>'enabled_
 
 -- The whole reason 'planned' and 'deferred' exist as separate states.
 select throws_ok(
-  $$ select public.barberos_enable_capability(tests.uid('tenant_a'), 'booking') $$,
+  $$ select public.barberos_enable_capability(tests.uid('tenant_a'), 'review_engine') $$,
   '23514', null, 't_a_planned_capability_cannot_be_switched_on_at_all');
 select throws_ok(
   $$ select public.barberos_enable_capability(tests.uid('tenant_a'), 'payments') $$,

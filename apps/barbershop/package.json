@@ -5,9 +5,9 @@
   "description": "BarberOS — the shop's own application. The first surface a barbershop signs into and operates itself, rather than one Herman Legacy Digital drives on its behalf. Talks to HL-BOS Core only through the public.barberos_* API (migration 0056) as the signed-in user; never holds a service-role key and never reaches a schema PostgREST does not expose.",
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 4400",
+    "dev": "next dev --port 4400 --hostname 127.0.0.1",
     "build": "next build",
-    "start": "next start --port 4400",
+    "start": "next start --port 4400 --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

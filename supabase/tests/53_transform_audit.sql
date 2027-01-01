@@ -53,7 +53,7 @@ $$;
 create or replace function tests.ta_proposal() returns uuid
 language sql stable security definer as $$
   select id from transform_audit.proposals
-   where document @> '{"offer":[{"capability":"booking"}]}'::jsonb
+   where document @> '{"offer":[{"capability":"review_engine"}]}'::jsonb
    order by created_at desc limit 1
 $$;
 create or replace function tests.ta_empty_proposal() returns uuid
@@ -272,13 +272,13 @@ select throws_ok(
 -- Rule 2: only what shipped may be sold as ready.
 select throws_ok(
   format($$ select transform_audit.draft_proposal(%L::uuid, null,
-            '{"offer":[{"capability":"booking","deliverable_today":true}]}'::jsonb) $$,
+            '{"offer":[{"capability":"review_engine","deliverable_today":true}]}'::jsonb) $$,
          tests.ta_prospect()),
   '23514', null, 't_a_planned_capability_cannot_be_offered_as_deliverable_today');
 
 -- The same planned capability is fine when not claimed as ready.
 select ok(transform_audit.draft_proposal(tests.ta_prospect(), null,
-       '{"offer":[{"capability":"booking","deliverable_today":false}]}'::jsonb) is not null,
+       '{"offer":[{"capability":"review_engine","deliverable_today":false}]}'::jsonb) is not null,
   't_but_may_be_offered_honestly_as_not_yet_deliverable');
 
 -- A proposal cannot cite another shop's audit.
@@ -293,7 +293,7 @@ select throws_ok(
 select ok(transform_audit.save_proposal(tests.ta_proposal(), jsonb_build_object(
        'offer', jsonb_build_array(
          jsonb_build_object('capability','owned_website','deliverable_today',true),
-         jsonb_build_object('capability','booking','deliverable_today',false))))
+         jsonb_build_object('capability','review_engine','deliverable_today',false))))
      is not null, 't_a_draft_can_be_edited');
 
 select ok(transform_audit.send_proposal(tests.ta_proposal()) is not null, 't_send_it');

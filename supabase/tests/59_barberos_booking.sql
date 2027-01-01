@@ -22,7 +22,7 @@
 -- haircut. That was impossible before this migration.
 -- ===========================================================================
 begin;
-select plan(45);
+select plan(61);
 select tests.seed();
 
 select tests.login_as(tests.uid('owner_a'));
