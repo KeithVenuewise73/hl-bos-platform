@@ -24,3 +24,4 @@ export * from "./publish.ts";
 export * from "./portfolio-view.ts";
 export * from "./loop.ts";
 export * from "./discovery-sync.ts";
+export * from "./controller.ts";

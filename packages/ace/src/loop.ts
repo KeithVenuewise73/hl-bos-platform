@@ -29,11 +29,19 @@ export const EVENT_KINDS = [
   "owner_needed",
   "owner_cleared",
   "retry",
+  "blocked",
 ] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
 /** Failed tests or reviews before a task stops and is put in the exception queue. */
 export const MAX_FAILURES = 3;
+
+/** Different approaches to one technical blocker before the task goes to the exception queue. */
+export const MAX_ATTEMPTS = 3;
+
+/** The only reasons to wait for the owner. A technical blocker is `blocked`, and is engineering's to solve. */
+export const OWNER_CAUSES = ["permission", "security", "spend", "business"] as const;
+export type OwnerCause = (typeof OWNER_CAUSES)[number];
 
 export interface LoopEvent {
   /** Unique within the task. The same event again changes nothing; a different one under the same id is refused. */
@@ -46,6 +54,10 @@ export interface LoopEvent {
   /** What happened; for owner_needed, the decision wanted and what waits on it. */
   note: string;
   evidence?: string;
+  /** For blocked only: the route that was tried and failed. */
+  approach?: string;
+  /** For owner_needed only. */
+  cause?: OwnerCause;
 }
 
 export interface Loop {
@@ -93,6 +105,14 @@ const FROM: Record<EventKind, readonly Stage[]> = {
   ],
   owner_cleared: ["owner_gate"],
   retry: ["exception"],
+  blocked: [
+    "assigned",
+    "implementing",
+    "in_review",
+    "correcting",
+    "approved_for_release",
+    "awaiting_acceptance",
+  ],
 };
 
 const NEEDS_EVIDENCE: readonly EventKind[] = [
@@ -103,6 +123,7 @@ const NEEDS_EVIDENCE: readonly EventKind[] = [
   "accept",
   "owner_cleared",
   "retry",
+  "blocked",
 ];
 
 /** Who may record each step. Kinds not listed only hold or unblock a task, so anyone may record them. */
@@ -115,8 +136,37 @@ const ROLE: Partial<Record<EventKind, "implementer" | "reviewer">> = {
   accept: "reviewer",
 };
 
-const FIELDS = ["id", "kind", "by", "at", "note", "evidence"] as const;
+const FIELDS = [
+  "id",
+  "kind",
+  "by",
+  "at",
+  "note",
+  "evidence",
+  "approach",
+  "cause",
+] as const;
 const UTC = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?Z$/;
+
+/** Steps that move the work on. Approaches tried before one of these no longer count against the task. */
+const PROGRESS: readonly EventKind[] = [
+  "start",
+  "submit",
+  "review_passed",
+  "review_failed",
+  "released",
+];
+
+const same = (approach: string) => approach.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** Approaches that have failed since the work last moved. A retry does not clear them. */
+export function triedApproaches(loop: Loop): string[] {
+  const from = loop.history.findLastIndex((h) => PROGRESS.includes(h.kind));
+  return loop.history
+    .slice(from + 1)
+    .filter((h) => h.kind === "blocked")
+    .map((h) => h.approach!);
+}
 
 /** Owner gates this task has passed. Each one is a report: it authorizes nothing and nothing here can verify it. */
 export const reportedOwnerDecisions = (loop: Loop): LoopEvent[] =>
@@ -157,6 +207,21 @@ export function advance(loop: Loop, e: LoopEvent): Loop {
     no("it is earlier than the event before it");
   if (!FROM[e.kind]?.includes(loop.stage)) no(`the task is ${loop.stage}`);
   if (NEEDS_EVIDENCE.includes(e.kind) && !e.evidence) no("it needs evidence");
+  if (e.approach !== undefined && e.kind !== "blocked")
+    no("only a blocker names an approach");
+  if (e.cause !== undefined) {
+    if (e.kind !== "owner_needed") no("only an owner gate names a cause");
+    if (!OWNER_CAUSES.includes(e.cause))
+      no(
+        `an owner decision is about ${OWNER_CAUSES.join(", ")}; anything else is blocked`,
+      );
+  }
+  if (e.kind === "blocked") {
+    if (!e.approach?.trim()) no("it needs the approach that failed");
+    if (e.by !== loop.owner) no(`only ${loop.owner}, who has the task, records it`);
+    if (triedApproaches(loop).some((a) => same(a) === same(e.approach!)))
+      no("that approach already failed; try a different one");
+  }
   const role = ROLE[e.kind];
   if (role && e.by !== loop[role]) no(`only the ${role}, ${loop[role]}, records it`);
 
@@ -196,6 +261,13 @@ export function advance(loop: Loop, e: LoopEvent): Loop {
       to = loop.resume!;
       next.failures = 0;
       break;
+    case "blocked":
+      to = loop.stage;
+      if (triedApproaches(loop).length + 1 >= MAX_ATTEMPTS) {
+        to = "exception";
+        next.resume = loop.stage;
+      }
+      break;
   }
   next.stage = to;
   next.owner =
@@ -204,7 +276,12 @@ export function advance(loop: Loop, e: LoopEvent): Loop {
       : to === "in_review" || to === "awaiting_acceptance"
         ? loop.reviewer
         : loop.implementer;
-  next.nextAction = to === "owner_gate" ? e.note : NEXT[to];
+  next.nextAction =
+    to === "owner_gate"
+      ? e.note
+      : e.kind === "blocked" && to !== "exception"
+        ? `Try a different approach: ${e.note}`
+        : NEXT[to];
   next.history = [...loop.history, { ...e, to }];
   return next;
 }

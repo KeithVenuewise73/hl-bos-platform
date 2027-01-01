@@ -4,6 +4,7 @@
  *   node scripts/bridge.mts scan   <owner/repo>
  *   node scripts/bridge.mts claim  <owner/repo> <key>
  *   node scripts/bridge.mts finish <owner/repo> <key> <done|needs_owner|rejected|failed> <result-file>
+ *   node scripts/bridge.mts lint   <draft-file> [title]      (a title means a new issue; none, a follow-up)
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -11,6 +12,7 @@ import { readFileSync } from "node:fs";
 import {
   Mailbox,
   RESULT_STATUSES,
+  assignmentProblems,
   type GitHub,
   type ResultStatus,
 } from "../packages/ace/src/mailbox.ts";
@@ -36,6 +38,14 @@ const gh: GitHub = (method, path, body) =>
   new Promise((resolve) => resolve(call(method, path, body)));
 
 const [command, repo, key, status, file] = process.argv.slice(2);
+if (command === "lint" && repo) {
+  const body = readFileSync(repo, "utf8");
+  const problems = assignmentProblems(
+    key ? { title: key, body } : { commentId: 0, body },
+  );
+  console.log(problems.join("\n") || "ok");
+  process.exit(problems.length ? 1 : 0);
+}
 if (!command || !repo)
   throw new Error("usage: bridge.mts scan|claim|finish <owner/repo> …");
 const receipts = new GitReceipts(

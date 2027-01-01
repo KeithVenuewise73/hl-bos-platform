@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   Mailbox,
   actionIn,
+  assignmentProblems,
   type GitHub,
   type Receipt,
   type ReceiptStore,
@@ -32,6 +33,10 @@ function fakeGitHub(privateRepo = true) {
     const b = body as { body: string; labels: string[] };
     if (url === "") return { private: privateRepo };
     if (url === "/issues") return issues;
+    const one = /^\/issues\/(\d+)$/.exec(url);
+    if (one) return issues.find((x) => x.number === Number(one[1]));
+    const said = /^\/issues\/comments\/(\d+)$/.exec(url);
+    if (said) return comments.find((x) => x.id === Number(said[1]));
     const c = /^\/issues\/(\d+)\/comments$/.exec(url);
     if (c && method === "GET") return comments.filter((x) => x.number === Number(c[1]));
     if (c) {
@@ -173,6 +178,40 @@ describe("the GitHub mailbox", () => {
     f.say(1, "[FOLLOW-UP] Action: planning — one more thing");
     const { new: found } = await box(f).scan();
     expect(found[1]).toMatchObject({ action: "planning", mayStart: true });
+  });
+
+  it("calls a missing Action line a format problem, not a decision for Keith", async () => {
+    const f = fakeGitHub();
+    f.task(1, "Just do it.");
+    const b = box(f);
+    await b.claim((await b.scan()).new[0]!);
+    expect(f.labels.get(1)).toEqual(["status:rejected"]);
+    expect(f.comments[0]!.body).toContain("not a decision for Keith");
+  });
+
+  it("checks a draft before it is sent", () => {
+    const ok = { title: "[TASK] x", body: "Action: review" };
+    expect(assignmentProblems(ok)).toEqual([]);
+    expect(assignmentProblems({ body: "Action: review", commentId: 1 })).toEqual([
+      "a follow-up comment must start with FOLLOW-UP",
+    ]);
+    expect(assignmentProblems({ title: "x", body: "Action: deploy" }).join()).toMatch(
+      /TASK.*deploy/,
+    );
+  });
+
+  it("does not post done for code or testing work without a link to it", async () => {
+    const f = fakeGitHub();
+    f.task(1, "Action: code_on_branch");
+    f.say(1, "FOLLOW-UP\nAction: testing");
+    const b = box(f);
+    for (const a of (await b.scan()).new) await b.claim(a);
+    for (const key of ["issue-1", "issue-1-comment-100"]) {
+      await expect(b.finish(key, "done", "All finished.")).rejects.toThrow("link");
+      expect(await b.finish(key, "done", "See https://github.com/k/p/pull/1")).toBe(
+        true,
+      );
+    }
   });
 
   it("reads the Action line however it is emphasised", () => {

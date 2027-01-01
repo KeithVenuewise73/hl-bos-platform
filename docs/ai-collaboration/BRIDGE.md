@@ -165,3 +165,15 @@ Until one is shown to work, ChatGPT reviews when Keith or ChatGPT next starts it
 - It searches for nothing, applies to nothing, contacts no one and schedules nothing.
 
 Without a credential, the signed-in **Import** page already takes the same records as a pasted JSON array.
+
+## Blockers and follow-up
+
+- **Technical blocker:** recorded as `blocked` with the approach that failed. The same approach is refused. Three
+  different ones put the task in the exception queue; after a retry, one more failure puts it back.
+- **Owner decision:** a new `owner_needed` must name a cause: permission, security, spend or business.
+- **Format:** `node scripts/bridge.mts lint <draft> [title]` checks a draft. A missing Action line is now answered as
+  `rejected`, not `needs owner`.
+- **False completion:** `done` on code or testing work is refused without a GitHub link. A link shows where to look, not
+  that the work is right.
+- **Follow-up:** `node scripts/controller.mts <private repo>` lists open loops, overdue ones (12 hours), open review
+  patches and issues marked done whose loop is not. It reads only: it performs nothing and wakes nobody.

@@ -9,7 +9,7 @@
  */
 import { createHash } from "node:crypto";
 
-import { assertNoSecrets } from "./safety.ts";
+import { assertNoSecrets, sensitiveIn } from "./safety.ts";
 
 /** What an assignment may ask for. Narrower than ACE's delegated list: this channel cannot deploy or merge. */
 export const MAILBOX_ACTIONS = [
@@ -70,6 +70,8 @@ export interface Inbox {
 
 const MARK = "<!-- hlg-bridge:claude";
 
+const EVIDENCE = /https:\/\/github\.com\/[^\s)]+\/(pull|commit|blob|tree)\/[^\s)]+/;
+
 /** After this long, unfinished work may be picked up by another run. */
 const STALE_CLAIM_MS = 60 * 60 * 1000;
 
@@ -103,6 +105,27 @@ export function actionIn(body: string): string | undefined {
   return found.size === 1 ? [...found][0] : undefined;
 }
 
+const allowed = `one line "Action: <one of ${MAILBOX_ACTIONS.join(", ")}>"`;
+
+/** What stops a draft assignment being started, so a sender can check it before sending. Empty means it may start. */
+export function assignmentProblems(p: Omit<Post, "number" | "author">): string[] {
+  const problems: string[] = [];
+  if (p.commentId === undefined) {
+    if (!/^\s*\[TASK\]/i.test(p.title ?? ""))
+      problems.push("the title must start with [TASK]");
+  } else if (!FOLLOW_UP.test(p.body))
+    problems.push("a follow-up comment must start with FOLLOW-UP");
+  const action = actionIn(p.body);
+  if (!action) problems.push(`it needs exactly ${allowed}`);
+  else if (!(MAILBOX_ACTIONS as readonly string[]).includes(action))
+    problems.push(
+      `"${action}" is not an action this channel can start; use ${allowed}`,
+    );
+  const secret = sensitiveIn(p.body);
+  if (secret) problems.push(`it appears to contain ${secret}`);
+  return problems;
+}
+
 export function readInbox(
   posts: readonly Post[],
   receipts: readonly Receipt[],
@@ -110,9 +133,9 @@ export function readInbox(
 ): Inbox {
   const inbox: Inbox = { new: [], unfinished: [], changed: [], ignored: [] };
   const byKey = new Map(receipts.map((r) => [r.key, r]));
-  const allowed = new Set(authors.map((a) => a.toLowerCase()));
+  const senders = new Set(authors.map((a) => a.toLowerCase()));
   for (const p of posts.filter(isAssignment)) {
-    if (!allowed.has(p.author.toLowerCase())) {
+    if (!senders.has(p.author.toLowerCase())) {
       inbox.ignored.push(p);
       continue;
     }
@@ -252,6 +275,8 @@ export class Mailbox {
       if (held?.status !== "claimed" || held.hash !== a.hash) return false;
       return this.lock(held, all, "reclaim", STALE_CLAIM_MS);
     }
+    // A missing or doubled Action line is the sender's to fix. Asking for something else may be Keith's decision.
+    const label = a.mayStart ? "acknowledged" : a.action ? "needs_owner" : "rejected";
     await this.comment(
       a.number,
       reply(
@@ -259,10 +284,12 @@ export class Mailbox {
         "acknowledged",
         a.mayStart
           ? `Received. Action: ${a.action}.`
-          : "Received, not started: this needs Keith, or it has no single allowed Action line.",
+          : a.action
+            ? `Received, not started: "${a.action}" is not an action this channel can start.`
+            : `Received, not started: a format problem, not a decision for Keith. Send a FOLLOW-UP with ${allowed}.`,
       ),
     );
-    await this.label(a.number, a.mayStart ? "acknowledged" : "needs_owner");
+    await this.label(a.number, label);
     return true;
   }
 
@@ -291,6 +318,14 @@ export class Mailbox {
     });
   }
 
+  private async isBuildWork(key: string): Promise<boolean> {
+    const [, number, comment] = /^issue-(\d+)(?:-comment-(\d+))?$/.exec(key)!;
+    const path = comment ? `issues/comments/${comment}` : `issues/${number}`;
+    const post = (await this.gh("GET", `repos/${this.repo}/${path}`)) as Raw;
+    const action = actionIn(post.body ?? "");
+    return action === "code_on_branch" || action === "testing";
+  }
+
   /**
    * Posts the result once. False if it is already finished, or another run is publishing it.
    */
@@ -301,6 +336,10 @@ export class Mailbox {
     const receipt = all.find((r) => r.key === key);
     if (!receipt) throw new Error(`Nothing has claimed ${key}.`);
     if (receipt.status !== "claimed") return false;
+    if (status === "done" && !EVIDENCE.test(text) && (await this.isBuildWork(key)))
+      throw new Error(
+        `Not posted: ${key} is code or testing work, so "done" needs a GitHub link to a pull request, commit or file.`,
+      );
     if (!(await this.lock(receipt, all, "publish", ABANDONED_MS))) return false;
     const number = Number(/^issue-(\d+)/.exec(key)![1]);
     // A run can stop between posting and recording. Keep the result it posted.

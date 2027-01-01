@@ -11,7 +11,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { advance, newLoop, type LoopEvent } from "../packages/ace/src/loop.ts";
+import { record } from "../packages/ace/src/controller.ts";
+import { newLoop, type LoopEvent } from "../packages/ace/src/loop.ts";
 import { check, type Portfolio } from "../packages/ace/src/portfolio.ts";
 import { assertNoSecrets } from "../packages/ace/src/safety.ts";
 
@@ -50,7 +51,7 @@ try {
   const before = JSON.stringify(task.loop);
   for (const { assign: who, ...e } of events) {
     if (!task.loop && !who) throw new Error("A new loop needs assign.");
-    task.loop = advance(task.loop ?? newLoop(...who!), e);
+    task.loop = record(task.loop ?? newLoop(...who!), e);
   }
   check(data);
   if (JSON.stringify(task.loop) === before) console.log("unchanged: already recorded");
