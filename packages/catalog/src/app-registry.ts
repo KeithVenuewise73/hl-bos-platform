@@ -266,6 +266,35 @@ export const APPLICATIONS: ApplicationRecord[] = [
       "packages/highlight-football, apps/highlightai-football, services/highlight-cv, supabase/migrations 0049 + supabase/tests/49; local build, lint, typecheck and tests green; not deployed",
   },
   {
+    key: "barberos-cockpit",
+    name: "Barbershop Transformation Cockpit",
+    description:
+      "The internal operator console for the BarberOS managed service, and the first application on this platform to call a barberos_* RPC at all. Fifteen screens over the existing public.barberos_* and public.barberos_audit_* RPCs: pipeline board, prospect intake, campaigns, audit runs with evidence labelling, the discovery call, the catalog-bounded proposal builder, the sale, onboarding a sold shop into its own tenant, capability delivery, the shop's owned page, the client book, the retention call list, the capability catalog and reporting. It adds no schema and no second implementation of anything: RLS, tenancy, permissions, audit logging and the catalog's honesty rules stay the only authority.",
+    category: "vertical_product",
+    repository: REPO,
+    owner: "KeithVenuewise73",
+    executiveOwner: "Keith Herman (CEO)",
+    currentBranch: "claude/lucid-cori-pt5820",
+    environment: "local",
+    developmentStatus: "built_undeployed",
+    deploymentStatus: "not_deployed",
+    productionUrl: null,
+    stagingUrl: null,
+    localUrl: "http://localhost:4700",
+    supabaseProject: CORE,
+    version: "0.1.0",
+    health: "unknown",
+    hosting: "none (static export; apps/barberos-cockpit/Dockerfile serves it)",
+    dependencies: ["@supabase/supabase-js"],
+    reusableModules: ["identity_core", "barberos", "transform_audit"],
+    softwareFactoryIntegration:
+      "None. It is a UI over RPCs that already exist; it creates no Factory work and introduces no engine of its own.",
+    notes:
+      "NOT DEPLOYED. It depends on migration 0073 (the cockpit API), which is applied to no project, so the catalog reads, shop upsert, capability enablement and onboarding screens would fail against production today. The audit API it also uses was applied on 2026-09-17. Nothing here sends an email or an SMS, and no revenue, traffic, ranking or conversion figure is shown because the platform holds none.",
+    evidence:
+      "apps/barberos-cockpit; migration 0073 UNAPPLIED; unit tests in src/lib/model.test.ts and pgTAP in supabase/tests/56_barberos_cockpit_api.sql",
+  },
+  {
     key: "ats-resume-optimizer",
     name: "ATS Resume Optimizer",
     description:
