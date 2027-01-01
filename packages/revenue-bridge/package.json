@@ -1,0 +1,33 @@
+{
+  "name": "@hl-bos/revenue-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adapter between a Revenue Center prospect export and the existing Presence Scanner and Instant Site Builder, keyed by the Revenue Center prospect ID. No storage, no sending, no publishing.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./worker": {
+      "types": "./src/worker.ts",
+      "default": "./src/worker.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "build:worker": "esbuild src/worker.ts --bundle --format=esm --platform=browser --target=es2022 --legal-comments=none --outfile=worker-bundle/revenue-processing.js"
+  },
+  "dependencies": {
+    "@hl-bos/presence-scanner": "workspace:*",
+    "@hl-bos/site-builder": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "0.27.7",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

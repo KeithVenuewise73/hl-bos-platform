@@ -715,6 +715,27 @@ const ASSETS: Asset[] = [
       "packages/site-builder; tests green; the Claude writer tested with an injected client only — never run against the live API (no key configured)",
   },
   {
+    id: "pkg.revenue-bridge",
+    kind: "package",
+    name: "@hl-bos/revenue-bridge",
+    summary:
+      "Adapter between a Revenue Center prospect export (JSON or CSV) and the existing Presence Scanner and Instant Site Builder, keyed by the Revenue Center's prospect ID: throttled, restartable, duplicate-flagging assessment batches, a private demo page for a qualified website need, and an unsent proposal draft. No storage service of its own; sends and publishes nothing.",
+    maturity: "built_undeployed",
+    reuse: ["reusable"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    key: "revenue-bridge",
+    location: "packages/revenue-bridge",
+    tags: ["package", "domain-logic", "lead-discovery", "site-generation"],
+    relationships: [
+      { kind: "uses", to: "pkg.presence-scanner" },
+      { kind: "uses", to: "pkg.site-builder" },
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+    ],
+    evidence:
+      "packages/revenue-bridge; tests green, on invented records only. This repository does not establish what any live Revenue Center Site runs",
+  },
+  {
     id: "mod.sceneflow-local",
     kind: "module",
     name: "sceneflow-local (image worker)",
