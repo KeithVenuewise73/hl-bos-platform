@@ -254,7 +254,7 @@ export const PLATFORM_SYSTEMS: PlatformSystem[] = [
     deployment: "Not deployed (Deploy workflow: 0 runs)",
     version: "0.1.0",
     dependencies: ["@hl-bos/catalog", "@hl-bos/transformation-intelligence"],
-    note: "Staging-ready; awaiting CEO Coolify authorization.",
+    note: "Staging-ready; awaiting CEO hosting authorization.",
   },
   {
     name: "HL-BTI",

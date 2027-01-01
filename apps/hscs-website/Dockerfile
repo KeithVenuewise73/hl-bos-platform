@@ -1,6 +1,6 @@
 # HSCS Website — preview/production container (Node SSR, standalone).
 # Mirrors the Herman Legacy Digital / Executive Portal deployment pattern
-# (Herman Legacy Cloud / Coolify). Multi-stage: build the monorepo app, then
+# Multi-stage: build the monorepo app, then
 # run only the Next.js standalone server. No git/pnpm/shell at runtime.
 #
 # This app takes NO environment variables and NO secrets (no Supabase, no API

@@ -1,7 +1,7 @@
 # @hl-bos/hl-bti — the deployable HL-BTI application
 
 The production Herman Legacy Business Transformation app: an **authenticated,
-persistent** executive workspace, deployed to the Herman Legacy Cloud (Coolify)
+persistent** executive workspace, with no active hosting (the former server is retired)
 and connected to the HL-BOS Supabase Pro project. It is the counterpart to
 `hl-bti-alpha` (the offline local demo): same engine, but with sign-in, tenancy,
 and cloud-saved businesses and analyses.
@@ -32,7 +32,7 @@ pnpm --filter @hl-bos/hl-bti dev      # http://localhost:4200
 pnpm --filter @hl-bos/hl-bti build
 ```
 
-Deployment (Coolify config, env vars, DNS, and the gated setup steps) is in
+Deployment (retired server config, env vars, DNS, and the gated setup steps) is in
 [`DEPLOYMENT.md`](./DEPLOYMENT.md). The container build is `Dockerfile` +
 `nginx.conf`.
 

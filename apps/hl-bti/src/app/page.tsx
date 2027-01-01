@@ -16,7 +16,7 @@ export default function Page() {
             This build is missing its Supabase configuration (
             <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
             <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>). Set them at build time
-            in the Coolify deployment and rebuild.
+            in the hosting build settings and rebuild.
           </div>
         </div>
       </div>

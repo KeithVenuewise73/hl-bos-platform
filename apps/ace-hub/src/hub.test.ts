@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { auditIntact, performance, REVIEW_DIMENSIONS } from "@hl-bos/ace";
 
-import { coolify } from "./coolify.ts";
 import { configFromEnv } from "./env.ts";
 import { createHub } from "./hub.ts";
 
@@ -197,25 +196,6 @@ describe("ACE hub", () => {
     expect((await hub.repo.load()).spend.authorizedMonthlyCents).toBe(1000);
   });
 
-  it("limits Coolify to listed staging apps and hides secrets in logs", async () => {
-    const seen: string[] = [];
-    const fake = (url: URL, init?: RequestInit) => {
-      seen.push(`${init?.method} ${url.pathname}${url.search}`);
-      return Promise.resolve(
-        new Response(JSON.stringify({ logs: "ok\nkey sk-ant-" + "x".repeat(40) })),
-      );
-    };
-    const c = coolify(
-      { url: "https://c.test", token: "t", staging: ["stg"] },
-      fake as typeof fetch,
-    );
-    await expect(c.deploy("prod")).rejects.toThrow(/not an authorized staging/);
-    expect(seen).toEqual([]);
-    expect(await c.logs("stg")).toBe("ok\n[line withheld: looked sensitive]");
-    await c.deploy("stg");
-    expect(seen.at(-1)).toBe("POST /api/v1/deploy?uuid=stg");
-  });
-
   it("will not start with missing or shared keys", () => {
     expect(() => configFromEnv({})).toThrow(/ACE_TOKEN_OPENAI/);
     expect(() =>
@@ -238,23 +218,5 @@ describe("ACE hub", () => {
     expect((await post("https://staging.example.com")).status).toBe(403);
     expect((await post("null")).status).toBe(403);
     expect((await post(base)).status).toBe(303);
-  });
-
-  it("withholds log lines that look like they carry a secret", async () => {
-    const logs = [
-      "API_TOKEN=abc123def",
-      "Authorization: Bearer abcdefgh12345678",
-      "postgres://u:hunter2@db/x",
-      "redis://:hunter2@cache",
-      "APP_KEY=base64stuff",
-      "listening on 8080",
-    ].join("\n");
-    const c = coolify(
-      { url: "https://coolify.example", token: "t", staging: ["a"] },
-      () => Promise.resolve(new Response(JSON.stringify({ logs }))),
-    );
-    const out = (await c.logs("a")).split("\n");
-    expect(out.slice(0, 5).every((l) => l.startsWith("[line withheld"))).toBe(true);
-    expect(out[5]).toBe("listening on 8080");
   });
 });

@@ -1,15 +1,15 @@
 # syntax=docker/dockerfile:1
 # ===========================================================================
-# HL-BTI — production image for the Herman Legacy Cloud (Coolify)
+# HL-BTI — production image (any Docker host)
 # ===========================================================================
 # Build CONTEXT is the repository ROOT (this is a pnpm workspace; the app needs
-# @hl-bos/bti-engine and the workspace lockfile). In Coolify set:
+# @hl-bos/bti-engine and the workspace lockfile). On the host set:
 #   Build Pack   = Dockerfile
 #   Dockerfile   = apps/hl-bti/Dockerfile
 #   Base/Context = / (repository root)
 #
 # The two NEXT_PUBLIC_SUPABASE_* values are needed at BUILD time (Next inlines
-# them into the static bundle). Pass them as Coolify "Build Variables". They are
+# them into the static bundle). Pass them as build variables. They are
 # public by design; the service-role key is never used by this app.
 # ---------------------------------------------------------------------------
 
@@ -21,7 +21,7 @@ RUN corepack enable
 
 WORKDIR /repo
 
-# Build-time public config (provided by Coolify Build Variables).
+# Build-time public config (provided as build variables).
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL

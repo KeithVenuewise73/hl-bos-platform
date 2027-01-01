@@ -8,7 +8,7 @@ name: Deploy (protected)
 # secret SUPABASE_ACCESS_TOKEN, and variable SUPABASE_PROJECT_REF.
 #
 # Scope: Edge Functions only (ai-gateway, events-dispatcher, billing-webhook).
-# Frontend/worker application hosting is NOT chosen yet (no Vercel/Coolify), so
+# Frontend/worker application hosting is NOT chosen yet (Render runs only the Revenue Center), so
 # there is deliberately no app-deploy job here — it is added when the CEO picks
 # a host (see docs/visibilityai/phase-1-enablement/03-deployment-and-migration-plan.md).
 #

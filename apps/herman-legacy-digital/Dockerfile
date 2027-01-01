@@ -1,5 +1,5 @@
 # Herman Legacy Digital — production container (Node SSR, standalone).
-# Mirrors the Executive Portal deployment pattern (Herman Legacy Cloud / Coolify).
+# Mirrors the Executive Portal deployment pattern .
 # Multi-stage: build the monorepo app, then run only the standalone server.
 # NEXT_PUBLIC_* are inlined at BUILD time (publishable key only — never a
 # service-role key). No git/pnpm/shell at runtime.
@@ -14,7 +14,7 @@ WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile
 
-# Build-time public env (provided by Coolify build args). Publishable key only.
+# Build-time public env (provided as build args by the host). Publishable key only.
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
