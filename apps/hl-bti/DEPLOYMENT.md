@@ -1,5 +1,7 @@
 # HL-BTI — Herman Legacy Cloud Deployment (Coolify)
 
+> **Retired instructions (2027-01-01).** The Coolify server these steps describe is no longer used. Do not follow the server, DNS or Coolify steps. See [docs/architecture/hosting.md](../../docs/architecture/hosting.md).
+
 _Response to the Deployment Execution Order. Target: the existing Herman Legacy Cloud (Coolify) + the HL-BOS Supabase Pro project `mvvtngiopdrgiedjmhfb`, at `bti.hermanlegacygroup.com`. No Vercel, no new Supabase project, no separate auth system._
 
 ## What is built and proven (done without CEO access)

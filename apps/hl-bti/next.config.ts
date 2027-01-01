@@ -8,7 +8,7 @@ import type { NextConfig } from "next";
 // key ever reaches the browser. It reuses @hl-bos/bti-engine source directly.
 //
 // Static export means the whole app is a folder of files any static host (here,
-// Coolify serving it behind nginx) can serve. The two NEXT_PUBLIC_SUPABASE_*
+// a container serving it behind nginx) can serve. The two NEXT_PUBLIC_SUPABASE_*
 // values are inlined at BUILD time — they are public by design.
 const config: NextConfig = {
   output: "export",

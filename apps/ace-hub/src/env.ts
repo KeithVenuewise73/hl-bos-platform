@@ -24,7 +24,6 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): HubConfig {
     inputCentsPerMTok: price(`ACE_${V}_INPUT_CENTS_PER_MTOK`),
     outputCentsPerMTok: price(`ACE_${V}_OUTPUT_CENTS_PER_MTOK`),
   });
-  const staging = (env["ACE_COOLIFY_STAGING_APPS"] ?? "").split(",").filter(Boolean);
   return {
     dataDir: env["ACE_DATA_DIR"] ?? "/data",
     port: Number(env["PORT"] ?? 8080),
@@ -33,8 +32,5 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): HubConfig {
     otherSpendCents: price("ACE_OTHER_SPEND_CENTS"),
     reportHourUtc: Number(env["ACE_REPORT_HOUR_UTC"] ?? 11),
     cycleMinutes: Math.max(5, Number(env["ACE_CYCLE_MINUTES"] ?? 30) || 30),
-    ...(env["COOLIFY_URL"] && env["COOLIFY_TOKEN"] && staging.length
-      ? { coolify: { url: env["COOLIFY_URL"], token: env["COOLIFY_TOKEN"], staging } }
-      : {}),
   };
 }

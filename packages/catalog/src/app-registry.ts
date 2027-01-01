@@ -130,7 +130,7 @@ export const APPLICATIONS: ApplicationRecord[] = [
     supabaseProject: CORE,
     version: "0.1.0",
     health: "unknown",
-    hosting: "none yet (Coolify configured, not deployed)",
+    hosting: "none yet (Dockerfile ready, not deployed)",
     dependencies: [
       "@hl-bos/catalog",
       "@hl-bos/transformation-intelligence",
@@ -140,7 +140,7 @@ export const APPLICATIONS: ApplicationRecord[] = [
     softwareFactoryIntegration:
       "Consumes @hl-bos/catalog (Factory) + @hl-bos/transformation-intelligence read-only.",
     notes:
-      "Deploy workflow has never run (0 runs). Staging deployment awaits CEO Coolify authorization.",
+      "Deploy workflow has never run (0 runs). Staging deployment awaits CEO hosting authorization.",
     evidence: "apps/executive-portal; GitHub Actions deploy.yml run count = 0",
   },
   {
@@ -162,7 +162,7 @@ export const APPLICATIONS: ApplicationRecord[] = [
     supabaseProject: CORE,
     version: "0.1.0",
     health: "unknown",
-    hosting: "none yet (Coolify pattern configured, not deployed)",
+    hosting: "none yet (Dockerfile ready, not deployed)",
     dependencies: [
       "@hl-bos/catalog",
       "@hl-bos/transformation-intelligence",
@@ -223,7 +223,7 @@ export const APPLICATIONS: ApplicationRecord[] = [
     supabaseProject: CORE,
     version: "0.1.0",
     health: "unknown",
-    hosting: "none yet (Coolify pattern configured, not deployed)",
+    hosting: "none yet (Dockerfile ready, not deployed)",
     dependencies: ["@hl-bos/catalog", "@hl-bos/venture-studio", "@supabase/ssr"],
     reusableModules: ["identity_core"],
     softwareFactoryIntegration:
@@ -255,7 +255,7 @@ export const APPLICATIONS: ApplicationRecord[] = [
     supabaseProject: CORE,
     version: "0.1.0",
     health: "unknown",
-    hosting: "none yet (web on Vercel/Coolify; GPU worker needs a separate CUDA host)",
+    hosting: "none yet (web host not chosen; GPU worker needs a separate CUDA host)",
     dependencies: ["@hl-bos/highlight-football", "next", "react"],
     reusableModules: ["identity_core"],
     softwareFactoryIntegration:
@@ -313,7 +313,7 @@ export const APPLICATIONS: ApplicationRecord[] = [
     supabaseProject: null,
     version: "0.1.0",
     health: "unknown",
-    hosting: "none yet (Dockerfile ready for Coolify)",
+    hosting: "none yet (Dockerfile ready, not deployed)",
     dependencies: ["@hl-bos/ace", "@hl-bos/agency-os"],
     reusableModules: [],
     softwareFactoryIntegration:

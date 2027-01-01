@@ -1,5 +1,7 @@
 # ATS Resume Optimizer — Herman Legacy Cloud (Coolify)
 
+> **Retired instructions (2027-01-01).** The Coolify server these steps describe is no longer used. Do not follow the server, DNS or Coolify steps. See [docs/architecture/hosting.md](../../docs/architecture/hosting.md).
+
 Target: the existing Coolify server and the HL-BOS Supabase project `mvvtngiopdrgiedjmhfb`. No new server, no new database, no second account system.
 
 ---

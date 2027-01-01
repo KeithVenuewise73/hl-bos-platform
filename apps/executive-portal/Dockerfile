@@ -14,7 +14,7 @@ WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile
 
-# Build-time public env (provided by Coolify build args). Publishable key only.
+# Build-time public env (provided as build args by the host). Publishable key only.
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL

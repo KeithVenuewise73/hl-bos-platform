@@ -4,7 +4,6 @@ import { z } from "zod";
 import {
   acknowledge,
   answerConsultation,
-  audit,
   DELEGATED_ACTIONS,
   INITIATIVES,
   SAFEGUARDED_ACTIONS,
@@ -29,8 +28,6 @@ import type {
   Task,
   Vendor,
 } from "@hl-bos/ace";
-
-import type { coolify } from "./coolify.ts";
 
 const reviewing = (t: Task) => t.status === "under_review";
 const roleFor = (t: Task) => (reviewing(t) ? t.reviewerRole! : t.ownerRole);
@@ -63,14 +60,7 @@ const own = (s: AceState, vendor: Vendor, taskId: string) => {
  * The tools one connected AI gets. There is deliberately no tool to approve, authorize spend, lift the stop, deploy to
  * production or send anything: those do not exist on this surface.
  */
-export function mcpFor(
-  vendor: Vendor,
-  repo: FileAceRepository,
-  ctx: Ctx,
-  deploys?: ReturnType<typeof coolify>,
-  /** True the moment Stop is pressed, even before it can be saved. */
-  stopPressed: () => boolean = () => false,
-) {
+export function mcpFor(vendor: Vendor, repo: FileAceRepository, ctx: Ctx) {
   const server = new McpServer({ name: "hlg-ace", version: "0.1.0" });
   const text = (v: unknown) => ({
     content: [
@@ -269,47 +259,5 @@ export function mcpFor(
     },
     async () => text(morningReport(await repo.load(), ctx.now())),
   );
-
-  if (deploys) {
-    const app = { uuid: z.enum(deploys.staging as [string, ...string[]]) };
-    server.registerTool(
-      "staging_status",
-      {
-        description: "Status of an authorized staging application.",
-        inputSchema: app,
-        annotations: { readOnlyHint: true },
-      },
-      async ({ uuid }) => text(await deploys.status(uuid)),
-    );
-    server.registerTool(
-      "staging_logs",
-      {
-        description: "Recent logs of an authorized staging application.",
-        inputSchema: app,
-        annotations: { readOnlyHint: true },
-      },
-      async ({ uuid }) => text(await deploys.logs(uuid)),
-    );
-    server.registerTool(
-      "staging_deploy",
-      { description: "Redeploy an authorized staging application.", inputSchema: app },
-      async ({ uuid }) => {
-        const s = await repo.load();
-        if (s.stop.active || stopPressed()) throw new Error("Emergency stop is on.");
-        const out = await deploys.deploy(uuid);
-        await repo.update((x) =>
-          audit(
-            x,
-            ctx,
-            { kind: "agent", party: "system" },
-            "staging.deploy",
-            uuid,
-            vendor,
-          ),
-        );
-        return text(out);
-      },
-    );
-  }
   return server;
 }

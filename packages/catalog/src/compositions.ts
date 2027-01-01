@@ -96,7 +96,7 @@ export const PRODUCT_COMPOSITIONS: ProductComposition[] = [
     edition: "Professional",
     deploymentRequirements: [
       "HL-BOS Core database (migrations applied)",
-      "app hosting (Coolify/Vercel)",
+      "app hosting (Render/Vercel)",
       "publishable key + auth",
     ],
     commercial: commercial("ready_to_launch", "managed_service"),

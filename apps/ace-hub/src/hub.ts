@@ -21,8 +21,6 @@ import { AnthropicProvider } from "@hl-bos/agency-os";
 import type { AiProvider } from "@hl-bos/agency-os";
 
 import { ceoPage, loginPage } from "./ceo.ts";
-import { coolify } from "./coolify.ts";
-import type { CoolifyConfig } from "./coolify.ts";
 import { mcpFor } from "./mcp.ts";
 
 export interface ApiSettings {
@@ -40,7 +38,6 @@ export interface HubConfig {
   otherSpendCents: number;
   reportHourUtc: number;
   cycleMinutes: number;
-  coolify?: CoolifyConfig;
 }
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
@@ -60,7 +57,6 @@ async function readBody(req: IncomingMessage): Promise<string> {
 export function createHub(config: HubConfig, ctx?: Ctx) {
   const c: Ctx = ctx ?? { now: () => new Date(), newId: () => randomUUID() };
   const repo = new FileAceRepository(config.dataDir);
-  const deploys = config.coolify ? coolify(config.coolify) : undefined;
   // Set the moment Stop is pressed, so a request already queued behind running work still sees it.
   let stopping = false;
 
@@ -196,7 +192,7 @@ export function createHub(config: HubConfig, ctx?: Ctx) {
     const body: unknown = JSON.parse(await readBody(req));
     // Stateless: nothing about a client is kept between requests, so a restart loses no session.
     const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true });
-    const server = mcpFor(vendor, repo, c, deploys, () => stopping);
+    const server = mcpFor(vendor, repo, c);
     res.on("close", () => void server.close());
     await server.connect(transport);
     await transport.handleRequest(req, res, body);

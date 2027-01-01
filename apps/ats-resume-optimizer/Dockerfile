@@ -1,11 +1,11 @@
 # ATS Resume Optimizer — production container (Node SSR, standalone).
 # Mirrors the Venture Studio / Executive Portal pattern for Herman Legacy Cloud
-# (Coolify). Publishable key only — never a service-role key. No git, pnpm or
+# (any Docker host). Publishable key only — never a service-role key. No git, pnpm or
 # shell at runtime.
 #
 # PERSISTENCE: this app keeps each account's career database in a JSON file
 # under ATS_DATA_DIR. A container filesystem does not survive a redeploy, so
-# Coolify MUST mount a persistent volume at that path or every deployment
+# The host MUST mount a persistent volume at that path or every deployment
 # silently destroys the user's resume, applications and history. The default
 # below points at /data for exactly that reason — see DEPLOYMENT.md.
 
@@ -38,7 +38,7 @@ RUN groupadd -r app && useradd -r -g app app
 COPY --from=builder /repo/apps/ats-resume-optimizer/.next/standalone ./
 COPY --from=builder /repo/apps/ats-resume-optimizer/.next/static ./apps/ats-resume-optimizer/.next/static
 
-# The career store lives here and must be a mounted volume in Coolify.
+# The career store lives here and must be a mounted volume on the host.
 ENV ATS_DATA_DIR=/data
 RUN mkdir -p /data && chown -R app:app /data
 VOLUME ["/data"]

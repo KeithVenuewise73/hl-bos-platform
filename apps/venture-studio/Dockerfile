@@ -1,5 +1,5 @@
 # Herman Legacy Venture Studio (HLVS V2) — production container (Node SSR, standalone).
-# Mirrors the Executive Portal deployment pattern (Herman Legacy Cloud / Coolify).
+# Mirrors the Executive Portal deployment pattern .
 # Publishable key only — never a service-role key. No git/pnpm/shell at runtime.
 
 # ---- Build stage ----------------------------------------------------------
