@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 70,
+  "count": 73,
   "migrations": [
     {
       "ordinal": 1,
@@ -564,6 +564,33 @@
       "version": "20261223100000",
       "sha256": "5092aa524f7883161477bc91b903669107d3d90ff932598aa057a714de5396fe",
       "foundation": false
+    },
+    {
+      "ordinal": 71,
+      "name": "hlbos_0071_enable_btree_gist",
+      "filename": "20261230100000_hlbos_0071_enable_btree_gist.sql",
+      "version": "20261230100000",
+      "sha256": "d7fa77058f101b78a8260558d1627ae53788c6785ef32252acf7634d34d5fde7",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 72,
+      "name": "hlbos_0072_barberos_booking",
+      "filename": "20261230100100_hlbos_0072_barberos_booking.sql",
+      "version": "20261230100100",
+      "sha256": "d2780dd8fd1f3053b75949e4d7076e2e96d7da9da4ec43f3bc45ce05b3ded2ae",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 73,
+      "name": "hlbos_0073_barberos_cockpit_api",
+      "filename": "20261230100200_hlbos_0073_barberos_cockpit_api.sql",
+      "version": "20261230100200",
+      "sha256": "2d0a2665ed82f0768790cf4b2ca865261d7191f3290993d6f131c5a818a2be3d",
+      "foundation": false,
+      "notYetApplied": true
     }
   ]
 }

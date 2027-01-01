@@ -335,6 +335,47 @@ const ASSETS: Asset[] = [
     evidence: "apps/ats-resume-optimizer",
   },
   {
+    id: "app.shop-pages",
+    kind: "application",
+    name: "Shop Pages",
+    summary:
+      "The public server for a shop's owned_website page. Imports the same handler as the Supabase `site` function rather than copying it, so there is one implementation and one set of tests; what differs is a host that does not rewrite HTML to text/plain, and pages at /<slug> instead of /functions/v1/site/<slug>.",
+    maturity: "built_undeployed",
+    reuse: ["commercial", "reusable"],
+    owner: "Herman Legacy Digital",
+    layer: "HL-BOS",
+    key: "shop-pages",
+    location: "apps/shop-pages",
+    tags: ["public", "http", "barberos", "deployable"],
+    relationships: [
+      { kind: "consumes", to: "db.barberos" },
+      { kind: "consumes", to: "fn.site" },
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+    ],
+    evidence:
+      "A deployment was recorded on 2026-09-11 (commit a5dc6cd). Not checked since, so it is not claimed to be running. apps/shop-pages and supabase/functions/site are in this repository with their unit tests.",
+  },
+  {
+    id: "app.barbershop",
+    kind: "application",
+    name: "BarberOS (the shop's app)",
+    summary:
+      "The shop's own surface: a barber signs in and runs their page themselves. BarberOS had a capability spine, a module and a public page long before it had anywhere for the shop to stand -- PostgREST exposes only `public` and every write function lives in `barberos`. Migration 0056 is the door; this is the room behind it.",
+    maturity: "built_undeployed",
+    reuse: ["commercial"],
+    owner: "Herman Legacy Digital",
+    layer: "HL-BOS",
+    key: "barbershop",
+    location: "apps/barbershop",
+    tags: ["authenticated", "barberos", "customer-facing", "deployable"],
+    relationships: [
+      { kind: "consumes", to: "db.barberos" },
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+    ],
+    evidence:
+      "A deployment was recorded on 2026-09-13. Not checked since, so it is not claimed to be running. apps/barbershop is in this repository with unit tests and pgTAP coverage of the public.barberos_* functions it calls.",
+  },
+  {
     id: "app.hl-bti",
     kind: "application",
     name: "HL-BTI App",
@@ -1520,6 +1561,26 @@ const ASSETS: Asset[] = [
     ["Meta", "LinkedIn", "TikTok"],
   ),
   {
+    id: "fn.site",
+    kind: "edge_function",
+    name: "Shop Page Server",
+    summary:
+      "Serves a shop's published owned_website page to the public internet: one slug in, one HTML page out, plus robots.txt and a sitemap. The only unauthenticated HTTP surface in the platform (verify_jwt = false) and the only one with no third-party dependency in its serving path.",
+    maturity: "live",
+    reuse: ["reusable"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    key: "site",
+    location: "supabase/functions/site",
+    tags: ["edge", "public", "http", "barberos"],
+    relationships: [
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+      { kind: "consumes", to: "db.barberos" },
+    ],
+    evidence:
+      "The `site` function was found deployed when production was read on 2026-11-04, in a version older than this source. Not checked since. Needs a custom domain to serve HTML.",
+  },
+  {
     id: "fn._shared",
     kind: "edge_function",
     name: "Shared Edge Libraries",
@@ -1635,6 +1696,24 @@ const ASSETS: Asset[] = [
     1,
     "HL-BOS",
     "Public Business Transformation intake submissions (RLS-forced; anon writes via SECURITY DEFINER RPC only).",
+  ),
+  ...db(
+    "barberos",
+    "BarberOS Capability Spine + owned_website + client_crm + booking",
+    19,
+    "HL-BOS",
+    "Module catalog, prerequisites, bundles, per-tenant capability toggle, the shop record, and the two modules behind that toggle: owned_website (a page the shop owns -- hours, services, prices, address, tap-to-call, booking link) client_crm (the client, their visits, the cut that was actually given, and the rhythm they come back on) and booking (who works when, what times are free, and an appointment book in which two people can never hold the same chair), each gated table-by-table by a trigger on the capability. Thirteen of the sixteen catalogued modules remain 'planned' or 'deferred' and cannot be enabled.",
+    "live",
+    "Production migration ledger read 2026-11-04: hlbos_0048-0058 applied. Booking and the operator console API are NOT applied anywhere. No customer shop is recorded",
+  ),
+  ...db(
+    "transform_audit",
+    "Shop Transformation Analysis Tool",
+    8,
+    "HL-BOS",
+    "Pre-sale digital-presence audits: campaigns with per-campaign weighting, shop profiles layered on visibility.prospects, runs, append-only findings, confidence-gated dimension scores, recommendations and competitors.",
+    "live",
+    "Production migration ledger read 2026-11-04: hlbos_0049, 0054, 0055 and the audit API applied",
   ),
 
   ...db(
@@ -2008,6 +2087,12 @@ function db(
   tables: number,
   layer: Asset["layer"],
   summary: string,
+  // A schema that has never been applied is not `live`, and the live census is
+  // not evidence for it. Defaulting these keeps every existing call unchanged
+  // while making it impossible to add an unapplied schema as "live" by
+  // omission -- which is how `intake` came to be listed as live below.
+  maturity: Asset["maturity"] = "live",
+  evidence = "live census 2026-07-29 (100% RLS)",
 ): Asset[] {
   return [
     {
@@ -2015,7 +2100,7 @@ function db(
       kind: "database",
       name: `${name} (${schema})`,
       summary,
-      maturity: "live",
+      maturity,
       reuse: ["internal_only"],
       owner:
         layer === "HLVS"
@@ -2029,7 +2114,7 @@ function db(
       tags: ["schema", "postgres", "rls"],
       metrics: { tables },
       relationships: [{ kind: "owned_by", to: "prod.hl-bos" }],
-      evidence: "live census 2026-07-29 (100% RLS)",
+      evidence,
     },
   ];
 }

@@ -100,9 +100,26 @@ export const PORTFOLIO: readonly Product[] = [
     location: "this repository (apps/ats-resume-optimizer, packages/ats-resume)",
   },
   {
+    name: "Shop Transformation Analysis Tool",
+    stage: "development",
+    status:
+      "The pre-sale audit of a barbershop, the discovery call and the proposal. Built in this repository (migrations 0049/0050/0054/0055). The production migration ledger read on 2026-11-04 shows all four applied. The Shop Analysis page is in this console. Recorded in September 2026 and not rechecked since: a 50-shop Western New York list imported, 40 shops analysed, and no shop called or sent a proposal.",
+    version: null,
+    location: "this repository (apps/control-center, supabase/functions/_shared/transform_audit)",
+  },
+  {
+    name: "BarberOS",
+    stage: "development",
+    status:
+      "One line of code now holds the shop's app (booking, barbers, rota, client records), the public shop page and the operator console. The production migration ledger read on 2026-11-04 shows the capability catalog, shop page and client record applied. Booking and the operator console's database functions are NOT applied anywhere. A deployment of the shop app and shop pages was recorded on 2026-09-13; that hosting has not been checked since and is not claimed to be running. No customer shop exists.",
+    version: null,
+    location: "this repository (apps/barbershop, apps/shop-pages, apps/barberos-cockpit)",
+  },
+  {
     name: "SalonAI",
     stage: "not-started",
-    status: "Planned as the first HL-BOS vertical. No code yet.",
+    status:
+      "Planned as the second ServiceOS vertical, reusing the BarberOS capability catalog with a different starter bundle. No code yet.",
     version: null,
     location: null,
   },

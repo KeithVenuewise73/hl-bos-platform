@@ -21,6 +21,7 @@ export default tseslint.config(
       "**/coverage/**",
       "**/*.tsbuildinfo",
       "supabase/functions/**", // Deno runtime, different lint target
+      "apps/shop-pages/**", // the same Deno runtime: it imports the handler from supabase/functions
       "scripts/local-test/**", // local pgTAP runners: plain CommonJS, not part of the TS build
       // Python virtualenvs. Installed dependencies, not our source -- and some
       // of them (urllib3's emscripten worker) ship browser JS that fails a
@@ -167,6 +168,24 @@ export default tseslint.config(
       "apps/executive-portal/src/lib/browser.ts",
       "apps/executive-portal/src/middleware.ts",
       "apps/executive-portal/src/app/api/health/route.ts",
+    ],
+    rules: {
+      "no-restricted-properties": "off",
+      "no-restricted-syntax": "off",
+    },
+  },
+
+  // BarberOS (the shop's own app) env boundary — same rationale as the
+  // Executive Portal, with one difference worth stating: this app has NO dev
+  // bypass, so these files read only the Supabase URL and the publishable key.
+  // The publishable key is browser-safe by ENV_SPEC (RLS is the boundary, not
+  // secrecy) and no service-role key is read anywhere in this app -- every
+  // request is made as the signed-in barber.
+  {
+    files: [
+      "apps/barbershop/src/lib/supabase.ts",
+      "apps/barbershop/src/lib/browser.ts",
+      "apps/barbershop/src/middleware.ts",
     ],
     rules: {
       "no-restricted-properties": "off",
