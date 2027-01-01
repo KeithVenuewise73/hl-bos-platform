@@ -2,8 +2,8 @@
 
 Updated 2027-01-01.
 
-Keith reported, through the private mailbox, that the DigitalOcean server running Coolify was deleted on purpose and
-that Render replaces it. Nothing in the repository creates, changes or deploys a hosting service.
+The Coolify server is retired and Render replaces it. Nothing in the repository creates, changes or deploys a hosting
+service.
 
 ## What was verified on 2027-01-01
 
