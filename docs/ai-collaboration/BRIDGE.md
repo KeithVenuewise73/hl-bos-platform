@@ -105,5 +105,75 @@ request activity; this has not been confirmed with OpenAI or tried, and it would
 receipts. It refuses a public repository, refuses verification or a passed gate without evidence, and leaves the page
 alone when nothing but the time changed, so its date is that of the last change. Code: `portfolio.ts`, `publish.ts`.
 
-Phase 2, not built: a portfolio section in `/ace` reading the same file through the console's GitHub access, with no
-second copy of the data.
+Phase 2, first slice: a Portfolio card in `/ace` reads the same file through the console's GitHub token on each visit
+(`portfolio-view.ts`), with no second copy. It flags a task whose evidence pull request has merged while the record says
+otherwise; it does not change the record. It does not read any host, so deployment status is only what is recorded.
+
+## The execution loop
+
+A task in `portfolio.json` may carry a `loop` (`packages/ace/src/loop.ts`): stage, who has it, failures, next action and
+every event with its evidence. `node scripts/loop.mts` is the intended writer. Loading the file replays the events and
+refuses any stored field that does not follow from them, times that go backwards, and a reused event id. It cannot
+detect a history rewritten consistently: that is what the private repository's commit log is for.
+
+assigned → implementing → in_review → (correcting → in_review) → approved_for_release → awaiting_acceptance → complete
+
+- The same event delivered again changes nothing, so a retried or restarted run is safe.
+- Only the assigned implementer records start, submit and test failure; only the assigned reviewer records a review or
+  acceptance. Names are self-reported, so this keeps the record consistent; it does not authenticate anyone.
+- Three failed tests or reviews put the task in the exception queue. So does nothing else.
+- `owner_gate` holds a decision for Keith. Clearing it records that a decision was reported, with a link. Nothing here
+  can authenticate it (ChatGPT can write as Keith), so it authorizes nothing and a release still needs his approval.
+- A task reads `verified` only when its loop is `complete`.
+- Nothing here wakes anyone. Wake-ups remain the native new-issue event and the hourly check.
+
+### What wakes whom
+
+| Need                              | Route with no new spend or secret                                      | State                    |
+| --------------------------------- | ---------------------------------------------------------------------- | ------------------------ |
+| New work or urgent findings       | ChatGPT opens a **new** `[TASK]` issue that links the old one          | native trigger, tested   |
+| Follow-up comment                 | Hourly check                                                           | live, up to an hour late |
+| Follow-up comment, within minutes | Actions relay; needs the API trigger token, which only Keith can issue | not switched on          |
+| Comment or check on an open PR    | A Claude session watching that PR, only while that session exists      | available per session    |
+| ChatGPT told a PR awaits review   | See below                                                              | **no proven route**      |
+
+Claude does the work when woken: it claims, carries out and reports. The loop only records.
+
+For ChatGPT's side, in order of effort:
+
+1. Add "review any pull request recorded as `in_review` with ChatGPT in `portfolio.json`" to one of ChatGPT's existing
+   scheduled tasks. It uses no new task slot. Whether those tasks can read the private repository unattended is untested,
+   and changing Keith's schedules is his choice.
+2. Codex automatic review, already connected to this repository, reviews pull requests unasked. It has worked once
+   (above) and stops at its usage limit. It is a code review, not ChatGPT's acceptance.
+
+Until one is shown to work, ChatGPT reviews when Keith or ChatGPT next starts it.
+
+## Delivering discovery results to the Professional Revenue Center
+
+`node scripts/discovery-sync.mts <run.json> [--commit]` sends one discovery run to the existing
+`POST /api/v1/discovery/import`, one workspace at a time, previewing unless `--commit` is given.
+
+- `run.json`: `{"source": "...", "lanes": {"keith": [records], "michelle": [records]}}`. Records use the import API's v1
+  shape (`/api/v1/discovery/instructions`) and need `external_source_id`. This is the shape the client accepts; the
+  ChatGPT discovery task does not produce it until told to.
+- `PRC_SYNC_URL` must equal the separately set `PRC_SYNC_ALLOWED_ORIGIN`, or nothing is sent. Only status, counts and
+  error codes are printed, never the server's reply.
+- Each lane needs its own credential, issued by that workspace's owner on the Settings page, and its workspace id. They
+  are read from the environment and never written to a file or the mailbox.
+- The same file sent twice is a replay. A credential from the wrong workspace is rejected by the server.
+- It searches for nothing, applies to nothing, contacts no one and schedules nothing.
+
+Without a credential, the signed-in **Import** page already takes the same records as a pasted JSON array.
+
+## Blockers and follow-up
+
+- **Technical blocker:** recorded as `blocked` with the approach that failed. The same approach is refused. Three
+  different ones put the task in the exception queue; after a retry, one more failure puts it back.
+- **Owner decision:** a new `owner_needed` must name a cause: permission, security, spend or business.
+- **Format:** `node scripts/bridge.mts lint <draft> [title]` checks a draft. A missing Action line is now answered as
+  `rejected`, not `needs owner`.
+- **False completion:** `done` on code or testing work is refused without a GitHub link. A link shows where to look, not
+  that the work is right.
+- **Follow-up:** `node scripts/controller.mts <private repo>` lists open loops, overdue ones (12 hours), open review
+  patches and issues marked done whose loop is not. It reads only: it performs nothing and wakes nobody.

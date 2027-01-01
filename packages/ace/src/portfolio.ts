@@ -4,6 +4,8 @@
  * It shows what is recorded and nothing else. A missing fact reads "not recorded", and a claim of verification or of a
  * passed gate without evidence is refused rather than shown. Revenue appears only with its source.
  */
+import { problemsIn, reportedOwnerDecisions, type Loop } from "./loop.ts";
+
 export const TASK_STATES = [
   "proposed",
   "approved",
@@ -59,6 +61,8 @@ export interface PortfolioTask {
   evidence?: string;
   blocker?: string;
   nextAction?: string;
+  /** The execution loop, when the task runs through one. */
+  loop?: Loop;
 }
 
 export interface Project {
@@ -93,6 +97,10 @@ export interface MailboxView {
   activity: { key: string; status: string; at: string }[];
 }
 
+/** The completion gate: a task with a loop is verified only once the loop says complete. */
+export const unfinishedCompletion = (t: PortfolioTask): boolean =>
+  t.state === "verified" && !!t.loop && t.loop.stage !== "complete";
+
 const gatesFor = (p: Project) =>
   p.kind === "internal" ? INTERNAL_GATES : PRODUCT_GATES;
 
@@ -112,6 +120,10 @@ export function check(data: Portfolio): Portfolio {
         problems.push(
           `${t.title}: verified needs evidence, an assignee and a different reviewer`,
         );
+      const broken = t.loop ? problemsIn(t.loop) : undefined;
+      if (broken) problems.push(`${t.title}: ${broken}`);
+      if (unfinishedCompletion(t))
+        problems.push(`${t.title}: not verified until its loop is complete`);
     }
     for (const g of p.gates ?? []) {
       const known = (gatesFor(p) as readonly string[]).includes(g.kind);
@@ -187,6 +199,21 @@ export function render(data: Portfolio, box: MailboxView, asOf: Date): string {
       .map((i) => `${issue(i.number)} ${line(i.title)}: the mailbox says it needs you`),
   ];
 
+  const queued = tasks.flatMap(({ p, t }) =>
+    t.loop && ["exception", "owner_gate"].includes(t.loop.stage)
+      ? [
+          `${line(p.name)}: ${line(t.title)}. ${words(t.loop.stage)}: ${line(t.loop.nextAction)}`,
+        ]
+      : [],
+  );
+  const running = (l: Loop) => {
+    const last = l.history.at(-1);
+    const decisions = reportedOwnerDecisions(l).length
+      ? "\n  - owner decision: reported, not authenticated; this record authorizes nothing"
+      : "";
+    return `\n  - loop: ${words(l.stage)} · with: ${line(l.owner)} · failures: ${l.failures} · next: ${line(l.nextAction)}${last ? `\n  - last: ${last.at.slice(0, 16).replace("T", " ")} UTC · ${line(last.by)}: ${line(last.note)}${last.evidence ? ` ([evidence](${last.evidence}))` : ""}` : ""}${decisions}`;
+  };
+
   const project = (p: Project) =>
     [
       `### ${line(p.name)}`,
@@ -198,7 +225,7 @@ export function render(data: Portfolio, box: MailboxView, asOf: Date): string {
             `**${line(t.title)}**: ${words(t.state)}`,
             `  - assignee: ${or(t.assignee)} · reviewer: ${or(t.reviewer)}`,
             `  - ${t.issue ? `mailbox ${issue(t.issue)}${mailbox ? ` (${mailbox})` : ""} · ` : ""}evidence: ${link("open", t.evidence)}`,
-            `  - next: ${or(t.nextAction)}${t.blocker ? `\n  - blocked: ${line(t.blocker)}` : ""}`,
+            `  - next: ${or(t.nextAction)}${t.blocker ? `\n  - blocked: ${line(t.blocker)}` : ""}${t.loop ? running(t.loop) : ""}`,
           ].join("\n");
         }),
         "No tasks recorded.",
@@ -243,6 +270,8 @@ export function render(data: Portfolio, box: MailboxView, asOf: Date): string {
     `Content as of ${asOf.toISOString().slice(0, 16).replace("T", " ")} UTC. Generated: edit portfolio.json, not this page. Usage is not measured here.`,
     "## Needs Keith",
     list(needs, "Nothing recorded."),
+    "## Exception queue",
+    list(queued, "Empty."),
     "## Blocked",
     list(
       tasks
