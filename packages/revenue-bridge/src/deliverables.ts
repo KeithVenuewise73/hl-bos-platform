@@ -14,6 +14,14 @@ export interface PlanningPrices {
   managed: number;
 }
 
+export const MAX_PRICE = 1_000_000;
+
+export function checkPrices(prices: PlanningPrices): void {
+  for (const n of [prices.build, prices.hosting, prices.managed])
+    if (!(Number.isFinite(n) && n > 0 && n <= MAX_PRICE))
+      throw new RangeError(`Each price must be above 0 and at most ${MAX_PRICE}.`);
+}
+
 export class NotEligibleError extends Error {
   constructor(message: string) {
     super(message);
@@ -58,6 +66,7 @@ export function proposalDraft(
   hasDemo: boolean,
   prices?: PlanningPrices,
 ): string {
+  if (prices) checkPrices(prices);
   const p = a.prospect;
   if (a.status !== "assessed" || !p)
     throw new NotEligibleError("Scan this prospect before drafting a proposal.");

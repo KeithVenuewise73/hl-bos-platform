@@ -22,6 +22,7 @@ import { SCANNER_USER_AGENT, type WebEgress } from "@hl-bos/presence-scanner";
 import { assessBatch, type Assessment } from "./assess.ts";
 import {
   buildDemo,
+  checkPrices,
   demoVersion,
   NotEligibleError,
   proposalDraft,
@@ -192,6 +193,12 @@ export async function processRecord(
   );
   const record = records[0];
   if (!record) throw new BadRequestError(rejected[0]?.reason ?? "no record");
+  if (request.prices !== undefined)
+    try {
+      checkPrices(request.prices);
+    } catch {
+      throw new BadRequestError("prices are not valid figures");
+    }
   const run = await assessBatch(records, [], {
     egress: deps.egress,
     now: deps.now,

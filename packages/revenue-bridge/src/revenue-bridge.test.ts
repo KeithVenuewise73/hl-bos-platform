@@ -176,6 +176,98 @@ describe("revenue bridge", () => {
     expect((await refresh(a.assessments)).remaining).toBe(0);
   });
 
+  it("refuses invalid limits and dates before any fetch or save", async () => {
+    const records = readExport(CSV).records;
+    for (const bad of [
+      { limit: Number.NaN },
+      { limit: Number.POSITIVE_INFINITY },
+      { limit: 1.5 },
+      { limit: 0 },
+      { limit: -1 },
+      { limit: 201 },
+      { delayMs: Number.NaN },
+      { refreshBefore: new Date("oops") },
+    ]) {
+      const egress = fakeEgress(sites);
+      let saves = 0;
+      await expect(
+        assessBatch(records, [], {
+          egress,
+          now: () => NOW,
+          actor: "test",
+          save: () => {
+            saves++;
+            return Promise.resolve();
+          },
+          ...bad,
+        }),
+      ).rejects.toThrow(RangeError);
+      expect([egress.fetched, saves]).toEqual([[], 0]);
+    }
+    const a = byId((await run().done).assessments, "p5");
+    expect(() =>
+      proposalDraft(a, true, { build: Number.NaN, hosting: 1, managed: 1 }),
+    ).toThrow(RangeError);
+    expect(() => summarize([], records, { top: Number.NaN })).toThrow(RangeError);
+  });
+
+  it("archives the whole last success across failures, retries and restarts", async () => {
+    const records = readExport(CSV).records.filter((r) => r.id === "p1");
+    let disk = { all: "[]", history: "[]" };
+    const at = (n: number) => new Date(NOW.getTime() + n * 1000);
+    // Every step starts from what was written, as a restarted process would.
+    const step = async (n: number, town: string | undefined, online: boolean) => {
+      await assessBatch(
+        records.map((r) => ({ ...r, town: town ?? r.town })),
+        JSON.parse(disk.all) as Assessment[],
+        {
+          egress: { ...fakeEgress(sites), online: () => Promise.resolve(online) },
+          now: () => at(n),
+          actor: "test",
+          refreshBefore: at(n),
+          history: JSON.parse(disk.history) as Assessment[],
+          save: (all, history) => {
+            disk = { all: JSON.stringify(all), history: JSON.stringify(history) };
+            return Promise.resolve();
+          },
+        },
+      );
+      return {
+        current: (JSON.parse(disk.all) as Assessment[])[0]!,
+        history: JSON.parse(disk.history) as Assessment[],
+      };
+    };
+
+    const first = (await step(0, undefined, true)).current;
+    expect(first.deficiencies.length).toBeGreaterThan(0);
+
+    const failed = await step(1, undefined, false);
+    expect(failed.current.status).toBe("failed");
+    expect(failed.current.prospect).toEqual(first.prospect);
+    expect(failed.history).toEqual([first]);
+
+    const again = await step(2, "Lancaster", false);
+    expect(again.current.prospect).toEqual(first.prospect);
+    expect(again.history).toEqual([first]);
+
+    const retried = await step(3, "Lancaster", true);
+    expect(retried.current.status).toBe("assessed");
+    expect(retried.history).toEqual([first]);
+    expect(retried.history[0]).toMatchObject({
+      assessedAt: NOW.toISOString(),
+      input: first.input,
+      deficiencies: first.deficiencies,
+    });
+
+    const changed = await step(4, "Depew", true);
+    expect(changed.history).toEqual([first, retried.current]);
+
+    // Stopped after history was written but before the current results were.
+    disk.all = JSON.stringify([retried.current]);
+    const resumed = await step(5, "Depew", true);
+    expect(resumed.history).toEqual([first, retried.current]);
+  });
+
   it("maps a sector only through the supplied table", () => {
     const [mapped, unmapped] = readExport(
       JSON.stringify({

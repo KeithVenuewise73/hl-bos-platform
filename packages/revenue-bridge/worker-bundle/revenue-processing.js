@@ -3436,6 +3436,11 @@ function readExport(text) {
 // src/assess.ts
 var DEFAULT_LIMIT = 5;
 var MAX_LIMIT = 200;
+function wholeNumber(value, name, min, max) {
+  if (!Number.isInteger(value) || value < min || value > max)
+    throw new RangeError(`${name} must be a whole number from ${min} to ${max}.`);
+  return value;
+}
 var NO_SITE = ["none", "social_only", "link_in_bio", "retired_google_site"];
 var NO_TOWN = "Town unknown, not provided";
 function candidate(r) {
@@ -3473,9 +3478,14 @@ var blank = (now, r, status, reason, duplicateOf) => ({
   prospect: void 0
 });
 async function assessBatch(records, previous, deps) {
-  const limit = Math.min(Math.max(1, deps.limit ?? DEFAULT_LIMIT), MAX_LIMIT);
+  const limit = wholeNumber(deps.limit ?? DEFAULT_LIMIT, "limit", 1, MAX_LIMIT);
+  if (deps.delayMs !== void 0) wholeNumber(deps.delayMs, "delayMs", 0, 36e5);
+  if (deps.refreshBefore && Number.isNaN(deps.refreshBefore.getTime()))
+    throw new RangeError("refreshBefore is not a valid date.");
   const byId = new Map(previous.map((a) => [a.prospectId, a]));
   const history = [...deps.history ?? []];
+  const keyOf = (a) => JSON.stringify([a.prospectId, a.assessedAt, a.input]);
+  const archived = new Set(history.map(keyOf));
   const owners = /* @__PURE__ */ new Map();
   const online = deps.egress.online ? await deps.egress.online() : true;
   let used = 0;
@@ -3556,10 +3566,13 @@ async function assessBatch(records, previous, deps) {
           "failed",
           e instanceof Error ? e.message : String(e)
         );
-        next.prospect = prior?.prospect;
       }
     }
-    if (prior?.status === "assessed" && next.status !== "failed") history.push(prior);
+    if (next.status === "failed") next.prospect = prior?.prospect;
+    if (prior?.status === "assessed" && !archived.has(keyOf(prior))) {
+      archived.add(keyOf(prior));
+      history.push(prior);
+    }
     byId.set(r.id, next);
     await deps.save([...byId.values()], history);
   }
@@ -19547,6 +19560,12 @@ var ResultSchema = external_exports.object({
 });
 
 // src/deliverables.ts
+var MAX_PRICE = 1e6;
+function checkPrices(prices) {
+  for (const n of [prices.build, prices.hosting, prices.managed])
+    if (!(Number.isFinite(n) && n > 0 && n <= MAX_PRICE))
+      throw new RangeError(`Each price must be above 0 and at most ${MAX_PRICE}.`);
+}
 var NotEligibleError = class extends Error {
   constructor(message) {
     super(message);
@@ -19572,6 +19591,7 @@ async function buildDemo(a, deps) {
   return { draft, html: renderSite(draft) };
 }
 function proposalDraft(a, hasDemo, prices) {
+  if (prices) checkPrices(prices);
   const p = a.prospect;
   if (a.status !== "assessed" || !p)
     throw new NotEligibleError("Scan this prospect before drafting a proposal.");
@@ -19724,6 +19744,12 @@ async function processRecord(request, deps) {
   );
   const record2 = records[0];
   if (!record2) throw new BadRequestError(rejected[0]?.reason ?? "no record");
+  if (request.prices !== void 0)
+    try {
+      checkPrices(request.prices);
+    } catch {
+      throw new BadRequestError("prices are not valid figures");
+    }
   const run = await assessBatch(records, [], {
     egress: deps.egress,
     now: deps.now,

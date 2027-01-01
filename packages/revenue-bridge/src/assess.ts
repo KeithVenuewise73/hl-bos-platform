@@ -17,6 +17,20 @@ import { matchVertical, type RevenueRecord } from "./input.ts";
 
 export const DEFAULT_LIMIT = 5;
 export const MAX_LIMIT = 200;
+/** As many demos as the ranked list holds. 0 assesses without building any. */
+export const MAX_DEMOS = 100;
+
+/** Refuses NaN, Infinity, fractions and anything outside the bounds. */
+export function wholeNumber(
+  value: number,
+  name: string,
+  min: number,
+  max: number,
+): number {
+  if (!Number.isInteger(value) || value < min || value > max)
+    throw new RangeError(`${name} must be a whole number from ${min} to ${max}.`);
+  return value;
+}
 
 export interface Assessment {
   prospectId: string;
@@ -123,9 +137,17 @@ export async function assessBatch(
   previous: Assessment[],
   deps: AssessDeps,
 ): Promise<AssessRun> {
-  const limit = Math.min(Math.max(1, deps.limit ?? DEFAULT_LIMIT), MAX_LIMIT);
+  // Checked before anything is fetched or saved.
+  const limit = wholeNumber(deps.limit ?? DEFAULT_LIMIT, "limit", 1, MAX_LIMIT);
+  if (deps.delayMs !== undefined) wholeNumber(deps.delayMs, "delayMs", 0, 3_600_000);
+  if (deps.refreshBefore && Number.isNaN(deps.refreshBefore.getTime()))
+    throw new RangeError("refreshBefore is not a valid date.");
   const byId = new Map(previous.map((a) => [a.prospectId, a]));
   const history = [...(deps.history ?? [])];
+  // A run stopped between the two writes meets the same result again.
+  const keyOf = (a: Assessment) =>
+    JSON.stringify([a.prospectId, a.assessedAt, a.input]);
+  const archived = new Set(history.map(keyOf));
   const owners = new Map<string, string>();
   const online = deps.egress.online ? await deps.egress.online() : true;
   let used = 0;
@@ -212,12 +234,16 @@ export async function assessBatch(
           "failed",
           e instanceof Error ? e.message : String(e),
         );
-        // Keep the last good evidence for the retry.
-        next.prospect = prior?.prospect;
       }
     }
-    // A failed retry carries the last good evidence; it is not a replacement.
-    if (prior?.status === "assessed" && next.status !== "failed") history.push(prior);
+    // The retry still knows the last good evidence and corrections.
+    if (next.status === "failed") next.prospect = prior?.prospect;
+    // A completed assessment is archived whole whenever anything replaces it,
+    // a failed refresh included. History is only ever added to.
+    if (prior?.status === "assessed" && !archived.has(keyOf(prior))) {
+      archived.add(keyOf(prior));
+      history.push(prior);
+    }
     byId.set(r.id, next);
     await deps.save([...byId.values()], history);
   }
@@ -234,6 +260,7 @@ export function summarize(
   records: RevenueRecord[],
   options: { top?: number; refreshBefore?: Date } = {},
 ) {
+  const top = wholeNumber(options.top ?? MAX_DEMOS, "top", 0, MAX_DEMOS);
   const byId = new Map(assessments.map((a) => [a.prospectId, a]));
   const current = records.flatMap((r) => {
     const a = byId.get(r.id);
@@ -257,7 +284,7 @@ export function summarize(
           effectiveQualification(a.prospect.qualification) === "qualified",
       )
       .sort((x, y) => y.prospect!.score.total - x.prospect!.score.total)
-      .slice(0, options.top ?? 100)
+      .slice(0, top)
       .map((a) => ({
         prospectId: a.prospectId,
         name: a.prospect!.name,

@@ -4,7 +4,8 @@ Connects a Revenue Center prospect export to the existing Presence Scanner and
 Instant Site Builder. The Revenue Center stays the system of record; its
 prospect ID is the key on everything returned. Nothing is sent or published.
 
-**Not connected to any live Revenue Center.** Tried only on invented records.
+This repository's tests use invented records only. It does not establish what
+any live Revenue Center Site runs; that is tracked outside this repository.
 
 ## Export format (in)
 
@@ -33,7 +34,9 @@ confidence; score; qualification; suggested services). Per demo:
 `demo.html`, `draft.json`, `proposal.md`.
 
 Only records in the current export, unchanged since their scan, are counted and
-ranked; `pending` counts the rest. Replaced results are kept in `history.json`.
+ranked; `pending` counts the rest. Every completed assessment
+that is replaced, including by a failed refresh, is kept whole in
+`history.json`.
 Demo files are under `<id>/v-<date>-<hash>/`, written all together and never
 rewritten. Every assessment says `scope: "homepage_only"`: it does not establish
 anything about the business's technology, CRM or other pages.
@@ -46,8 +49,10 @@ node --experimental-transform-types scripts/revenue-bridge.mts <export> <out-dir
 
 Rerun to continue. A changed record is scanned again. `--refresh-before <ISO
 time>` rescans whatever was assessed before then; rerun with the same time to
-continue. The limit is 5 by default and 200 at most, with a 2 second
-pause between records. Output is refused inside the repository except under
+continue. `--limit` is 5 by default, 1 to 200; `--demos` is 1 by default, 0 to
+100; `--prices` is three figures above 0. Anything else is refused before a
+website is fetched or a file written. There is a 2 second pause between
+records. Output is refused inside the repository except under
 `.data`.
 
 ## Inside the Site's Worker

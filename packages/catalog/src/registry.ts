@@ -733,7 +733,7 @@ const ASSETS: Asset[] = [
       { kind: "owned_by", to: "repo.hl-bos-platform" },
     ],
     evidence:
-      "packages/revenue-bridge; tests green; run on invented records only. Not connected to any live Revenue Center and never run on real prospect data",
+      "packages/revenue-bridge; tests green, on invented records only. This repository does not establish what any live Revenue Center Site runs",
   },
   {
     id: "mod.sceneflow-local",
