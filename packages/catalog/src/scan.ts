@@ -56,6 +56,8 @@ const APPLICATION_SCHEMAS = new Set([
   "hype",
   "jerseysort",
   "gallery",
+  "barberos",
+  "transform_audit",
 ]);
 
 async function safeReaddir(dir: string): Promise<string[]> {

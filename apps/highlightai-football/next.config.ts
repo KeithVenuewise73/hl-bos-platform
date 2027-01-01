@@ -3,9 +3,7 @@ import type { NextConfig } from "next";
 // HighlightAI Football. This app holds video of minors, so the security posture
 // is not boilerplate:
 //
-//   * A strict CSP with no inline scripts. `media-src 'self' blob:` is the one
-//     widening, and it exists because the player streams clips the app itself
-//     serves.
+//   * A strict CSP, set per request in src/middleware.ts (it carries a nonce).
 //   * frame-ancestors 'none': a highlight reel of somebody's child must not be
 //     embeddable in a page we did not write.
 //   * No production source maps, no powered-by header.
@@ -34,14 +32,6 @@ const config: NextConfig = {
           {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
-          },
-          {
-            key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-              "img-src 'self' data: blob:; media-src 'self' blob:; " +
-              "connect-src 'self' https://*.supabase.co; " +
-              "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
           },
         ],
       },

@@ -79,6 +79,14 @@ export default async function Page() {
             Business Profiles
           </a>{" "}
           ·{" "}
+          <a href="/shops" style={{ color: "#58a6ff" }}>
+            Shop Analysis
+          </a>{" "}
+          ·{" "}
+          <a href="/barberos" style={{ color: "#58a6ff" }}>
+            BarberOS
+          </a>{" "}
+          ·{" "}
           <a href="/video" style={{ color: "#58a6ff" }}>
             Video Studio
           </a>{" "}
