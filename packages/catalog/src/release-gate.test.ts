@@ -40,15 +40,28 @@ const cleared = {
   rehearsal: {
     migrationSetSha256: SET,
     liveLedgerSha256: sha(APPLIED),
+    liveLedgerRows: 1,
     evidence: "#2",
   },
 };
+
+const HEADER = "   LOCAL │ REMOTE │ TIME (UTC)\n  ───────┼────────┼──────\n";
+/** The listing the CLI would print: every local file and every live row. */
+function table(remote: string[]) {
+  const local = [APPLIED, PENDING];
+  const rows = [...new Set([...local, ...remote])].sort().map((v) => {
+    const l = local.includes(v) ? v : "";
+    return `   ${l} │ ${remote.includes(v) ? v : ""} │ t`;
+  });
+  return `\n${HEADER}${rows.join("\n")}\n`;
+}
 
 function repo(opts: {
   remote: string[];
   clearance?: object;
   canonical?: object;
   manifest?: object[];
+  listing?: string;
 }) {
   const root = mkdtempSync(path.join(tmpdir(), "gate-"));
   dirs.push(root);
@@ -70,10 +83,7 @@ function repo(opts: {
     ],
   });
   if (opts.clearance) write(".hlbos/release-clearance.json", opts.clearance);
-  writeFileSync(
-    path.join(root, "list.txt"),
-    opts.remote.map((v) => `   ${v} │ ${v} │ applied`).join("\n"),
-  );
+  writeFileSync(path.join(root, "list.txt"), opts.listing ?? table(opts.remote));
   return (script: string) => {
     const r = spawnSync(
       process.execPath,
@@ -160,6 +170,58 @@ describe("database release gate", () => {
   ])("is closed when %s", (_, clearance, message) => {
     const r = gate({ remote: [APPLIED], ...(clearance && { clearance }) });
     expect(r.out).toContain(message);
+    expect(r.status).toBe(1);
+  });
+
+  const good = table([APPLIED]);
+  it.each([
+    ["is empty", "", "header is not"],
+    ["is an error message", "failed to connect to postgres\n", "header is not"],
+    ["has no header", good.replace(HEADER, ""), "header is not"],
+    ["has no separator", good.replace(/ +─+┼.*\n/, ""), "separator is missing"],
+    ["has another column", good.replace("REMOTE", "REMOTE │ NAME"), "header is not"],
+    ["ends with an error", `${good}connection reset\n`, "not a migration row"],
+    [
+      "has a garbled live version",
+      `${good}          │ 2026011000 │ t\n`,
+      "not a migration row",
+    ],
+    ["has a cut-off row", `${good}          │ ${RENUMBERED}\n`, "not a migration row"],
+    [
+      "has text beside a live version",
+      `${good}          │ ${RENUMBERED} x │ t\n`,
+      "not a migration row",
+    ],
+    [
+      "pairs two different versions",
+      `${good}   ${EXTERNAL} │ ${RENUMBERED} │ t\n`,
+      "not a migration row",
+    ],
+    [
+      "repeats a live version",
+      `${good}          │ ${APPLIED} │ t\n`,
+      "repeats a version",
+    ],
+    [
+      "has lost its last rows",
+      good.slice(0, good.lastIndexOf(`   ${PENDING}`)),
+      "LOCAL column is not",
+    ],
+  ])("is closed when the listing %s", (_, listing, message) => {
+    const r = gate({ remote: [APPLIED], clearance: cleared, listing });
+    expect(r.out).toContain(message);
+    expect(r.status).toBe(1);
+  });
+
+  it("is closed when the listing holds fewer rows than the database", () => {
+    const r = gate({
+      remote: [APPLIED],
+      clearance: {
+        ...cleared,
+        rehearsal: { ...cleared.rehearsal, liveLedgerRows: 2 },
+      },
+    });
+    expect(r.out).toContain("row count does not match");
     expect(r.status).toBe(1);
   });
 
