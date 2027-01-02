@@ -9,5 +9,7 @@ RUN HERE: lineage, migration and secret checks; format, lint, typecheck, build; 
 NOT RUN: Deno tests and Supabase CLI (CI covers Deno), end-to-end scripts, browser runs.
 LOCAL STAND-INS: Supabase auth and storage tables were substitutes, not a Supabase project.
 UNVERIFIED: production's current migration ledger was not read. Check it before applying anything.
+REVIEW FIXES: local-db scripts now refuse non-local or unconfirmed targets and empty test runs;
+  26 stub-psql tests added; unit 3499 passed, 26 skipped. Commands: docs/operations/local-db.md.
 NOT DONE: nothing merged, deployed or applied.
 ```
