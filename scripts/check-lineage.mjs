@@ -52,8 +52,31 @@ const files = readdirSync(MIGR_DIR)
   .filter((f) => f.endsWith(".sql"))
   .sort();
 
+// Applied-in-production migrations that predate this lineage's numbering. Pinned
+// by content: see productionSideLineage in .hlbos/canonical.json.
+const side = new Map();
+try {
+  for (const e of readJson(CANONICAL).productionSideLineage?.entries || [])
+    side.set(e.filename, e.sha256);
+} catch {
+  // Reported by the canonical registry check below.
+}
+for (const [filename, expected] of side) {
+  if (!files.includes(filename)) {
+    fail(`productionSideLineage lists a missing file: ${filename}`);
+    continue;
+  }
+  const actual = sha256(readFileSync(path.join(MIGR_DIR, filename)));
+  if (actual !== expected) fail(`applied production migration was edited: ${filename}`);
+}
+
 const parsed = [];
+const versions = new Set();
 for (const filename of files) {
+  const stamp = filename.slice(0, 14);
+  if (versions.has(stamp)) fail(`duplicate version identifier: ${stamp}`);
+  versions.add(stamp);
+  if (side.has(filename)) continue;
   const m = FILE_RE.exec(filename);
   if (!m) {
     fail(
