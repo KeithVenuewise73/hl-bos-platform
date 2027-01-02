@@ -266,6 +266,35 @@ export const APPLICATIONS: ApplicationRecord[] = [
       "packages/highlight-football, apps/highlightai-football, services/highlight-cv, supabase/migrations 0049 + supabase/tests/49; local build, lint, typecheck and tests green; not deployed",
   },
   {
+    key: "barberos-cockpit",
+    name: "Barbershop Transformation Cockpit",
+    description:
+      "The internal operator console for the BarberOS managed service, and the first application on this platform to call a barberos_* RPC at all. Fifteen screens over the existing public.barberos_* and public.barberos_audit_* RPCs: pipeline board, prospect intake, campaigns, audit runs with evidence labelling, the discovery call, the catalog-bounded proposal builder, the sale, onboarding a sold shop into its own tenant, capability delivery, the shop's owned page, the client book, the retention call list, the capability catalog and reporting. It adds no schema and no second implementation of anything: RLS, tenancy, permissions, audit logging and the catalog's honesty rules stay the only authority.",
+    category: "vertical_product",
+    repository: REPO,
+    owner: "KeithVenuewise73",
+    executiveOwner: "Keith Herman (CEO)",
+    currentBranch: "claude/lucid-cori-pt5820",
+    environment: "local",
+    developmentStatus: "built_undeployed",
+    deploymentStatus: "not_deployed",
+    productionUrl: null,
+    stagingUrl: null,
+    localUrl: "http://localhost:4700",
+    supabaseProject: CORE,
+    version: "0.1.0",
+    health: "unknown",
+    hosting: "none (static export; apps/barberos-cockpit/Dockerfile serves it)",
+    dependencies: ["@supabase/supabase-js"],
+    reusableModules: ["identity_core", "barberos", "transform_audit"],
+    softwareFactoryIntegration:
+      "None. It is a UI over RPCs that already exist; it creates no Factory work and introduces no engine of its own.",
+    notes:
+      "NOT DEPLOYED. It depends on migration 0073 (the cockpit API), which is applied to no project, so the catalog reads, shop upsert, capability enablement and onboarding screens would fail against production today. The audit API it also uses was applied on 2026-09-17. Nothing here sends an email or an SMS, and no revenue, traffic, ranking or conversion figure is shown because the platform holds none.",
+    evidence:
+      "apps/barberos-cockpit; migration 0073 UNAPPLIED; unit tests in src/lib/model.test.ts and pgTAP in supabase/tests/56_barberos_cockpit_api.sql",
+  },
+  {
     key: "ats-resume-optimizer",
     name: "ATS Resume Optimizer",
     description:
@@ -500,6 +529,82 @@ export const APPLICATIONS: ApplicationRecord[] = [
     softwareFactoryIntegration: "Surfaces the Catalog + Factory governance to the CEO.",
     notes: "Must remain local-only; has a command surface and no auth.",
     evidence: "apps/control-center; CLAUDE.md operating contract",
+  },
+
+  {
+    key: "shop-pages",
+    name: "Shop Pages (BarberOS owned_website server)",
+    description:
+      "Serves a shop's published owned_website page to the public internet. The SAME handler the Supabase `site` function runs -- it imports it rather than copying it -- deployed where HTML is not rewritten to text/plain, and where pages live at /<slug> instead of /functions/v1/site/<slug>.",
+    category: "vertical_product",
+    repository: REPO,
+    owner: "KeithVenuewise73",
+    executiveOwner: "Keith Herman (CEO)",
+    currentBranch: "claude/shop-transformation-barber-os-ntwb2n",
+    environment: "production",
+    developmentStatus: "live",
+    deploymentStatus: "deployed",
+    productionUrl: "https://shops.hermanlegacydigital.com",
+    stagingUrl: null,
+    localUrl: "deno run apps/shop-pages/server.ts (see README)",
+    supabaseProject: CORE,
+    version: "0.1.0",
+    health: "green",
+    hosting:
+      "Coolify (self-hosted), from apps/shop-pages/Dockerfile with the repository root as build context; address decided 2026-09-11 as shops.hermanlegacydigital.com (one CNAME on that subdomain)",
+    dependencies: ["barberos.published_site()", "barberos.published_sitemap()"],
+    reusableModules: ["_shared/barberos/site_server", "_shared/barberos/site_render"],
+    softwareFactoryIntegration:
+      "The delivery half of the Shop Transformation Analysis Tool: the audit finds a shop has no website, this serves the one it gets.",
+    notes:
+      "Reads two read-only RPCs with the ANON key; no service-role key and no write path at any depth. DEPLOYED 2026-09-11 from commit a5dc6cd and verified live from production: /robots.txt 200 text/plain with the configured sitemap URL, /sitemap.xml 200 application/xml, and a slug with no page 404 as text/html -- the same response Supabase rewrote to text/plain, arriving here as real HTML with our own CSP. Let's Encrypt issued without intervention. NOT yet true: the only shop with the capability enabled is our own test shop, its page is currently `unpublished`, so the sitemap is an empty urlset and nobody has read a real page.",
+    evidence:
+      "apps/shop-pages + supabase/functions/_shared/barberos/site_server.ts; 35-check end-to-end, 8 of them on this exact root-path shape",
+  },
+
+  {
+    key: "barbershop",
+    name: "BarberOS (the shop's app)",
+    description:
+      "The first surface a barbershop signs into and operates itself. Until this existed BarberOS had a capability spine, a real module and a page on the internet, and no way for the shop to touch any of it -- PostgREST exposes only `public`, and every write function lives in `barberos`. Migration 0056 opened that door; this is what walks through it.",
+    category: "vertical_product",
+    repository: REPO,
+    owner: "KeithVenuewise73",
+    executiveOwner: "Keith Herman (CEO)",
+    currentBranch: "claude/shop-transformation-barber-os-ntwb2n",
+    environment: "production",
+    developmentStatus: "live",
+    deploymentStatus: "deployed",
+    productionUrl: "https://app.hermanlegacydigital.com",
+    stagingUrl: null,
+    localUrl: "http://localhost:4400",
+    supabaseProject: CORE,
+    version: "0.1.0",
+    health: "green",
+    hosting:
+      "Coolify (self-hosted), from apps/barbershop/Dockerfile with the repository root as build context, port 4400. Deployed 2026-09-13 at app.hermanlegacydigital.com -- `shops.` serves the barber's customers, `app.` serves the barber.",
+    dependencies: [
+      "public.barberos_my_shops()",
+      "public.barberos_site()",
+      "public.barberos_save_site()",
+      "public.barberos_publish()",
+      "public.barberos_clients()",
+      "public.barberos_client()",
+      "public.barberos_save_client()",
+      "public.barberos_record_visit()",
+      "public.barberos_clients_due()",
+      "public.barberos_barbers()",
+      "public.barberos_slots()",
+      "public.barberos_book()",
+      "public.barberos_day_sheet()",
+    ],
+    reusableModules: [],
+    softwareFactoryIntegration:
+      "The customer end of the Shop Transformation Analysis Tool: the audit finds the shop, the call scopes the work, the proposal sells it, and this is what they are actually given.",
+    notes:
+      "Holds NO service-role key and cannot hold one usefully: every request is made as the signed-in barber with the publishable key, so RLS and identity.has_permission() decide what happens. It has no authorization logic of its own -- it asks barberos_my_shops() what the person may do and draws its controls from the answer, and an unrecognised permission reads as false. Deliberately WITHOUT the dev-role bypass the Executive Portal has: a bypass that must be correctly guarded is one that can be incorrectly guarded, and this holds a customer's own data. The API it calls is LIVE in HL-BOS Core (0056 applied 2026-09-13, fingerprint-verified, and exercised against production: a signed-in stranger sees no shops and is refused every write). DEPLOYED 2026-09-13 and verified serving from production: /login returns 200 text/html carrying the sign-in form, / redirects an unauthenticated visitor to /login, and the page does NOT carry the 'not pointed at a BarberOS database' warning -- so the build-time public variables were inlined correctly. Its data path was proved end to end beforehand: a real test barber (hl-test-shop) signed in over HTTPS and called the API over PostgREST as themselves, built a page, priced and deleted services and published -- and the page was served at shops.hermanlegacydigital.com as real HTML. The React in front of that path was NOT working when it first shipped and is the most instructive bug in this app's history: a static `script-src 'self'` blocked Next's own inline hydration payload, so the page rendered perfectly, React never attached a single handler, and the sign-in form fell through to a native submit that reloaded /login. A clean build, a green deploy and a 200 carrying the form all agreed it worked. Serving a form is not the same as the form working. Fixed by minting a per-request nonce in middleware and forcing the root layout dynamic, and verified against the live site: two requests return two different nonces, and all fourteen script tags -- including the three carrying `self.__next_f.push` -- are stamped with the one in that response's own header. A repo-wide test now fails any app whose script-src admits neither a nonce nor 'unsafe-inline'. Since 2026-09-13 the app also carries the CLIENT SCREENS behind migration 0058: add a client, record the cut that was actually given, and read a timeline that shows lifetime value next to the visits that have no price recorded. A client with fewer than three visits is shown as having no known rhythm, in words, rather than a guess. THE APPOINTMENT BOOK follows it (migration 0059, built and awaiting approval): a day sheet, a rota, and a two-click booking flow in which every list of free times arrives with the database's own sentence saying why it is what it is -- 'no working hours have been set for this barber yet' is not the same screen as a full day, and rendering both as an empty list is how a shop stops believing the software. The slot list is rendered on the SERVER, so the reason and the times arrive in the same HTML and cannot come apart. The write controls on the client screens are now gated on `manage_clients`, which 0058 shipped without: a viewer was being offered 'Add a client' and refused by the database after pressing it.",
+    evidence:
+      "apps/barbershop + migrations 0056/0058/0059; 117 pgTAP assertions on the API surface, the client record and the book, 83 unit tests on the mappings, and two end-to-end runs (17 and 26 checks) written as the shop owner through the permission-checked functions",
   },
 
   // ======================================================================
