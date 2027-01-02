@@ -32,8 +32,27 @@ echo "Checking ${#FILES[@]} migration(s)..."
 # <timestamp>_hlbos_<ordinal>_<description>.sql
 NAME_RE='^[0-9]{14}_hlbos_[0-9]{4}(r[0-9]{2})?_[a-z0-9_]+\.sql$'
 
+# Migrations production had already applied under numbers this lineage reused.
+# They are exempt from the ordinal and rollback-block rules ONLY while their
+# bytes match the SHA-256 pinned in .hlbos/canonical.json.
+is_applied_side() {
+  node -e '
+    const fs = require("fs"), crypto = require("crypto"), path = require("path");
+    let list = [];
+    try { list = JSON.parse(fs.readFileSync(".hlbos/canonical.json")).productionSideLineage.entries; } catch {}
+    const e = list.find((x) => x.filename === path.basename(process.argv[1]));
+    const h = crypto.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("hex");
+    process.exit(e && e.sha256 === h ? 0 : 1);
+  ' "$1"
+}
+
+SEQUENCED=()
 for f in "${FILES[@]}"; do
   base=$(basename "$f")
+  if is_applied_side "$f"; then
+    continue
+  fi
+  SEQUENCED+=("$f")
 
   if ! [[ "$base" =~ $NAME_RE ]]; then
     echo "FAIL [$base]: filename must match <timestamp>_hlbos_<NNNN>_<desc>.sql"
@@ -86,7 +105,7 @@ done
 
 # Duplicate ordinals are how the existing project ended up with two
 # colliding 0009-0017 sequences.
-DUPES=$(for f in "${FILES[@]}"; do basename "$f" | sed -E 's/^[0-9]{14}_hlbos_([0-9]{4}).*/\1/'; done | sort | uniq -d)
+DUPES=$(for f in "${SEQUENCED[@]}"; do basename "$f" | sed -E 's/^[0-9]{14}_hlbos_([0-9]{4}).*/\1/'; done | sort | uniq -d)
 if [ -n "$DUPES" ]; then
   echo "FAIL: duplicate migration ordinal(s): $DUPES"
   FAILED=1

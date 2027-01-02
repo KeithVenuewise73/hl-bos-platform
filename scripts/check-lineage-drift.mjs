@@ -67,6 +67,18 @@ for (const m of manifest.migrations) {
   else expectedApplied.add(appliedVersion);
 }
 
+// Applied rows that are not in the numbered manifest: the pinned side lineage,
+// and anything else the ledger holds that the registry declares by name.
+for (const e of canonical.productionSideLineage?.entries || []) {
+  const v = e.filename.slice(0, 14);
+  knownVersions.add(v);
+  expectedApplied.add(v);
+}
+for (const e of canonical.externalLedgerEntries?.entries || []) {
+  knownVersions.add(e.version);
+  expectedApplied.add(e.version);
+}
+
 const problems = [];
 for (const v of expectedApplied)
   if (!remote.has(v))

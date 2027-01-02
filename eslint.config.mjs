@@ -21,6 +21,7 @@ export default tseslint.config(
       "**/coverage/**",
       "**/*.tsbuildinfo",
       "supabase/functions/**", // Deno runtime, different lint target
+      "apps/shop-pages/**", // the same Deno runtime: it imports the handler from supabase/functions
       "scripts/local-test/**", // local pgTAP runners: plain CommonJS, not part of the TS build
       // Python virtualenvs. Installed dependencies, not our source -- and some
       // of them (urllib3's emscripten worker) ship browser JS that fails a
@@ -174,6 +175,24 @@ export default tseslint.config(
     },
   },
 
+  // BarberOS (the shop's own app) env boundary — same rationale as the
+  // Executive Portal, with one difference worth stating: this app has NO dev
+  // bypass, so these files read only the Supabase URL and the publishable key.
+  // The publishable key is browser-safe by ENV_SPEC (RLS is the boundary, not
+  // secrecy) and no service-role key is read anywhere in this app -- every
+  // request is made as the signed-in barber.
+  {
+    files: [
+      "apps/barbershop/src/lib/supabase.ts",
+      "apps/barbershop/src/lib/browser.ts",
+      "apps/barbershop/src/middleware.ts",
+    ],
+    rules: {
+      "no-restricted-properties": "off",
+      "no-restricted-syntax": "off",
+    },
+  },
+
   // Herman Legacy Digital's env boundary — same rationale as the Executive
   // Portal. Only the auth/session, middleware, browser client, health check, the
   // intake delivery adapter and the analytics sink read env directly; scoped to
@@ -229,6 +248,23 @@ export default tseslint.config(
       "apps/herman-legacy-digital/src/hlvs/lib/session.ts",
       "apps/herman-legacy-digital/src/hlvs/lib/browser.ts",
     ],
+    rules: {
+      "no-restricted-properties": "off",
+      "no-restricted-syntax": "off",
+    },
+  },
+
+  // Barbershop Transformation Cockpit env boundary — same rationale as HL-BTI,
+  // which this app's deployment shape copies. ONE file reads process.env: the
+  // Supabase client factory. A Next.js static export inlines only literal
+  // `process.env.NEXT_PUBLIC_*` dot-access at build time, so reading the same
+  // values through @hl-bos/config's loadEnv() would be `undefined` in the
+  // browser bundle. Both values are browser-safe by the platform's own ENV_SPEC
+  // (the publishable key is documented as public and gated by RLS and the
+  // permission-checked RPCs, not by secrecy). No service-role key is read
+  // anywhere in this app, and it has no route handler that could hold one.
+  {
+    files: ["apps/barberos-cockpit/src/lib/supabase.ts"],
     rules: {
       "no-restricted-properties": "off",
       "no-restricted-syntax": "off",

@@ -399,7 +399,11 @@ function loadPlaywright() {
     await act(owner, () => owner.click("text=Make a new link"));
     await settle(
       owner,
-      (old) => document.querySelector("[data-testid=gallery-link]")?.value !== old,
+      // the field has to be there: a missing one would also differ from 'old'
+      (old) => {
+        const value = document.querySelector("[data-testid=gallery-link]")?.value;
+        return Boolean(value) && value !== old;
+      },
       varsity.link,
     );
     const fresh = await owner.inputValue("[data-testid=gallery-link]");

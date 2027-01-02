@@ -143,6 +143,12 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+      - name: Release gate — live lineage, SQL equivalence, rehearsal
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        # Not satisfied by acknowledging drift. See docs/runbooks/release-gate.md.
+        shell: bash
+        run: supabase migration list | node scripts/check-release-gate.mjs
       - name: Push migrations (forward-only)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
