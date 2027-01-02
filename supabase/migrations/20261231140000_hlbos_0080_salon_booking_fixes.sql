@@ -7,6 +7,7 @@
 --     and the identical booking is recognised with or without a request key.
 --   * every real move queues its own "rescheduled" notice; asking for the time
 --     the appointment already has changes and queues nothing.
+--   * a clash is refused in words a salon can read (still SQLSTATE 23P01).
 --   * a shared phone or email no longer renames anyone. A booking reuses a
 --     customer only when the name AND a contact match; otherwise it is a new
 --     record. So contacts are no longer unique within a salon.
@@ -94,9 +95,13 @@ begin
     raise exception 'that stylist does not offer that service' using errcode = 'no_data_found'; end if;
   perform salon._assert_slot(p_tenant, p_stylist, p_starts_at, p_starts_at + make_interval(mins => v_dur));
   v_cust := salon._upsert_customer(p_tenant, p_customer_name, p_customer_email, p_customer_phone);
+  begin
   insert into salon.appointments (tenant_id, customer_id, stylist_id, service_id, starts_at, ends_at, price_cents, idempotency_key, created_by)
   values (p_tenant, v_cust, p_stylist, p_service, p_starts_at, p_starts_at + make_interval(mins => v_dur), v_price, p_idempotency_key, auth.uid())
   returning id into v_id;       -- the exclusion constraint rejects an overlapping booking for the same stylist (23P01)
+  exception when exclusion_violation then
+    raise exception 'that stylist is already booked at that time' using errcode = 'exclusion_violation';
+  end;
   perform salon._notify(p_tenant, v_id, 'confirmed');
   perform events.emit('salon.appointment.booked', p_tenant, jsonb_build_object('appointment', v_id));
   return v_id;
@@ -121,7 +126,11 @@ begin
   -- the length that was quoted, not whatever the service list says today
   v_dur := (extract(epoch from (a.ends_at - a.starts_at)) / 60)::integer;
   perform salon._assert_slot(p_tenant, v_stylist, p_new_start, p_new_start + make_interval(mins => v_dur));
-  update salon.appointments set starts_at = p_new_start, ends_at = p_new_start + make_interval(mins => v_dur), stylist_id = v_stylist, reschedules = reschedules + 1 where id = p_appt;
+  begin
+    update salon.appointments set starts_at = p_new_start, ends_at = p_new_start + make_interval(mins => v_dur), stylist_id = v_stylist, reschedules = reschedules + 1 where id = p_appt;
+  exception when exclusion_violation then
+    raise exception 'that stylist is already booked at that time' using errcode = 'exclusion_violation';
+  end;
   perform salon._notify(p_tenant, p_appt, 'rescheduled');
   perform events.emit('salon.appointment.rescheduled', p_tenant, jsonb_build_object('appointment', p_appt));
 end; $$;

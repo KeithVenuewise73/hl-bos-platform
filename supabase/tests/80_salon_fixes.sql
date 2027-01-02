@@ -6,7 +6,7 @@
 -- two-session version of the retry is scripts/local-test/salon-concurrency.mjs.
 -- ===========================================================================
 begin;
-select plan(28);
+select plan(29);
 select tests.seed();
 select tests.login_as(tests.uid('padmin'));
 select entitlements.apply_package(tests.uid('tenant_a'), 'salon_complete');
@@ -48,7 +48,7 @@ returns uuid language sql as $$
 insert into t_id select 'a', pg_temp.book('kim', '10:00', 'Ana Test', '716-555-0100');
 select is(pg_temp.book('kim', '10:00', 'Ana Test', '716-555-0100'), pg_temp.id('a'), 'an identical booking without a key is the same appointment');
 select is(pg_temp.book('kim', '10:00', ' ana  TEST ', '(716) 555-0100'), pg_temp.id('a'), 'spacing and case do not make it a different booking');
-select throws_ok($$ select pg_temp.book('kim', '10:00', 'Bo Test', '716-555-0101') $$, '23P01', null, 'a different customer cannot take the same time');
+select throws_ok($$ select pg_temp.book('kim', '10:00', 'Bo Test', '716-555-0101') $$, '23P01', 'that stylist is already booked at that time', 'a different customer cannot take the same time');
 
 -- --- shared contact ------------------------------------------------------------
 insert into t_id select 'b', pg_temp.book('kim', '11:00', 'Child Test', '716-555-0100');
@@ -74,6 +74,9 @@ select is(pg_temp.move('12:00'), true, 'and moved again');
 select is(pg_temp.notices(), 3, 'each real move queues its own notice');
 select is(pg_temp.move('12:00'), false, 'asking for the time it already has changes nothing');
 select is(pg_temp.notices(), 3, 'and queues nothing');
+
+select throws_ok(format($$ select public.salon_move(%L, %L, %L, %L) $$, tests.uid('tenant_a'), pg_temp.id('m'), (select mon from t_day) + time '10:00', pg_temp.id('kim')),
+  '23P01', 'that stylist is already booked at that time', 'moving onto a taken time says so');
 
 -- --- clock changes ---------------------------------------------------------------
 select throws_ok(format($$ select public.salon_move(%L, %L, %L, null) $$, tests.uid('tenant_a'), pg_temp.id('m'),

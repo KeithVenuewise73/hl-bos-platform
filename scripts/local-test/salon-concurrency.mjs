@@ -78,7 +78,9 @@ for (const [label, key, day] of [
   await a.query("commit");
   const got = await second;
   if (got !== first) failures++;
-  console.log(`  ${got === first ? "ok  " : "FAIL"} ${label}: ${got === first ? "one appointment" : got}`);
+  console.log(
+    `  ${got === first ? "ok  " : "FAIL"} ${label}: ${got === first ? "one appointment" : got}`,
+  );
 }
 await a.end();
 await b.end();

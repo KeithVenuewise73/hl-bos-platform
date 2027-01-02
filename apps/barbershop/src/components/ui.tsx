@@ -64,6 +64,7 @@ export function Badge({ status }: { status: string }) {
 
 export const input: React.CSSProperties = {
   width: "100%",
+  boxSizing: "border-box",
   padding: "9px 11px",
   borderRadius: 6,
   border: "1px solid #2f3742",

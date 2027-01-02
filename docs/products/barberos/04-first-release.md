@@ -26,8 +26,7 @@ A staff-operated appointment book, used by people signed in to their own shop.
 - No online payments, deposits or card storage.
 - No staff invitation or password reset screen in the shop app.
 - The other unbuilt capabilities listed in [03-consolidation.md](./03-consolidation.md).
-- **SalonOS is not part of this release.** It is database functions only: no screen, and nothing under the `public`
-  schema, so the API cannot reach it. A salon cannot use it today.
+- **SalonOS is not part of this release.** It has its own staff screens (below), which are not yet a release.
 
 ## Release blockers
 
@@ -51,11 +50,25 @@ A staff-operated appointment book, used by people signed in to their own shop.
   with event access has to read it.
 - Not checked in this pass: operator console onboarding end to end, and how a shop's staff accounts are created.
 
-## Known SalonOS defects, found by reading and not yet reproduced
+## SalonOS: state on 2027-01-02
 
-- Two identical bookings arriving at the same instant: the second errors instead of returning the first.
-- Moving an appointment back and forth can skip a queued "rescheduled" notice (the idempotency key repeats).
-- A second customer sharing a phone or email renames the first customer's record.
+The three defects listed here before (simultaneous identical booking, a lost "rescheduled" notice after moving back
+and forth, shared contact renaming a customer) were reproduced and fixed in migration 0080. Migration 0081 adds the
+`public.salon_*` API, and the shop app now has staff screens at `/salon`: setup, day book, book, move, cancel, done.
+Both migrations are **unapplied**. The blockers above apply to SalonOS too.
+
+Evidence: pgTAP 76 and 80; `scripts/local-test/salon-concurrency.mjs` (two database sessions);
+`scripts/local-test/salon-browser-e2e.mjs` (stand-in sign-in and API, synthetic data).
+
+Not built or not verified for SalonOS:
+
+- No customer self-booking, payments or message sending. With the notifications module, notices are recorded and stay
+  queued; no provider is connected.
+- A new stylist is not linked to a staff login, so staff without manager rights see no appointments.
+- No customer list, history or edit screen. A differently spelled name with the same phone makes a second record, and
+  there is no merge.
+- No staff invitation or password reset.
+- The screens live inside the BarberOS app, and the sign-in page still says BarberOS.
 
 ## Release order, for review
 
