@@ -35,6 +35,6 @@ Sources: `claude/shop-transformation-barber-os-ntwb2n` (f85577d) and
 - 13 of the 16 capabilities are unbuilt. `/book` has no reschedule. Nothing sends SMS or email.
 - The Control Center and the console both offer the audit, discovery call and proposal. Retiring one is a
   product decision still to be made.
-- The unmerged SalonOS review patch also numbers from 0071. Whichever lands second renumbers.
+- SalonOS and its shared services follow as `0074`-`0078`, with later timestamps. None is applied by this repository change.
 - Browser checks ran against a local stand-in for Supabase sign-in and API over PostgreSQL 16, not a Supabase
   project. The console's and shop app's Docker images were not built.
