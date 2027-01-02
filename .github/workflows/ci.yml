@@ -83,6 +83,9 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      - name: Bridge graph snapshot test
+        run: node --test scripts/bridge-graph.selftest.mjs
+
       - name: Build
         run: pnpm build
 

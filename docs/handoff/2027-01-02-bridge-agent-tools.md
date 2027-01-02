@@ -10,24 +10,28 @@ Integrate Ponytail, Graphify and Agent Skills without disturbing the existing Br
 
 ## 3. Executive summary
 
-Scoped project skills and a local graph snapshot wrapper are prepared for review. No routing or provider changes.
+Scoped project skills and a local graph snapshot wrapper, now verified by Claude. No routing or provider changes.
 
 ## 4. Work completed
 
-Read the platform contract, mailbox protocol, Bridge scripts and CI. Verified upstream repositories and revisions.
+ChatGPT prepared commit `5a97f44`. Claude reviewed it and found: the CI format check failed, the new self-test was
+not run by CI, the wrapper accepted any `graph.json` without reading it, and its version and credential guards had
+no test. All four are fixed.
 
 ## 5. Features and functionality implemented
 
-Ponytail and Agent Skills: adapted project instructions, coded. Graphify: scoped wrapper, snapshot test passed;
-real CLI execution pending. OmniRoute: held.
+Ponytail and Agent Skills: scoped project instructions, not the upstream plugins (which bring hooks and commands
+this repository does not allow to act on their own). Graphify: wrapper run against the real pinned CLI. OmniRoute: held.
 
 ## 6. Repository, branch and commit references
 
-Platform main baseline: `d20872d43a318bdf536cefc504c3ba02422576b6`. Branch: `bridge/scoped-agent-tools-20270102`.
+Base `d20872d`. ChatGPT's branch `bridge/scoped-agent-tools-20270102` (PR 228) is left unchanged. Claude's fixes are
+on `claude/lucid-cori-ed3frf`, which contains that commit, because this session may not push to the other branch.
 
 ## 7. Files created or modified
 
-Agent instructions, three project skills, source licenses, graph wrapper, self-test, adoption guide and this report.
+Claude changed the wrapper, its self-test, the CI workflow (one added step), the tools README, this report and the
+activity log.
 
 ## 8. Database and infrastructure changes
 
@@ -35,16 +39,20 @@ None.
 
 ## 9. AI agents created, modified or activated
 
-None; skill discovery requires a fresh agent session.
+None. A fresh headless Claude session listed and invoked all three skills.
 
 ## 10. Testing performed and actual results
 
-Local standalone snapshot fixture: one test passed, zero failed. Full repository CI and real Graphify run pending.
-Direct repository checkout was blocked by certificate verification; no TLS verification bypass.
+Wrapper self-test: 4 passed (the empty-graph test failed before its fix). Locally: format, lint, typecheck, build,
+TypeScript pin, lineage, migration and public-secret checks passed; unit tests 3183 passed, 26 skipped. Database and
+edge-function tests were not run locally and are left to CI. Graphify trial: see the agent-tools README.
+
+Rollback: close the pull request unmerged, or revert its commits through a reviewed pull request. Nothing else to
+undo: the trial environment was outside the repository.
 
 ## 11. Security and compliance considerations
 
-No private mailbox code or data was shared with any new provider. See agent-tools README for trust boundaries.
+No new provider and no paid API. The wrapper does not itself block networking; run it in a network-disabled sandbox.
 
 ## 12. Deployment status
 
@@ -52,11 +60,11 @@ Not deployed or merged.
 
 ## 13. Outstanding issues and blockers
 
-Claude runtime and pinned Graphify CLI were not available locally; independent provider review and CI required.
+Skill discovery was proven for Claude only. Claude's own fixes await review by ChatGPT. No token savings measured.
 
 ## 14. Decisions requiring Keith's approval
 
-Merge per operating contract. OmniRoute remains disabled pending separate risk and spend authorization.
+Whether to adopt and merge. OmniRoute remains disabled pending separate risk and spend authorization.
 
 ## 15. Questions requiring research or strategic input
 
@@ -64,8 +72,8 @@ No assumption of supported third-party subscription OAuth or token savings.
 
 ## 16. Recommended next development tasks
 
-Claude verify on the branch, perform isolated Graphify smoke test and return the existing mailbox receipt.
+ChatGPT reviews Claude's commit; then one decision for Keith on merging.
 
 ## 17. Completion status
 
-Partially Complete.
+Ready for review, pending CI.

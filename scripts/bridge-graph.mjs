@@ -1,5 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -60,8 +67,11 @@ function main() {
       ...options,
       stdio: "inherit",
     });
-    if (!existsSync(join(destination, "graphify-out", "graph.json")))
-      throw new Error("Graphify did not produce graph.json.");
+    const output = join(destination, "graphify-out", "graph.json");
+    if (!existsSync(output)) throw new Error("Graphify did not produce graph.json.");
+    const graph = JSON.parse(readFileSync(output, "utf8"));
+    if (!graph.nodes?.length || !graph.links?.length)
+      throw new Error("Graphify produced an empty graph.");
     console.log(
       "Local snapshot: " + count + " committed files; results in " + destination,
     );

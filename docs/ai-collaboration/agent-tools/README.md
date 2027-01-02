@@ -12,6 +12,19 @@ provider permissions, runtime dependencies or changes to the mailbox. The primar
 The Graphify release gate is an engineer-managed isolated installation from the pinned source, with dependency
 and vulnerability review before running. Do not install on a routine image automatically. The upstream
 `pyproject.toml` identifies the distribution as `graphifyy`. The local wrapper does not install it.
+Graphify is licensed Apache-2.0 (earlier portions MIT); none of its source is copied into this repository.
+
+### Release-gate trial, 2027-01-02
+
+Installed in a throwaway environment from the pinned commit, with its locked dependencies installed by hash
+(`uv export --frozen`, then `uv pip install --require-hashes`). `pip-audit` reported no known vulnerabilities in
+those dependencies. This is not a source audit of Graphify, and its build backend is not pinned. The trial
+environment was not kept, so each new machine or session repeats these steps.
+
+With networking removed (`unshare -n`) the wrapper indexed 35 committed files into 346 nodes and 1007 edges.
+A traced second run made no IP connections. The sampled edge `gh()` calls `call()` matches `scripts/bridge.mts`.
+Calls made from a file's top level, such as `box.claim` in that script, were not seen as call edges in the sample,
+so an absent edge proves nothing.
 
 The wrapper accepts no corpus arguments and reads only committed regular TypeScript source from ACE and three
 Bridge scripts, never private mailbox contents or dirty/untracked files. It sets the backend to none, disables
