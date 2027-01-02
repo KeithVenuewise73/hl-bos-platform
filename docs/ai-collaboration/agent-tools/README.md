@@ -35,7 +35,7 @@ remove it when finished. Do not upload or commit the graph. The graph does not r
 ## OmniRoute — held
 
 Do not install, enable, redirect requests, add credentials, or change provider configuration. The original
-maintainer's repository URL requires further canonical-source verification. A multi-provider gateway can see
+maintainer's repository redirects to [cheaper-inference/OmniRoute](https://github.com/cheaper-inference/OmniRoute). Its own [inference authentication documentation](https://github.com/cheaper-inference/OmniRoute/wiki/Inference-Auth-Posture) distinguishes management login from inference authorization; both must be enabled and tested. A multi-provider gateway can see
 source, prompts, responses, keys and routing metadata; it introduces a new trust boundary, fallback behavior,
 availability dependency and possible billing. Do not replay subscription OAuth credentials, pool accounts to
 evade limits, or assume provider terms authorize proxying. Prefer official API credentials and supported gateway

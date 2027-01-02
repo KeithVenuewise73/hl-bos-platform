@@ -25,7 +25,8 @@ this repository does not allow to act on their own). Graphify: wrapper run again
 
 ## 6. Repository, branch and commit references
 
-Base `d20872d`. ChatGPT's branch `bridge/scoped-agent-tools-20270102` (PR 228) is left unchanged. Claude's fixes are
+Base `d20872d`. ChatGPT's later commit `4cbf6ce` is merged in too; its OmniRoute repository note was not rechecked
+by Claude (the sites refused this session). ChatGPT's branch `bridge/scoped-agent-tools-20270102` (PR 228) is left unchanged. Claude's fixes are
 on `claude/lucid-cori-ed3frf`, which contains that commit, because this session may not push to the other branch.
 
 ## 7. Files created or modified
