@@ -29,7 +29,11 @@ const db = new pg.Client({
 if (!/^hlbos_[a-z0-9_]+$/.test(DB)) throw new Error("use a throwaway hlbos_* database");
 await db.connect();
 
-const q = async (sql, p) => (await db.query(sql, p)).rows;
+// One database session, so RPCs and the script's own reads take turns: a read
+// must never land inside an RPC's restricted-role transaction.
+let queue = Promise.resolve();
+const serial = (work) => (queue = queue.then(work, work));
+const q = (sql, p) => serial(async () => (await db.query(sql, p)).rows);
 const one = async (sql, p) => Object.values((await q(sql, p))[0])[0];
 
 const run = Date.now().toString(36);
@@ -44,6 +48,20 @@ async function makeUser(label) {
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const users = new Map();
+// passwords changed or chosen during the run; everyone else's is "synthetic"
+const passwords = new Map();
+const resetRequests = [];
+const session = (u) => {
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  return {
+    access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: u.id, exp, role: "authenticated" })}.local`,
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: exp,
+    refresh_token: "local",
+    user: publicUser(u),
+  };
+};
 const userFrom = (req) => {
   const t = (req.headers.authorization ?? "").split(" ")[1] ?? "";
   try {
@@ -62,10 +80,6 @@ const publicUser = (u) => ({
   user_metadata: {},
   created_at: new Date().toISOString(),
 });
-
-// One database session, so RPCs take turns.
-let queue = Promise.resolve();
-const serial = (work) => (queue = queue.then(work, work));
 
 async function rpc(user, fn, args) {
   if (!/^salon_[a-z_]+$/.test(fn)) throw new Error("not an allowed function");
@@ -97,7 +111,7 @@ async function rpc(user, fn, args) {
 const server = http.createServer((req, res) => {
   res.setHeader("access-control-allow-origin", APP);
   res.setHeader("access-control-allow-headers", "*");
-  res.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
+  res.setHeader("access-control-allow-methods", "GET,POST,PUT,OPTIONS");
   const send = (code, body) => {
     res.writeHead(code, { "content-type": "application/json" });
     res.end(JSON.stringify(body));
@@ -108,22 +122,43 @@ const server = http.createServer((req, res) => {
   req.on("end", async () => {
     const path = new URL(req.url, "http://x").pathname;
     const body = raw ? JSON.parse(raw) : {};
+    const query = new URL(req.url, "http://x").searchParams;
+    if (path === "/auth/v1/token" && query.get("grant_type") === "pkce") {
+      // the code stands for the newest reset request; no email is ever sent
+      const asked = resetRequests.at(-1);
+      const u = [...users.values()].find((x) => x.email === asked?.email);
+      if (!u || body.auth_code !== "synthetic-code" || !body.code_verifier)
+        return send(400, { msg: "bad code" });
+      return send(200, session(u));
+    }
     if (path === "/auth/v1/token") {
       const u = [...users.values()].find((x) => x.email === body.email);
-      if (!u || body.password !== "synthetic") return send(400, { msg: "bad login" });
-      const exp = Math.floor(Date.now() / 1000) + 3600;
-      return send(200, {
-        access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: u.id, exp, role: "authenticated" })}.local`,
-        token_type: "bearer",
-        expires_in: 3600,
-        expires_at: exp,
-        refresh_token: "local",
-        user: publicUser(u),
-      });
+      if (!u || body.password !== (passwords.get(u.id) ?? "synthetic"))
+        return send(400, { msg: "bad login" });
+      return send(200, session(u));
+    }
+    if (path === "/auth/v1/signup") {
+      // a project that does not ask for email confirmation
+      const id = await one(
+        "insert into auth.users (email, email_confirmed_at) values ($1, now()) returning id",
+        [body.email],
+      );
+      const u = { id, email: body.email };
+      users.set(id, u);
+      passwords.set(id, body.password);
+      return send(200, session(u));
+    }
+    if (path === "/auth/v1/recover") {
+      resetRequests.push({ email: body.email, redirect: query.get("redirect_to") });
+      return send(200, {});
     }
     const user = userFrom(req);
     if (!user) return send(401, { message: "not signed in" });
-    if (path === "/auth/v1/user") return send(200, publicUser(user));
+    if (path === "/auth/v1/logout") return send(204);
+    if (path === "/auth/v1/user") {
+      if (req.method === "PUT" && body.password) passwords.set(user.id, body.password);
+      return send(200, publicUser(user));
+    }
     const m = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(path);
     if (!m) return send(404, { message: "not found" });
     try {
@@ -189,13 +224,11 @@ const check = (name, ok, detail = "") => {
   console.log(`  ${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : ` -- ${detail}`}`);
 };
 const appts = () =>
-  serial(() =>
-    q(
-      `select c.full_name, a.status::text, to_char(a.starts_at at time zone 'America/New_York', 'HH24:MI') as at
+  q(
+    `select c.full_name, a.status::text, to_char(a.starts_at at time zone 'America/New_York', 'HH24:MI') as at
        from salon.appointments a join salon.customers c on c.id = a.customer_id
       where a.tenant_id = $1 order by a.created_at`,
-      [a.tenant],
-    ),
+    [a.tenant],
   );
 
 const browser = await chromium.launch();
@@ -409,11 +442,115 @@ try {
     "a visitor who is not signed in is sent to sign in",
     new URL(anon.url()).pathname === "/login",
   );
+  // invitations: the link is handed over by the owner, nothing is sent
+  const invitee = `newstylist-${run}@example.test`;
+  const invite = async (email) => {
+    await load(setup);
+    await page.getByLabel("Staff email").fill(email);
+    await button(page, "Make invitation link").click();
+    await seen(page, "Nothing was sent");
+    return page.getByLabel("Invitation link").inputValue();
+  };
+  const link = await invite(invitee);
+  check("the owner gets a link to hand over", link.startsWith(`${APP}/join#`), link);
+  if (SHOTS)
+    await page.screenshot({ path: `${SHOTS}/salon-invite.png`, fullPage: true });
+  const fresh = async () => {
+    const p = await (
+      await browser.newContext({ bypassCSP: true, viewport: page.viewportSize() })
+    ).newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    return p;
+  };
+  const joiner = await fresh();
+  await joiner.goto(link, { waitUntil: "networkidle" });
+  check(
+    "the token leaves the address bar",
+    new URL(joiner.url()).hash === "",
+    joiner.url(),
+  );
+  await joiner.getByLabel("Email").fill(invitee);
+  await joiner.getByLabel("Password").fill("synthetic-new-1");
+  await button(joiner, "Create an account").click();
+  await button(joiner, "Accept invitation").click();
+  check("the invited person joins", await seen(joiner, "You have joined"));
+  if (SHOTS)
+    await joiner.screenshot({ path: `${SHOTS}/salon-joined.png`, fullPage: true });
+
+  await load(setup);
+  const kim = page.locator('[data-login="Kim"]');
+  await kim.getByLabel("Staff login for Kim").selectOption({ label: invitee });
+  await button(kim, "Link login").click();
+  await seen(page, "Login linked.");
+  await joiner.goto(book, { waitUntil: "networkidle" });
+  check(
+    "once linked they see their own appointment and no other",
+    (await joiner.locator('[data-appointment="Kim Client"]').count()) === 1 &&
+      !(await joiner.content()).includes("Lee Client"),
+  );
+
+  const reuser = await signIn(staff);
+  await reuser.goto(link, { waitUntil: "networkidle" });
+  await button(reuser, "Accept invitation").click();
+  check("a used link is refused", await seen(reuser, "This link could not be used"));
+
+  const second = `later-${run}@example.test`;
+  const withdrawn = await invite(second);
+  await load(setup);
+  await button(page.locator(`[data-invitation="${second}"]`), "Withdraw").click();
+  check("the owner withdraws a link", await seen(page, "Withdrawn."));
+  const late = await fresh();
+  await late.goto(withdrawn, { waitUntil: "networkidle" });
+  await late.getByLabel("Email").fill(second);
+  await late.getByLabel("Password").fill("synthetic-new-2");
+  await button(late, "Create an account").click();
+  await button(late, "Accept invitation").click();
+  check("and it no longer works", await seen(late, "This link could not be used"));
+
+  // password recovery
+  const lost = await fresh();
+  await lost.goto(`${APP}/reset`, { waitUntil: "networkidle" });
+  check(
+    "the new-password page needs a valid link",
+    await seen(lost, "This link is not valid here"),
+  );
+  await lost.goto(`${APP}/forgot`, { waitUntil: "networkidle" });
+  await lost.getByLabel("Email").fill(invitee);
+  await button(lost, "Request reset").click();
+  check(
+    "asking for a reset claims no delivery",
+    await seen(lost, "cannot confirm that one was delivered"),
+  );
+  check(
+    "the reset is asked to return to the new-password page",
+    resetRequests.at(-1)?.redirect === `${APP}/reset`,
+    resetRequests.at(-1)?.redirect,
+  );
+  await lost.goto(`${APP}/reset?code=synthetic-code`, { waitUntil: "networkidle" });
+  await lost.getByLabel("New password").fill("synthetic-changed");
+  await button(lost, "Save password").click();
+  check("the password is changed", await seen(lost, "Password changed."));
+  const back = await fresh();
+  await back.goto(`${APP}/login?next=https://example.test/`, {
+    waitUntil: "networkidle",
+  });
+  await back.fill('input[type="email"]', invitee);
+  await back.fill('input[type="password"]', "synthetic-changed");
+  await Promise.all([
+    back.waitForURL((u) => !u.pathname.startsWith("/login")),
+    back.click('button[type="submit"]'),
+  ]);
+  check(
+    "the new password signs in, and sign-in will not leave the app",
+    new URL(back.url()).origin === new URL(APP).origin,
+    back.url(),
+  );
+
   check(
     "no message was queued or sent (no email was given)",
-    (await serial(() =>
-      one("select count(*)::int from comms.messages where tenant_id = $1", [a.tenant]),
-    )) === 0,
+    (await one("select count(*)::int from comms.messages where tenant_id = $1", [
+      a.tenant,
+    ])) === 0,
   );
   check("no page errors", errors.length === 0, errors.join("; "));
 } finally {

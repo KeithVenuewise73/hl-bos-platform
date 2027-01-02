@@ -24,7 +24,7 @@ A staff-operated appointment book, used by people signed in to their own shop.
 - **No customer self-service booking.** There is no public booking page. Customers book with the shop.
 - **No email or text messages.** Booking, moving and cancelling send and queue nothing, and the screen says so.
 - No online payments, deposits or card storage.
-- No staff invitation or password reset screen in the shop app.
+- No staff invitation screen for barbershops (salons have one, below). Password reset is untested on a real project.
 - The other unbuilt capabilities listed in [03-consolidation.md](./03-consolidation.md).
 - **SalonOS is not part of this release.** It has its own staff screens (below), which are not yet a release.
 
@@ -65,28 +65,28 @@ Not built or not verified for SalonOS:
 
 - No customer self-booking, payments or message sending. With the notifications module, notices are recorded and stay
   queued; no provider is connected.
-- A staff login must already exist: it can be linked, not invited. Until it is linked, that person sees no
-  appointments. Staff in an employee salon can still read a customer's visit history (all stylists) through
-  `salon.customer_history`; it has no `public` wrapper or screen.
+- An owner or admin can invite staff with a one-time link they hand over themselves (migration 0083). Until the login
+  is then linked to a stylist, that person sees no appointments and no customer history. A linked stylist sees a
+  customer's history only for customers they have served, and only their own visits.
 - No customer list, history or edit screen. A differently spelled name with the same phone makes a second record, and
   there is no merge.
-- No staff invitation or password reset.
 - The screens live inside the BarberOS app, and the sign-in page still says BarberOS.
 
-## Staff onboarding and password recovery: proposed design, not built
+## Staff onboarding and password recovery
 
-Nothing here has sent an invitation or a message.
+Built and exercised only against the local stand-in. Nothing has sent an invitation or a message.
 
-- **Invite:** the owner or admin enters an email and role in the shop app. It records a row in `identity.invitations`
-  (the table and `identity.accept_invitation` exist since 0006; no screen creates or accepts one, and who may insert
-  the row still has to be checked). The person signs in or signs up, accepts, and the owner links the stylist.
-- **Delivery, first release:** the screen shows the one-time acceptance link for the owner to hand over in person. This
-  needs no message provider and no spend. Emailing it is a later, separately approved step.
-- **Password recovery:** Supabase's built-in reset (already used by `apps/herman-legacy-digital`) behind a "Forgot
-  password" link and a set-password page. It sends a real email when run against a hosted project, so it needs a
-  confirmed redirect address, a sender decision and an approved live test.
-- **Offboarding:** suspending the membership ends access at once (pgTAP 82). The stylist link stays listed so it can be
-  removed.
+- **Invite:** salon setup makes a link for a `staff` role, valid 7 days, used once. It is shown once; only a hash is
+  stored. Making another for the same address replaces it, and it can be withdrawn. Suspending or removing a member
+  revokes their pending links.
+- **Join (`/join`):** the person signs in or creates an account with the invited address, then accepts. The address must
+  be confirmed. Whether the hosted project allows sign-up and what confirmation email it sends is **unverified**; that
+  email would be the first real message this flow causes.
+- **Password recovery (`/forgot`, `/reset`):** Supabase's built-in reset. On a hosted project it sends a real email, so
+  it needs a confirmed redirect address, a sender decision and an approved live test. The link works in the browser that
+  asked for it.
+- Both are on the salon screens; barbershop owners have no invite screen.
+- **Offboarding:** suspending the membership ends access at once (pgTAP 82 and 83).
 
 ## Production ledger: what has been seen
 

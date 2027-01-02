@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { browserSupabase } from "@/lib/browser";
 import { button, input } from "@/components/ui";
+import { safeNext } from "@/lib/account";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -27,8 +28,8 @@ export function LoginForm() {
       setError("That email and password did not match an account.");
       return;
     }
-    const next = new URLSearchParams(window.location.search).get("next") ?? "/";
-    window.location.assign(next);
+    const next = new URLSearchParams(window.location.search).get("next");
+    window.location.assign(safeNext(next));
   }
 
   return (
@@ -71,6 +72,11 @@ export function LoginForm() {
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
+      <p style={{ fontSize: 13, margin: "16px 0 0" }}>
+        <a href="/forgot" style={{ color: "#58a6ff" }}>
+          Forgot your password?
+        </a>
+      </p>
     </main>
   );
 }

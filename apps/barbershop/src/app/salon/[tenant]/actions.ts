@@ -200,3 +200,38 @@ export async function unlinkLogin(tenantId: string, form: FormData): Promise<Res
     return "Login unlinked. Appointments are unchanged.";
   });
 }
+
+/** The token is handed back to this screen once and is never stored or sent. */
+export async function inviteStaff(
+  tenantId: string,
+  email: string,
+): Promise<Result & { token?: string }> {
+  let token: string | undefined;
+  const result = await run(tenantId, async (c) => {
+    need(email.trim() !== "", "Enter the person's email address.");
+    const made = await call<{ email: string; token: string }>(c, "salon_invite_staff", {
+      p_tenant: tenantId,
+      p_email: email.trim(),
+    });
+    token = made.token;
+    return `Link made for ${made.email}. Nothing was sent: give it to them yourself.`;
+  });
+  return token === undefined ? result : { ...result, token };
+}
+
+export async function withdrawInvitation(
+  tenantId: string,
+  form: FormData,
+): Promise<Result> {
+  return run(tenantId, async (c) => {
+    const id = text(form, "invitation");
+    need(isId(id), "Choose an invitation.");
+    const done = await call<boolean>(c, "salon_revoke_invitation", {
+      p_tenant: tenantId,
+      p_invitation: id,
+    });
+    return done
+      ? "Withdrawn. That link no longer works."
+      : "It was already used or gone.";
+  });
+}

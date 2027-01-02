@@ -1,7 +1,14 @@
 import { openSalon } from "@/lib/salon-page";
-import { call, dollars, type Board, type StaffLogin } from "@/lib/salon";
+import {
+  call,
+  dollars,
+  type Board,
+  type Invitation,
+  type StaffLogin,
+} from "@/lib/salon";
 import { Card, Empty, input } from "@/components/ui";
 import { ActionForm } from "@/components/SalonScreens";
+import { InviteForm } from "@/components/InviteForm";
 import { SalonShell } from "@/components/SalonShell";
 import {
   addService,
@@ -10,6 +17,7 @@ import {
   linkLogin,
   setHours,
   unlinkLogin,
+  withdrawInvitation,
 } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +63,15 @@ export default async function Setup({
     });
   } catch (e) {
     loginProblem = (e as Error).message;
+  }
+  let invitations: Invitation[] = [];
+  let inviteProblem: string | null = null;
+  try {
+    invitations = await call<Invitation[]>(client, "salon_staff_invitations", {
+      p_tenant: tenant,
+    });
+  } catch (e) {
+    inviteProblem = (e as Error).message;
   }
   const free = logins.filter((l) => l.stylistId === null && l.eligible);
   return (
@@ -196,6 +213,38 @@ export default async function Setup({
         </Card>
       ))}
       <Card
+        title="Invite staff"
+        sub="Makes a one-time link for you to hand over. No email or text is sent."
+      >
+        {inviteProblem !== null ? (
+          <Empty>{inviteProblem}</Empty>
+        ) : (
+          <>
+            <InviteForm tenantId={tenant} />
+            {invitations.map((i) => (
+              <div
+                key={i.id}
+                data-invitation={i.email}
+                style={{ borderTop: "1px solid #21262d", padding: "10px 0" }}
+              >
+                <p style={{ margin: "0 0 8px", fontSize: 14 }}>
+                  {i.email}:{" "}
+                  {i.expired
+                    ? "expired"
+                    : `waiting, expires ${i.expiresAt.slice(0, 10)}`}
+                </p>
+                <ActionForm
+                  action={withdrawInvitation.bind(null, tenant)}
+                  submit="Withdraw"
+                >
+                  <input type="hidden" name="invitation" value={i.id} />
+                </ActionForm>
+              </div>
+            ))}
+          </>
+        )}
+      </Card>
+      <Card
         title="Staff logins"
         sub="A stylist sees their own appointments only after their login is linked."
       >
@@ -221,9 +270,7 @@ export default async function Setup({
                       }`}
                 </p>
                 {linked === undefined && free.length === 0 ? (
-                  <Empty>
-                    No unlinked staff login. This app cannot invite staff yet.
-                  </Empty>
+                  <Empty>No unlinked staff login. Invite them above first.</Empty>
                 ) : (
                   <ActionForm
                     action={(linked === undefined ? linkLogin : unlinkLogin).bind(

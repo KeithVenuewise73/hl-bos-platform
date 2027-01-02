@@ -49,7 +49,7 @@
   ],
   "foundationOrdinals": [1, 2, 3, 4, 5, 6, 7, 8],
   "$notYetAppliedOrdinals_note": "0028 was applied to canonical production on 2026-07-31 (Phase XI-2L), recorded at its exact repo version 20260731090000. Production applied set is now 0001–0028, matching the repo. See docs/architecture-audit/hlvs-phase-11-2l-production-deployment/.",
-  "notYetAppliedOrdinals": [71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82],
+  "notYetAppliedOrdinals": [71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83],
   "productionSideLineage": {
     "$comment": "Migrations production applied from the BarberOS branches under ordinals main later reused. Renaming an applied migration would break its ledger identity, so they keep production's version and name and are exempt from the ordinal sequence. Each is pinned to the SHA-256 recorded in supabase/recovery/production-2026-11/migrations/MANIFEST.csv (PR 113), so nothing can be edited or added here unnoticed. Closed list: new migrations never belong in it.",
     "entries": [

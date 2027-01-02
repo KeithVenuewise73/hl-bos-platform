@@ -171,7 +171,12 @@ if (canonical) {
 
 // ---- build enriched manifest entries (files + canonical metadata) --------
 const foundation = new Set(canonical?.foundationOrdinals || []);
-const notApplied = new Set(canonical?.notYetAppliedOrdinals || []);
+// heldBackOrdinals: unapplied although later ones are applied, so they do not
+// start the "everything after this is unapplied" rule above.
+const notApplied = new Set([
+  ...(canonical?.notYetAppliedOrdinals || []),
+  ...(canonical?.heldBackOrdinals || []),
+]);
 const driftBy = new Map(
   (canonical?.knownMigrationDrift?.entries || []).map((d) => [d.ordinal, d]),
 );
@@ -234,6 +239,11 @@ if (WRITE) {
       if (c.filename !== e.filename)
         fail(
           `filename drift for ordinal ${e.ordinal}: manifest ${c.filename} != ${e.filename}`,
+        );
+      // the drift check reads these from the manifest
+      if (c.notYetApplied !== e.notYetApplied)
+        fail(
+          `manifest notYetApplied for ordinal ${e.ordinal} is stale vs canonical.json — run --write`,
         );
       if ((c.productionAppliedVersion || undefined) !== e.productionAppliedVersion)
         fail(

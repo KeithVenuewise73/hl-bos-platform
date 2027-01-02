@@ -3,7 +3,9 @@ import { createServerClient } from "@supabase/ssr";
 import { newNonce, policy } from "@/lib/csp";
 
 // Public paths that never require a session.
-const PUBLIC = ["/login"];
+// Each of these works without a session: signing in, joining from an invitation
+// link and recovering a password. None of them shows anything of a salon's.
+const PUBLIC = ["/login", "/join", "/forgot", "/reset"];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC.some((p) => pathname === p || pathname.startsWith(p + "/"));

@@ -4,7 +4,7 @@
 the pgTAP-style tests in `supabase/tests/` without touching any hosted project.
 
 - `bootstrap.sql` — stand-ins for Supabase roles, `auth.users` and `auth.uid()`. Never applied to a hosted project.
-- `reset.sh [db]` — drops/creates a database and applies the platform migrations (0001–0019) and every commercial and SalonOS migration (0074-0078, 0080-0082) in order.
+- `reset.sh [db]` — drops/creates a database and applies the platform migrations (0001–0019) and every commercial and SalonOS migration (0074-0078, 0080-0083) in order.
 - `pgtap_shim.sql` + `run-tests.sh [db] [glob]` — a small subset of pgTAP so the same test files run where the extension is not installed. CI uses real pgTAP.
 
 `reset.sh` **deletes** the named database first. Both scripts refuse to run without the confirmation below, with a

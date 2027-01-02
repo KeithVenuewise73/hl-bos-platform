@@ -36,6 +36,13 @@ export interface StaffLogin {
   eligible: boolean;
 }
 
+export interface Invitation {
+  id: string;
+  email: string;
+  expiresAt: string;
+  expired: boolean;
+}
+
 export interface Day {
   date: string;
   appointments: {
