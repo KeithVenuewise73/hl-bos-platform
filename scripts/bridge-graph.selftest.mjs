@@ -20,8 +20,7 @@ test("snapshot includes only committed regular Bridge code", () => {
   try {
     mkdirSync(join(repo, "packages/ace/src"), { recursive: true });
     mkdirSync(join(repo, "scripts"));
-    const git = (...args) =>
-      execFileSync("git", args, { cwd: repo, stdio: "ignore" });
+    const git = (...args) => execFileSync("git", args, { cwd: repo, stdio: "ignore" });
     git("init");
     writeFileSync(
       join(repo, "packages/ace/src/engine.ts"),
