@@ -27,6 +27,8 @@ describe.skipIf(process.platform === "win32")("local database scripts", () => {
       stub,
       `#!/usr/bin/env bash
 echo "$*" >> "${log}"
+# Like psql, read piped SQL to the end; exiting early breaks the pipe feeding it.
+[[ "$*" == *"-f -"* ]] && cat >/dev/null
 [ -n "\${STUB_FAIL:-}" ] && [[ "$*" == *"$STUB_FAIL"* ]] && exit 3
 echo "# all 1 tests passed"
 `,
