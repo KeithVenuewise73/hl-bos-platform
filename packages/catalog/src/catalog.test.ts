@@ -98,7 +98,7 @@ describe("registry integrity", () => {
     expect(dangling, `dangling targets: ${dangling.join(", ")}`).toEqual([]);
   });
 
-  it("registers the 26 application databases and 12 edge functions", () => {
+  it("registers the 28 application databases and 13 edge functions", () => {
     // 20th: `highlight` (migration 0049, HighlightAI Football).
     // 22nd: `hype` (migration 0051, 5-Star Hype Video), unapplied.
     // 23rd: `jerseysort` (migration 0052, JerseySort AI), unapplied.
@@ -107,8 +107,8 @@ describe("registry integrity", () => {
     // 25th and 26th: `review` (migrations 0055 + 0057, photo review) and `site`
     // (migration 0056, website page switches), unapplied, with the 12th edge
     // function, media-review.
-    expect(assetsByKind(catalog, "database").length).toBe(26);
-    expect(assetsByKind(catalog, "edge_function").length).toBe(12);
+    expect(assetsByKind(catalog, "database").length).toBe(28);
+    expect(assetsByKind(catalog, "edge_function").length).toBe(13);
   });
 
   it("groups only non-empty kinds", () => {
@@ -119,11 +119,15 @@ describe("registry integrity", () => {
 describe("repository scan (ground truth)", () => {
   it("discovers the real schemas, functions, apps and packages", async () => {
     const inv = await scanRepository(REPO_ROOT);
-    expect(inv.schemas.length).toBe(24);
+    expect(inv.schemas.length).toBe(26);
     expect(inv.schemas).toContain("hype");
+    expect(inv.schemas).toContain("barberos");
+    expect(inv.schemas).toContain("transform_audit");
     expect(inv.schemas).toContain("hlvs");
     expect(inv.schemas).toContain("highlight");
     expect(inv.schemas).toContain("social");
+    expect(inv.schemas).toContain("barberos");
+    expect(inv.schemas).toContain("transform_audit");
     expect(inv.schemas).toContain("bti");
     expect(inv.schemas).toContain("intake");
     expect(inv.tables).toBeGreaterThanOrEqual(120);
@@ -165,8 +169,12 @@ describe("repository scan (ground truth)", () => {
     // verified on a disposable branch only, unapplied to production), and 0069 (AI budget
     // reservations; written and tested locally, unapplied to any project), and 0070 (product
     // lifecycle state; written and tested locally, unapplied to any project).
-    expect(inv.migrations.length).toBe(70);
+    // Plus BarberOS 0071-0073 and the 14 applied BarberOS files, then 0074-0078 (commercial
+    // modules, internal message queue, SalonOS); 0071-0078 UNAPPLIED by this repository.
+    expect(inv.migrations.length).toBe(92);
     expect(inv.edgeFunctions).toContain("ai-gateway");
+    // The one function meant to be deployed, and the only unauthenticated one.
+    expect(inv.edgeFunctions).toContain("site");
     expect(inv.edgeFunctions).not.toContain("tests");
     expect(inv.apps).toEqual(
       expect.arrayContaining(["control-center", "hl-bti", "hl-bti-alpha"]),
@@ -199,8 +207,8 @@ describe("executive metrics", () => {
     const catalog = buildCatalog();
     const inv = await scanRepository(REPO_ROOT);
     const m = metrics(catalog, completeness(catalog, inv));
-    expect(m.databases).toBe(26);
-    expect(m.edgeFunctions).toBe(12);
+    expect(m.databases).toBe(28);
+    expect(m.edgeFunctions).toBe(13);
     expect(m.sharedServices).toBeGreaterThanOrEqual(12);
     expect(m.products).toBeGreaterThanOrEqual(3);
     expect(m.reusableAssets).toBeGreaterThan(0);

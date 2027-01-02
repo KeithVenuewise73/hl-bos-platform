@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 70,
+  "count": 78,
   "migrations": [
     {
       "ordinal": 1,
@@ -564,6 +564,78 @@
       "version": "20261223100000",
       "sha256": "5092aa524f7883161477bc91b903669107d3d90ff932598aa057a714de5396fe",
       "foundation": false
+    },
+    {
+      "ordinal": 71,
+      "name": "hlbos_0071_enable_btree_gist",
+      "filename": "20261230100000_hlbos_0071_enable_btree_gist.sql",
+      "version": "20261230100000",
+      "sha256": "d7fa77058f101b78a8260558d1627ae53788c6785ef32252acf7634d34d5fde7",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 72,
+      "name": "hlbos_0072_barberos_booking",
+      "filename": "20261230100100_hlbos_0072_barberos_booking.sql",
+      "version": "20261230100100",
+      "sha256": "d2780dd8fd1f3053b75949e4d7076e2e96d7da9da4ec43f3bc45ce05b3ded2ae",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 73,
+      "name": "hlbos_0073_barberos_cockpit_api",
+      "filename": "20261230100200_hlbos_0073_barberos_cockpit_api.sql",
+      "version": "20261230100200",
+      "sha256": "2d0a2665ed82f0768790cf4b2ca865261d7191f3290993d6f131c5a818a2be3d",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 74,
+      "name": "hlbos_0074_commercial_modules",
+      "filename": "20261231100000_hlbos_0074_commercial_modules.sql",
+      "version": "20261231100000",
+      "sha256": "3b937c1cfd5e0193b7fea1eb73e24fb6a0cedbe3d6e3d028e6eee59cfab1f469",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 75,
+      "name": "hlbos_0075_comms_enqueue_internal",
+      "filename": "20261231100100_hlbos_0075_comms_enqueue_internal.sql",
+      "version": "20261231100100",
+      "sha256": "71abea432a52797a77072b09d11913b939bca755110728126137e0a1da5946e9",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 76,
+      "name": "hlbos_0076_salon_extensions",
+      "filename": "20261231120000_hlbos_0076_salon_extensions.sql",
+      "version": "20261231120000",
+      "sha256": "d55298e9e4b3438f5639a042d65c0735e8a05456100d1a7fd884efa82271e102",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 77,
+      "name": "hlbos_0077_salon_core",
+      "filename": "20261231120100_hlbos_0077_salon_core.sql",
+      "version": "20261231120100",
+      "sha256": "c6b2ab3b6e4f68928e27ffccd4572c90b3820d1b2462aabddbd0332836f92581",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 78,
+      "name": "hlbos_0078_salon_api",
+      "filename": "20261231120200_hlbos_0078_salon_api.sql",
+      "version": "20261231120200",
+      "sha256": "5439623ca1f4ccdc0660406623af0904a75828cc53d22bc53d09c1c9f2cd61d2",
+      "foundation": false,
+      "notYetApplied": true
     }
   ]
 }
