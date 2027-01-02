@@ -335,6 +335,70 @@ const ASSETS: Asset[] = [
     evidence: "apps/ats-resume-optimizer",
   },
   {
+    id: "app.shop-pages",
+    kind: "application",
+    name: "Shop Pages",
+    summary:
+      "The public server for a shop's owned_website page. Imports the same handler as the Supabase `site` function rather than copying it, so there is one implementation and one set of tests; what differs is a host that does not rewrite HTML to text/plain, and pages at /<slug> instead of /functions/v1/site/<slug>.",
+    maturity: "built_undeployed",
+    reuse: ["commercial", "reusable"],
+    owner: "Herman Legacy Digital",
+    layer: "HL-BOS",
+    key: "shop-pages",
+    location: "apps/shop-pages",
+    tags: ["public", "http", "barberos", "deployable"],
+    relationships: [
+      { kind: "consumes", to: "db.barberos" },
+      { kind: "consumes", to: "fn.site" },
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+    ],
+    evidence:
+      "A deployment was recorded on 2026-09-11 (commit a5dc6cd). Not checked since, so it is not claimed to be running. apps/shop-pages and supabase/functions/site are in this repository with their unit tests.",
+  },
+  {
+    id: "app.barbershop",
+    kind: "application",
+    name: "BarberOS (the shop's app)",
+    summary:
+      "The shop's own surface: a barber signs in and runs their page themselves. BarberOS had a capability spine, a module and a public page long before it had anywhere for the shop to stand -- PostgREST exposes only `public` and every write function lives in `barberos`. Migration 0056 is the door; this is the room behind it.",
+    maturity: "built_undeployed",
+    reuse: ["commercial"],
+    owner: "Herman Legacy Digital",
+    layer: "HL-BOS",
+    key: "barbershop",
+    location: "apps/barbershop",
+    tags: ["authenticated", "barberos", "customer-facing", "deployable"],
+    relationships: [
+      { kind: "consumes", to: "db.barberos" },
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+    ],
+    evidence:
+      "A deployment was recorded on 2026-09-13. Not checked since, so it is not claimed to be running. apps/barbershop is in this repository with unit tests and pgTAP coverage of the public.barberos_* functions it calls.",
+  },
+  {
+    id: "app.barberos-cockpit",
+    kind: "application",
+    name: "Barbershop Transformation Cockpit",
+    summary:
+      "The internal operator console for the BarberOS managed service, and the first application on this platform to call a barberos_* RPC at all: pipeline board, prospect intake, audit runs with evidence labelling, the discovery call, the catalog-bounded proposal builder, the sale, onboarding a sold shop into its own tenant, capability delivery, the shop's owned page, the client book and the retention call list. It adds NO schema of its own \u2014 it is a UI over the public.barberos_* and public.barberos_audit_* RPCs, so RLS, tenancy, permissions, audit logging and the capability catalog's honesty rules remain the only authority. What it refuses to do is the point: it cannot offer a capability the catalog has not shipped, cannot show a composite score without its coverage, cannot create a client tenant without an accepted proposal, labels every unevidenced finding as inference, and reports no revenue, traffic, ranking or message-delivery figure because this platform holds none of those.",
+    maturity: "built_undeployed",
+    reuse: ["internal_only", "reusable"],
+    owner: "Herman Legacy Digital",
+    layer: "HL-BOS",
+    key: "barberos-cockpit",
+    location: "apps/barberos-cockpit",
+    tags: ["spa", "authenticated", "internal", "operator"],
+    relationships: [
+      { kind: "uses", to: "api.barberos-audit" },
+      { kind: "uses", to: "api.barberos-cockpit" },
+      { kind: "uses", to: "db.barberos" },
+      { kind: "uses", to: "db.transform_audit" },
+      { kind: "uses", to: "svc.identity" },
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+    ],
+    evidence: "apps/barberos-cockpit (59 unit assertions in src/lib/model.test.ts)",
+  },
+  {
     id: "app.hl-bti",
     kind: "application",
     name: "HL-BTI App",
@@ -1371,6 +1435,47 @@ const ASSETS: Asset[] = [
   // APIs
   // ======================================================================
   {
+    id: "api.barberos-audit",
+    kind: "api",
+    name: "BarberOS Audit API",
+    summary:
+      "The public.barberos_audit_* RPCs over the pre-sale diagnostic. Each is SECURITY INVOKER and delegates to a transform_audit function that checks its own permission; none is granted to anon. The production migration ledger read 2026-11-04 shows the audit API (hlbos_0055 and its two repairs) applied. Two further functions, barberos_audit_my_agencies and barberos_audit_pipeline, are in migration 0073 and are NOT applied anywhere.",
+    maturity: "built_undeployed",
+    reuse: ["internal_only"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    tags: ["rpc", "internal", "unapplied"],
+    metrics: { functions: 24 },
+    relationships: [
+      { kind: "uses", to: "db.transform_audit" },
+      { kind: "uses", to: "db.barberos" },
+      { kind: "referenced_by", to: "app.barberos-cockpit" },
+    ],
+    evidence:
+      "migrations 0055 and 0073; supabase/tests/55_barberos_audit_api.sql, 56_barberos_cockpit_api.sql",
+  },
+  {
+    id: "api.barberos-cockpit",
+    kind: "api",
+    name: "BarberOS Cockpit API",
+    summary:
+      "The nine public RPCs migration 0073 adds, all SECURITY INVOKER and none granted to anon. They exist because 0049\u20130055 left the transformation workflow reachable at both ends and broken in the middle: the capability catalog was readable under RLS but unreachable (so a proposal builder could not see which capability names the honesty trigger would accept), barberos.upsert_shop had been granted to authenticated since the shop record was created and never wrapped (so the shop row an accepted proposal needs could not be created, and enable_capability refuses a tenant with no shop), and platform.provision_tenant was the same (so a sold shop had nowhere to live). barberos_provision_client is the one new business primitive: it refuses a prospect with no accepted proposal, and refuses one already onboarded. barberos_catalog reports deliverable_today per bundle, which is false for all three seeded bundles because apply_bundle is all-or-nothing. UNAPPLIED anywhere, pending CEO approval.",
+    maturity: "built_undeployed",
+    reuse: ["internal_only"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    tags: ["rpc", "internal", "unapplied"],
+    metrics: { functions: 9 },
+    relationships: [
+      { kind: "uses", to: "db.barberos" },
+      { kind: "uses", to: "db.transform_audit" },
+      { kind: "uses", to: "svc.identity" },
+      { kind: "referenced_by", to: "app.barberos-cockpit" },
+    ],
+    evidence:
+      "migration 0073; supabase/tests/56_barberos_cockpit_api.sql (75 assertions)",
+  },
+  {
     id: "api.bti-public",
     kind: "api",
     name: "BTI Public API",
@@ -1520,6 +1625,26 @@ const ASSETS: Asset[] = [
     ["Meta", "LinkedIn", "TikTok"],
   ),
   {
+    id: "fn.site",
+    kind: "edge_function",
+    name: "Shop Page Server",
+    summary:
+      "Serves a shop's published owned_website page to the public internet: one slug in, one HTML page out, plus robots.txt and a sitemap. The only unauthenticated HTTP surface in the platform (verify_jwt = false) and the only one with no third-party dependency in its serving path.",
+    maturity: "live",
+    reuse: ["reusable"],
+    owner: "Herman Legacy Platform",
+    layer: "HL-BOS",
+    key: "site",
+    location: "supabase/functions/site",
+    tags: ["edge", "public", "http", "barberos"],
+    relationships: [
+      { kind: "owned_by", to: "repo.hl-bos-platform" },
+      { kind: "consumes", to: "db.barberos" },
+    ],
+    evidence:
+      "The `site` function was found deployed when production was read on 2026-11-04, in a version older than this source. Not checked since. Needs a custom domain to serve HTML.",
+  },
+  {
     id: "fn._shared",
     kind: "edge_function",
     name: "Shared Edge Libraries",
@@ -1635,6 +1760,24 @@ const ASSETS: Asset[] = [
     1,
     "HL-BOS",
     "Public Business Transformation intake submissions (RLS-forced; anon writes via SECURITY DEFINER RPC only).",
+  ),
+  ...db(
+    "barberos",
+    "BarberOS Capability Spine + owned_website + client_crm + booking",
+    19,
+    "HL-BOS",
+    "Module catalog, prerequisites, bundles, per-tenant capability toggle, the shop record, and the two modules behind that toggle: owned_website (a page the shop owns -- hours, services, prices, address, tap-to-call, booking link) client_crm (the client, their visits, the cut that was actually given, and the rhythm they come back on) and booking (who works when, what times are free, and an appointment book in which two people can never hold the same chair), each gated table-by-table by a trigger on the capability. Thirteen of the sixteen catalogued modules remain 'planned' or 'deferred' and cannot be enabled.",
+    "live",
+    "Production migration ledger read 2026-11-04: hlbos_0048-0058 applied. Booking and the operator console API are NOT applied anywhere. No customer shop is recorded",
+  ),
+  ...db(
+    "transform_audit",
+    "Shop Transformation Analysis Tool",
+    8,
+    "HL-BOS",
+    "Pre-sale digital-presence audits: campaigns with per-campaign weighting, shop profiles layered on visibility.prospects, runs, append-only findings, confidence-gated dimension scores, recommendations and competitors.",
+    "live",
+    "Production migration ledger read 2026-11-04: hlbos_0049, 0054, 0055 and the audit API applied",
   ),
 
   ...db(
@@ -2008,6 +2151,12 @@ function db(
   tables: number,
   layer: Asset["layer"],
   summary: string,
+  // A schema that has never been applied is not `live`, and the live census is
+  // not evidence for it. Defaulting these keeps every existing call unchanged
+  // while making it impossible to add an unapplied schema as "live" by
+  // omission -- which is how `intake` came to be listed as live below.
+  maturity: Asset["maturity"] = "live",
+  evidence = "live census 2026-07-29 (100% RLS)",
 ): Asset[] {
   return [
     {
@@ -2015,7 +2164,7 @@ function db(
       kind: "database",
       name: `${name} (${schema})`,
       summary,
-      maturity: "live",
+      maturity,
       reuse: ["internal_only"],
       owner:
         layer === "HLVS"
@@ -2029,7 +2178,7 @@ function db(
       tags: ["schema", "postgres", "rls"],
       metrics: { tables },
       relationships: [{ kind: "owned_by", to: "prod.hl-bos" }],
-      evidence: "live census 2026-07-29 (100% RLS)",
+      evidence,
     },
   ];
 }
