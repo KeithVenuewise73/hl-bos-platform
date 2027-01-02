@@ -82,7 +82,8 @@ const publicUser = (u) => ({
 });
 
 async function rpc(user, fn, args) {
-  if (!/^salon_[a-z_]+$/.test(fn)) throw new Error("not an allowed function");
+  if (!/^(salon|barberos)_[a-z_]+$/.test(fn))
+    throw new Error("not an allowed function");
   const names = Object.keys(args).filter((n) => /^p_[a-z_]+$/.test(n));
   const call = `public.${fn}(${names.map((n, i) => `${n} => $${i + 1}`).join(", ")})`;
   const values = names.map((n) =>
@@ -506,6 +507,44 @@ try {
   await button(late, "Create an account").click();
   await button(late, "Accept invitation").click();
   check("and it no longer works", await seen(late, "This link could not be used"));
+
+  // a barbershop owner invites a barber from the Team page
+  const shopOwner = await makeSalon("cuts");
+  await q(
+    "insert into barberos.shops (tenant_id, shop_name) values ($1, 'Synthetic Cuts')",
+    [shopOwner.tenant],
+  );
+  const boss = await signIn(shopOwner.owner);
+  const team = `${APP}/shop/${shopOwner.tenant}/team`;
+  await boss.goto(team, { waitUntil: "networkidle" });
+  const barber = `barber-${run}@example.test`;
+  await boss.getByLabel("Staff email").fill(barber);
+  await button(boss, "Make invitation link").click();
+  await seen(boss, "Nothing was sent");
+  const barberLink = await boss.getByLabel("Invitation link").inputValue();
+  if (SHOTS)
+    await boss.screenshot({ path: `${SHOTS}/barber-team.png`, fullPage: true });
+  const hire = await fresh();
+  await hire.goto(barberLink, { waitUntil: "networkidle" });
+  await hire.getByLabel("Email").fill(barber);
+  await hire.getByLabel("Password").fill("synthetic-new-3");
+  await button(hire, "Create an account").click();
+  await button(hire, "Accept invitation").click();
+  check("the invited barber joins", await seen(hire, "You have joined"));
+  check(
+    "and is a member of that shop only",
+    (await one(
+      `select string_agg(m.tenant_id::text, ',') from identity.memberships m
+         join auth.users u on u.id = m.user_id where u.email = $1`,
+      [barber],
+    )) === shopOwner.tenant,
+  );
+  await hire.goto(team, { waitUntil: "networkidle" });
+  check(
+    "a barber cannot invite others",
+    (await seen(hire, "insufficient privilege to invite staff")) &&
+      (await hire.getByLabel("Staff email").count()) === 0,
+  );
 
   // password recovery
   const lost = await fresh();

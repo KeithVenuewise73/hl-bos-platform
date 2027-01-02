@@ -99,14 +99,17 @@ export function JoinForm() {
     </p>
   );
 
-  if (who === undefined) return <AccountShell title="Join a salon">…</AccountShell>;
+  if (who === undefined) return <AccountShell title="Join the team">…</AccountShell>;
   if (joined)
     return (
       <AccountShell title="You have joined">
         <p style={{ margin: 0 }}>
-          Ask the owner to link your login to your stylist name, so you can see your own
-          appointments.
+          Barbershop staff can open their shop now. Salon stylists also need the owner
+          to link their login to their stylist name.
         </p>
+        <a href="/" style={{ color: "#58a6ff" }}>
+          Open BarberOS
+        </a>
         <a href="/salon" style={{ color: "#58a6ff" }}>
           Open SalonOS
         </a>
@@ -114,15 +117,15 @@ export function JoinForm() {
     );
   if (token === null)
     return (
-      <AccountShell title="Join a salon">
+      <AccountShell title="Join the team">
         <p style={{ margin: 0 }}>
-          Open the invitation link your salon gave you. This page has none.
+          Open the invitation link your shop or salon gave you. This page has none.
         </p>
       </AccountShell>
     );
   if (who !== null)
     return (
-      <AccountShell title="Join a salon">
+      <AccountShell title="Join the team">
         <p style={{ margin: 0 }}>Signed in as {who}.</p>
         <button
           disabled={busy}
@@ -144,7 +147,7 @@ export function JoinForm() {
       </AccountShell>
     );
   return (
-    <AccountShell title="Join a salon">
+    <AccountShell title="Join the team">
       <p style={{ margin: 0, fontSize: 13, color: "#8b949e" }}>
         Use the email address the invitation was made for.
       </p>

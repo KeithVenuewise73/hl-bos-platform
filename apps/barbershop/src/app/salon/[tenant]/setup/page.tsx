@@ -14,6 +14,7 @@ import {
   addService,
   addStylist,
   configure,
+  inviteStaff,
   linkLogin,
   setHours,
   unlinkLogin,
@@ -220,7 +221,7 @@ export default async function Setup({
           <Empty>{inviteProblem}</Empty>
         ) : (
           <>
-            <InviteForm tenantId={tenant} />
+            <InviteForm invite={inviteStaff.bind(null, tenant)} />
             {invitations.map((i) => (
               <div
                 key={i.id}

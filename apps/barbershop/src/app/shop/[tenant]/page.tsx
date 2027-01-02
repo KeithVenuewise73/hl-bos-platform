@@ -71,6 +71,13 @@ export default async function ShopPage({
   if (!shop.capabilities.includes(OWNED_WEBSITE)) {
     return (
       <Shell email={state.email} shopName={shop.shopName}>
+        {shop.can.manageShop && (
+          <p style={{ margin: "0 0 16px" }}>
+            <a href={`/shop/${tenant}/team`} style={moduleLink}>
+              Team →
+            </a>
+          </p>
+        )}
         <Card title="Your page is not switched on">
           <Empty>
             This shop does not have the website capability enabled, so there is no page
@@ -91,6 +98,11 @@ export default async function ShopPage({
       {/* One link per module the shop actually has. A module that is off has
           no link, rather than a link to a screen that explains it is off. */}
       <p style={{ margin: "0 0 18px" }}>
+        {shop.can.manageShop && (
+          <a href={`/shop/${tenant}/team`} style={moduleLink}>
+            Team →
+          </a>
+        )}
         {shop.capabilities.includes(CLIENT_CRM) && (
           <a href={`/shop/${tenant}/clients`} style={moduleLink}>
             Clients →

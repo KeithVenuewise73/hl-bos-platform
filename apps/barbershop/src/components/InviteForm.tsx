@@ -1,19 +1,23 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { inviteStaff } from "@/app/salon/[tenant]/actions";
+import type { Result } from "@/app/shop/[tenant]/actions";
 import { Note } from "./SalonScreens";
 import { button, input } from "./ui";
 
-export function InviteForm({ tenantId }: { tenantId: string }) {
+export function InviteForm({
+  invite,
+}: {
+  invite: (email: string) => Promise<Result & { token?: string }>;
+}) {
   const [email, setEmail] = useState("");
-  const [r, setR] = useState<Awaited<ReturnType<typeof inviteStaff>> | null>(null);
+  const [r, setR] = useState<(Result & { token?: string }) | null>(null);
   const [busy, start] = useTransition();
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        start(async () => setR(await inviteStaff(tenantId, email)));
+        start(async () => setR(await invite(email)));
       }}
       style={{ display: "grid", gap: 10, marginBottom: 12 }}
     >
