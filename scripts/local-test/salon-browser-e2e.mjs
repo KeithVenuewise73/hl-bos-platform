@@ -160,8 +160,25 @@ async function makeSalon(label) {
   return { owner, tenant };
 }
 
+/** An active staff member of a salon, the way an accepted invitation leaves one. */
+async function makeStaff(label, tenant) {
+  const u = await makeUser(label);
+  users.set(u.id, u);
+  const membership = await one(
+    "insert into identity.memberships (tenant_id, user_id, status) values ($1, $2, 'active') returning id",
+    [tenant, u.id],
+  );
+  await q(
+    "insert into identity.membership_roles (membership_id, role_key) values ($1, 'staff')",
+    [membership],
+  );
+  return u;
+}
+
 const a = await makeSalon("alpha");
 const other = await makeSalon("bravo");
+const staff = await makeStaff("kim-login", a.tenant);
+const otherStaff = await makeStaff("bravo-staff", other.tenant);
 const d1 = await one(
   "select (((now() at time zone 'America/New_York')::date + 7))::text",
 );
@@ -299,6 +316,79 @@ try {
   await button(row(), "Confirm cancellation").click();
   check("cancelling is confirmed", await seen(page, "Cancelled."));
   check("and keeps the row", (await appts())[0].status === "cancelled");
+
+  // a second stylist with a client of their own
+  await load(setup);
+  await page.getByLabel("Stylist name").fill("Lee");
+  await page.getByRole("checkbox", { name: "Cut" }).check();
+  await button(page, "Add stylist").click();
+  await seen(page, "Stylist added.");
+  await load(setup);
+  const lee = page.locator("form", {
+    has: page.locator(
+      `input[name="stylist"][value="${await one("select id from salon.stylists where tenant_id = $1 and display_name = 'Lee'", [a.tenant])}"]`,
+    ),
+  });
+  for (const d of ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])
+    await lee.first().getByRole("checkbox", { name: d }).check();
+  await lee.first().getByRole("button", { name: "Save hours" }).click();
+  await seen(page, "Hours saved.");
+  const leeId = await one(
+    "select id from salon.stylists where tenant_id = $1 and display_name = 'Lee'",
+    [a.tenant],
+  );
+  await load(`${APP}/salon/${a.tenant}?date=${d1}&service=${service}&stylist=${leeId}`);
+  await who(page, "Lee Client");
+  await button(page, "15:00").click();
+  await seen(page, "Booked.");
+  await load(
+    `${APP}/salon/${a.tenant}?date=${d1}&service=${service}&stylist=${stylist}`,
+  );
+  await who(page, "Kim Client");
+  await button(page, "16:00").click();
+  await seen(page, "Booked.");
+
+  const staffPage = await signIn(staff);
+  const visit = () => staffPage.goto(book, { waitUntil: "networkidle" });
+  const shows = async (name) =>
+    (await staffPage.locator(`[data-appointment="${name}"]`).count()) > 0;
+  await visit();
+  check(
+    "staff see no appointments before their login is linked",
+    !(await shows("Kim Client")) && !(await shows("Lee Client")),
+  );
+  await staffPage.goto(setup, { waitUntil: "networkidle" });
+  check(
+    "staff cannot open the setup",
+    await seen(staffPage, "Only an owner or admin can change the setup."),
+  );
+
+  await load(setup);
+  const kimLogin = page.locator('[data-login="Kim"]');
+  const options = await kimLogin.locator("option").allTextContents();
+  check(
+    "only this salon's staff are offered",
+    options.includes(staff.email) && !options.includes(otherStaff.email),
+    options.join(),
+  );
+  await kimLogin.getByLabel("Staff login for Kim").selectOption({ label: staff.email });
+  await button(kimLogin, "Link login").click();
+  check("the owner links the login", await seen(page, "Login linked."));
+  if (SHOTS)
+    await page.screenshot({ path: `${SHOTS}/salon-login.png`, fullPage: true });
+  await visit();
+  check("the linked stylist sees their own appointment", await shows("Kim Client"));
+  check("and not a colleague's", !(await staffPage.content()).includes("Lee Client"));
+
+  await load(setup);
+  await button(page.locator('[data-login="Kim"]'), "Unlink login").click();
+  check("the owner unlinks it", await seen(page, "Login unlinked."));
+  await visit();
+  check("and the staff member no longer sees it", !(await shows("Kim Client")));
+  check(
+    "no appointment was lost by linking or unlinking",
+    (await appts()).length === 4,
+  );
 
   const intruder = await signIn(other.owner);
   await intruder.goto(book, { waitUntil: "networkidle" });

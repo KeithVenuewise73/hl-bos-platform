@@ -1,9 +1,16 @@
 import { openSalon } from "@/lib/salon-page";
-import { call, dollars, type Board } from "@/lib/salon";
+import { call, dollars, type Board, type StaffLogin } from "@/lib/salon";
 import { Card, Empty, input } from "@/components/ui";
 import { ActionForm } from "@/components/SalonScreens";
 import { SalonShell } from "@/components/SalonShell";
-import { addService, addStylist, configure, setHours } from "../actions";
+import {
+  addService,
+  addStylist,
+  configure,
+  linkLogin,
+  setHours,
+  unlinkLogin,
+} from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +47,16 @@ export default async function Setup({
       </SalonShell>
     );
   }
+  let logins: StaffLogin[] = [];
+  let loginProblem: string | null = null;
+  try {
+    logins = await call<StaffLogin[]>(client, "salon_staff_logins", {
+      p_tenant: tenant,
+    });
+  } catch (e) {
+    loginProblem = (e as Error).message;
+  }
+  const free = logins.filter((l) => l.stylistId === null && l.eligible);
   return (
     <SalonShell title={salon.name}>
       <p>
@@ -178,6 +195,65 @@ export default async function Setup({
           </ActionForm>
         </Card>
       ))}
+      <Card
+        title="Staff logins"
+        sub="A stylist sees their own appointments only after their login is linked."
+      >
+        {loginProblem !== null ? (
+          <Empty>{loginProblem}</Empty>
+        ) : board.stylists.length === 0 ? (
+          <Empty>Add a stylist first.</Empty>
+        ) : (
+          board.stylists.map((st) => {
+            const linked = logins.find((l) => l.stylistId === st.id);
+            return (
+              <div
+                key={st.id}
+                data-login={st.name}
+                style={{ borderTop: "1px solid #21262d", padding: "10px 0" }}
+              >
+                <p style={{ margin: "0 0 8px", fontSize: 14 }}>
+                  {st.name}:{" "}
+                  {linked === undefined
+                    ? "no login linked"
+                    : `${linked.email ?? "a login with no email"}${
+                        linked.eligible ? "" : " (no longer active staff)"
+                      }`}
+                </p>
+                {linked === undefined && free.length === 0 ? (
+                  <Empty>
+                    No unlinked staff login. This app cannot invite staff yet.
+                  </Empty>
+                ) : (
+                  <ActionForm
+                    action={(linked === undefined ? linkLogin : unlinkLogin).bind(
+                      null,
+                      tenant,
+                    )}
+                    submit={linked === undefined ? "Link login" : "Unlink login"}
+                  >
+                    <input type="hidden" name="stylist" value={st.id} />
+                    {linked === undefined && (
+                      <select
+                        aria-label={`Staff login for ${st.name}`}
+                        name="membership"
+                        style={input}
+                      >
+                        <option value="">Choose a staff login</option>
+                        {free.map((l) => (
+                          <option key={l.membershipId} value={l.membershipId}>
+                            {l.email ?? l.membershipId}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </ActionForm>
+                )}
+              </div>
+            );
+          })
+        )}
+      </Card>
     </SalonShell>
   );
 }

@@ -27,6 +27,15 @@ export interface Board {
   }[];
 }
 
+/** A staff member who can be tied to a stylist. Owners and admins only. */
+export interface StaffLogin {
+  membershipId: string;
+  email: string | null;
+  stylistId: string | null;
+  /** False once the person is no longer active staff; the link can still be removed. */
+  eligible: boolean;
+}
+
 export interface Day {
   date: string;
   appointments: {

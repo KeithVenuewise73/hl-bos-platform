@@ -174,3 +174,29 @@ export async function setHours(tenantId: string, form: FormData): Promise<Result
     return days.length === 0 ? "No working days saved." : "Hours saved.";
   });
 }
+
+export async function linkLogin(tenantId: string, form: FormData): Promise<Result> {
+  return run(tenantId, async (c) => {
+    const stylist = text(form, "stylist");
+    const membership = text(form, "membership");
+    need(isId(stylist) && isId(membership), "Choose a staff login.");
+    await call(c, "salon_link_stylist_login", {
+      p_tenant: tenantId,
+      p_stylist: stylist,
+      p_membership: membership,
+    });
+    return "Login linked. No invitation or message was sent.";
+  });
+}
+
+export async function unlinkLogin(tenantId: string, form: FormData): Promise<Result> {
+  return run(tenantId, async (c) => {
+    const stylist = text(form, "stylist");
+    need(isId(stylist), "Choose a stylist.");
+    await call(c, "salon_unlink_stylist_login", {
+      p_tenant: tenantId,
+      p_stylist: stylist,
+    });
+    return "Login unlinked. Appointments are unchanged.";
+  });
+}
