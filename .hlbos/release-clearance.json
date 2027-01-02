@@ -1,0 +1,6 @@
+{
+  "$comment": "Read by scripts/check-release-gate.mjs. Empty means `supabase db push` is blocked. Fill in only from work actually done; see docs/runbooks/release-gate.md.",
+  "projectRef": "mvvtngiopdrgiedjmhfb",
+  "sqlEquivalence": { "verified": [] },
+  "rehearsal": null
+}
