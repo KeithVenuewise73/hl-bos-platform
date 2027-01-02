@@ -24,6 +24,7 @@ export default async function BookPage({
     barber?: string;
     service?: string;
     client?: string;
+    moved?: string;
   }>;
 }) {
   const { tenant } = await params;
@@ -136,8 +137,17 @@ export default async function BookPage({
             name="date"
             defaultValue={date}
             style={{ ...input, width: 180 }}
-          />
+          />{" "}
+          <button type="submit" style={{ ...input, width: "auto", cursor: "pointer" }}>
+            Show day
+          </button>
         </form>
+
+        {q.moved !== undefined && (
+          <p role="status" style={{ fontSize: 13, color: "#3fb950" }}>
+            Moved to this day. No message was sent to the customer.
+          </p>
+        )}
 
         {sheet === null || sheet.appointments.length === 0 ? (
           <Empty>Nothing in the book for this day.</Empty>
@@ -191,6 +201,8 @@ export default async function BookPage({
                 tenantId={tenant}
                 appointment={a}
                 mayManage={shop.can.takeBookings}
+                date={date}
+                barbers={working}
               />
             </div>
           ))

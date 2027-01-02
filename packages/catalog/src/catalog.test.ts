@@ -170,8 +170,9 @@ describe("repository scan (ground truth)", () => {
     // reservations; written and tested locally, unapplied to any project), and 0070 (product
     // lifecycle state; written and tested locally, unapplied to any project).
     // Plus BarberOS 0071-0073 and the 14 applied BarberOS files, then 0074-0078 (commercial
-    // modules, internal message queue, SalonOS); 0071-0078 UNAPPLIED by this repository.
-    expect(inv.migrations.length).toBe(92);
+    // modules, internal message queue, SalonOS) and 0079 (BarberOS reschedule and safe retry);
+    // 0071-0079 UNAPPLIED by this repository.
+    expect(inv.migrations.length).toBe(93);
     expect(inv.edgeFunctions).toContain("ai-gateway");
     // The one function meant to be deployed, and the only unauthenticated one.
     expect(inv.edgeFunctions).toContain("site");

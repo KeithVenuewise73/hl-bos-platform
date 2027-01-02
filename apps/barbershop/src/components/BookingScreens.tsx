@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { money, type Appointment, type Barber, type TimeOff } from "@/lib/booking";
 import {
   cancelBooking,
   completeBooking,
   markNoShow,
+  moveBooking,
   takeBooking,
 } from "@/app/shop/[tenant]/book/actions";
 import {
@@ -102,20 +104,32 @@ const chip: React.CSSProperties = {
   fontSize: 13,
 };
 
-/** Cancel, finish, or record that nobody turned up. */
+/** Move, cancel, finish, or record that nobody turned up. */
 export function AppointmentActions({
   tenantId,
   appointment,
   mayManage,
+  date,
+  barbers,
 }: {
   tenantId: string;
   appointment: Appointment;
   mayManage: boolean;
+  /** The day being shown, in the shop's calendar. */
+  date: string;
+  barbers: Barber[];
 }) {
   const [r, setR] = useState<Result | null>(null);
   const [busy, start] = useTransition();
   const [reason, setReason] = useState("");
   const [asking, setAsking] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const router = useRouter();
+  const [to, setTo] = useState({
+    date,
+    time: appointment.localTime,
+    barber: appointment.barberId,
+  });
 
   // A control that cannot do its job is worse than no control: a barber
   // without booking.manage is shown the appointment and not the buttons.
@@ -137,7 +151,20 @@ export function AppointmentActions({
       <button
         disabled={busy}
         style={{ ...button(!busy, "#30363d"), padding: "5px 10px", fontSize: 13 }}
-        onClick={() => setAsking((a) => !a)}
+        onClick={() => {
+          setAsking(false);
+          setMoving((m) => !m);
+        }}
+      >
+        Move
+      </button>{" "}
+      <button
+        disabled={busy}
+        style={{ ...button(!busy, "#30363d"), padding: "5px 10px", fontSize: 13 }}
+        onClick={() => {
+          setMoving(false);
+          setAsking((a) => !a);
+        }}
       >
         Cancel
       </button>{" "}
@@ -150,6 +177,66 @@ export function AppointmentActions({
       >
         No-show
       </button>
+      {moving && (
+        <div style={{ marginTop: 8 }}>
+          <input
+            type="date"
+            aria-label="New day"
+            style={{ ...input, width: 170, display: "inline-block" }}
+            value={to.date}
+            onChange={(e) => setTo({ ...to, date: e.target.value })}
+          />{" "}
+          <input
+            type="time"
+            aria-label="New time"
+            style={{ ...input, width: 110, display: "inline-block" }}
+            value={to.time}
+            onChange={(e) => setTo({ ...to, time: e.target.value })}
+          />{" "}
+          <select
+            aria-label="Barber"
+            style={{ ...input, width: 160, display: "inline-block" }}
+            value={to.barber}
+            onChange={(e) => setTo({ ...to, barber: e.target.value })}
+          >
+            {/* A retired barber's booking must show whose it is, not the
+                first name in the list. */}
+            {!barbers.some((b) => b.id === appointment.barberId) && (
+              <option value={appointment.barberId}>{appointment.barberName}</option>
+            )}
+            {barbers.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.displayName}
+              </option>
+            ))}
+          </select>{" "}
+          <button
+            disabled={busy}
+            style={button(!busy, "#30363d")}
+            onClick={() =>
+              start(async () => {
+                const res = await moveBooking(
+                  tenantId,
+                  appointment.id,
+                  to.barber,
+                  to.date,
+                  to.time,
+                );
+                setR(res);
+                if (!res.ok) return;
+                setMoving(false);
+                // Follow it to its new day, so the confirmation is not lost
+                // with the row that just left this one.
+                if (to.date !== date) {
+                  router.push(`/shop/${tenantId}/book?date=${to.date}&moved=1`);
+                }
+              })
+            }
+          >
+            Confirm new time
+          </button>
+        </div>
+      )}
       {asking && (
         <div style={{ marginTop: 8 }}>
           <input

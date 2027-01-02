@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 78,
+  "count": 79,
   "migrations": [
     {
       "ordinal": 1,
@@ -634,6 +634,15 @@
       "filename": "20261231120200_hlbos_0078_salon_api.sql",
       "version": "20261231120200",
       "sha256": "5439623ca1f4ccdc0660406623af0904a75828cc53d22bc53d09c1c9f2cd61d2",
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 79,
+      "name": "hlbos_0079_barberos_reschedule",
+      "filename": "20261231130000_hlbos_0079_barberos_reschedule.sql",
+      "version": "20261231130000",
+      "sha256": "ebefa98eb1f763f1700b123e883ed94285d0395e56322e6bd7da5510328044cf",
       "foundation": false,
       "notYetApplied": true
     }

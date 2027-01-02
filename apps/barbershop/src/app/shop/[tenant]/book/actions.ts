@@ -5,7 +5,7 @@ import { connect } from "@/lib/supabase";
 import type { Result } from "@/app/shop/[tenant]/actions";
 
 /**
- * Taking, cancelling and finishing appointments.
+ * Taking, moving, cancelling and finishing appointments.
  *
  * Thin on purpose: the database decides every one of these, and its refusals
  * are already sentences a barber can act on -- "Marcus is already booked at
@@ -75,7 +75,35 @@ export async function cancelBooking(
     if (res.error !== null) throw new Error(res.error.message);
     // The database reports whether anything actually changed, so the screen
     // can tell "cancelled" from "it already was".
-    return res.data === true ? "Cancelled." : "That was already cancelled.";
+    // Nothing in this app sends messages, and the barber has to know that.
+    return res.data === true
+      ? "Cancelled. No message was sent to the customer."
+      : "That was already cancelled.";
+  });
+}
+
+/** `date` and `time` are the shop's own clock; the database converts them. */
+export async function moveBooking(
+  tenantId: string,
+  id: string,
+  barberId: string,
+  date: string,
+  time: string,
+): Promise<Result> {
+  return run(tenantId, async (c) => {
+    if (!UUID.test(barberId)) throw new Error("Choose a barber first.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
+      throw new Error("Choose the new day and time.");
+    }
+    const res = (await c.rpc("barberos_reschedule", {
+      p_id: id,
+      p_local_start: `${date}T${time}:00`,
+      p_barber: barberId,
+    })) as { data: unknown; error: { message: string } | null };
+    if (res.error !== null) throw new Error(res.error.message);
+    return res.data === true
+      ? `Moved to ${date} at ${time}. No message was sent to the customer.`
+      : "It is already at that time.";
   });
 }
 

@@ -32,7 +32,7 @@ Sources: `claude/shop-transformation-barber-os-ntwb2n` (f85577d) and
 
 - Nothing is hosted, deployed or applied. Production's ledger was last read on 2026-11-04; read it again before
   applying anything.
-- 13 of the 16 capabilities are unbuilt. `/book` has no reschedule. Nothing sends SMS or email.
+- 13 of the 16 capabilities are unbuilt. `/book` reschedules since 0079 (see [04-first-release.md](./04-first-release.md)). Nothing sends SMS or email.
 - The Control Center and the console both offer the audit, discovery call and proposal. Retiring one is a
   product decision still to be made.
 - SalonOS and its shared services follow as `0074`-`0078`, with later timestamps. None is applied by this repository change.
