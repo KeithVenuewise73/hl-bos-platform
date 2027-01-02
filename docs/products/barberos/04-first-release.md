@@ -55,20 +55,52 @@ A staff-operated appointment book, used by people signed in to their own shop.
 The three defects listed here before (simultaneous identical booking, a lost "rescheduled" notice after moving back
 and forth, shared contact renaming a customer) were reproduced and fixed in migration 0080. Migration 0081 adds the
 `public.salon_*` API, and the shop app now has staff screens at `/salon`: setup, day book, book, move, cancel, done.
-Both migrations are **unapplied**. The blockers above apply to SalonOS too.
+Migration 0082 lets an owner or admin link a stylist to an existing staff login, and unlink it. A linked stylist sees
+and changes only their own appointments. All three migrations are **unapplied**. The blockers above apply to SalonOS too.
 
-Evidence: pgTAP 76 and 80; `scripts/local-test/salon-concurrency.mjs` (two database sessions);
+Evidence: pgTAP 76, 80 and 82; `scripts/local-test/salon-concurrency.mjs` (two database sessions);
 `scripts/local-test/salon-browser-e2e.mjs` (stand-in sign-in and API, synthetic data).
 
 Not built or not verified for SalonOS:
 
 - No customer self-booking, payments or message sending. With the notifications module, notices are recorded and stay
   queued; no provider is connected.
-- A new stylist is not linked to a staff login, so staff without manager rights see no appointments.
+- A staff login must already exist: it can be linked, not invited. Until it is linked, that person sees no
+  appointments. Staff in an employee salon can still read a customer's visit history (all stylists) through
+  `salon.customer_history`; it has no `public` wrapper or screen.
 - No customer list, history or edit screen. A differently spelled name with the same phone makes a second record, and
   there is no merge.
 - No staff invitation or password reset.
 - The screens live inside the BarberOS app, and the sign-in page still says BarberOS.
+
+## Staff onboarding and password recovery: proposed design, not built
+
+Nothing here has sent an invitation or a message.
+
+- **Invite:** the owner or admin enters an email and role in the shop app. It records a row in `identity.invitations`
+  (the table and `identity.accept_invitation` exist since 0006; no screen creates or accepts one, and who may insert
+  the row still has to be checked). The person signs in or signs up, accepts, and the owner links the stylist.
+- **Delivery, first release:** the screen shows the one-time acceptance link for the owner to hand over in person. This
+  needs no message provider and no spend. Emailing it is a later, separately approved step.
+- **Password recovery:** Supabase's built-in reset (already used by `apps/herman-legacy-digital`) behind a "Forgot
+  password" link and a set-password page. It sends a real email when run against a hosted project, so it needs a
+  confirmed redirect address, a sender decision and an approved live test.
+- **Offboarding:** suspending the membership ends access at once (pgTAP 82). The stylist link stays listed so it can be
+  removed.
+
+## Production ledger: what has been seen
+
+Reported by the supervisor from a read-only connector query on 2027-01-02. The engineering session did not see the
+ledger itself.
+
+| Reported                                                    | Against this repository                                              |
+| ----------------------------------------------------------- | -------------------------------------------------------------------- |
+| BarberOS 0048-0058 and audit 0055, r01, r02 are present     | Matches `productionSideLineage` in `.hlbos/canonical.json` by intent |
+| Newest entry named: `20261203092251 hlbos_0061_review_shop` | The repository file is `20261201120000`: a version mismatch          |
+| No `20261230`/`20261231` entries                            | Matches: 0071 onwards are listed as unapplied                        |
+
+Open: repository 0062-0070 are dated 2026-12-16 to 2026-12-23, and are not listed as unapplied. If `20261203092251`
+is the newest ledger entry, they are not in production. Needed before any apply: the full ledger as version and name.
 
 ## Release order, for review
 

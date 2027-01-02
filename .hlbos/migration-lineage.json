@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "sourceDir": "supabase/migrations",
   "canonicalRepository": "KeithVenuewise73/hl-bos-platform",
-  "count": 81,
+  "count": 82,
   "migrations": [
     {
       "ordinal": 1,
@@ -652,7 +652,8 @@
       "filename": "20261231140000_hlbos_0080_salon_booking_fixes.sql",
       "version": "20261231140000",
       "sha256": "d0b4536c0172474bc69907a07a081b1c6a97357f99782101d894ffbd2c6a9395",
-      "foundation": false
+      "foundation": false,
+      "notYetApplied": true
     },
     {
       "ordinal": 81,
@@ -660,7 +661,17 @@
       "filename": "20261231140100_hlbos_0081_salon_public_api.sql",
       "version": "20261231140100",
       "sha256": "4e40c848a27c771a0c2d62d2b2ad4ac7a001a0f1ba3aa862c33cdf883661fc7f",
-      "foundation": false
+      "foundation": false,
+      "notYetApplied": true
+    },
+    {
+      "ordinal": 82,
+      "name": "hlbos_0082_salon_staff_logins",
+      "filename": "20261231150000_hlbos_0082_salon_staff_logins.sql",
+      "version": "20261231150000",
+      "sha256": "0dc44f2a1db7f83926e0887b94b13f923a626f8254a3320f5a6ae738e614604e",
+      "foundation": false,
+      "notYetApplied": true
     }
   ]
 }
