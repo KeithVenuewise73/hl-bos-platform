@@ -13,7 +13,8 @@
 //   4. the canonical registry (.hlbos/canonical.json) is well-formed and names
 //      exactly one authoritative production project,
 //   5. the manifest's foundation / not-yet-applied / known-drift metadata stays
-//      in sync with the canonical registry.
+//      in sync with the canonical registry,
+//   6. every migration after the first unapplied one is also listed unapplied.
 //
 // Usage:
 //   node scripts/check-lineage.mjs           # verify (CI). Exit 1 on violation.
@@ -52,8 +53,31 @@ const files = readdirSync(MIGR_DIR)
   .filter((f) => f.endsWith(".sql"))
   .sort();
 
+// Applied-in-production migrations that predate this lineage's numbering. Pinned
+// by content: see productionSideLineage in .hlbos/canonical.json.
+const side = new Map();
+try {
+  for (const e of readJson(CANONICAL).productionSideLineage?.entries || [])
+    side.set(e.filename, e.sha256);
+} catch {
+  // Reported by the canonical registry check below.
+}
+for (const [filename, expected] of side) {
+  if (!files.includes(filename)) {
+    fail(`productionSideLineage lists a missing file: ${filename}`);
+    continue;
+  }
+  const actual = sha256(readFileSync(path.join(MIGR_DIR, filename)));
+  if (actual !== expected) fail(`applied production migration was edited: ${filename}`);
+}
+
 const parsed = [];
+const versions = new Set();
 for (const filename of files) {
+  const stamp = filename.slice(0, 14);
+  if (versions.has(stamp)) fail(`duplicate version identifier: ${stamp}`);
+  versions.add(stamp);
+  if (side.has(filename)) continue;
   const m = FILE_RE.exec(filename);
   if (!m) {
     fail(
@@ -124,6 +148,16 @@ if (canonical) {
     fail(
       `authoritative production projectRef ${authProd[0].projectRef} != canonicalProjectRef ${canonical.canonicalProjectRef}`,
     );
+  // Nothing after an unapplied migration can be recorded as applied: a new
+  // file left off the list would read as already in production.
+  const pending = new Set(canonical.notYetAppliedOrdinals || []);
+  const first = Math.min(...pending);
+  for (const p of parsed) {
+    if (p.ordinal > first && !pending.has(p.ordinal))
+      fail(
+        `ordinal ${p.ordinal} follows unapplied ${first} but is not in notYetAppliedOrdinals`,
+      );
+  }
   // known-drift sanity: each entry's repoVersion must equal the current file version.
   for (const d of canonical.knownMigrationDrift?.entries || []) {
     const p = parsed.find((x) => x.ordinal === d.ordinal);
@@ -137,7 +171,12 @@ if (canonical) {
 
 // ---- build enriched manifest entries (files + canonical metadata) --------
 const foundation = new Set(canonical?.foundationOrdinals || []);
-const notApplied = new Set(canonical?.notYetAppliedOrdinals || []);
+// heldBackOrdinals: unapplied although later ones are applied, so they do not
+// start the "everything after this is unapplied" rule above.
+const notApplied = new Set([
+  ...(canonical?.notYetAppliedOrdinals || []),
+  ...(canonical?.heldBackOrdinals || []),
+]);
 const driftBy = new Map(
   (canonical?.knownMigrationDrift?.entries || []).map((d) => [d.ordinal, d]),
 );
@@ -200,6 +239,11 @@ if (WRITE) {
       if (c.filename !== e.filename)
         fail(
           `filename drift for ordinal ${e.ordinal}: manifest ${c.filename} != ${e.filename}`,
+        );
+      // the drift check reads these from the manifest
+      if (c.notYetApplied !== e.notYetApplied)
+        fail(
+          `manifest notYetApplied for ordinal ${e.ordinal} is stale vs canonical.json — run --write`,
         );
       if ((c.productionAppliedVersion || undefined) !== e.productionAppliedVersion)
         fail(
