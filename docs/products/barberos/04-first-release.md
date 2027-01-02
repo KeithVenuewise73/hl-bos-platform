@@ -30,8 +30,7 @@ A staff-operated appointment book, used by people signed in to their own shop.
 
 ## Release blockers
 
-1. **Production migration ledger unverified.** Read-only check attempted 2027-01-01: the Supabase access token
-   available to the engineering session was rejected (HTTP 401). Do not apply anything until it has been read.
+1. **Production migration ledger not reconciled.** See below.
 2. **Migrations unapplied:** 0071-0073 and 0079 are needed by this release and are not applied by this repository.
    0074-0078 sit between them in the sequence and need their own apply decision.
 3. **Hosting unconfirmed.** The shop app's README records a 2026-09-13 deployment on a host since retired. No current
@@ -88,19 +87,11 @@ Built and exercised only against the local stand-in. Nothing has sent an invitat
 - Both are on the salon screens; barbershop owners have no invite screen.
 - **Offboarding:** suspending the membership ends access at once (pgTAP 82 and 83).
 
-## Production ledger: what has been seen
+## Production ledger
 
-Reported by the supervisor from a read-only connector query on 2027-01-02. The engineering session did not see the
-ledger itself.
-
-| Reported                                                    | Against this repository                                              |
-| ----------------------------------------------------------- | -------------------------------------------------------------------- |
-| BarberOS 0048-0058 and audit 0055, r01, r02 are present     | Matches `productionSideLineage` in `.hlbos/canonical.json` by intent |
-| Newest entry named: `20261203092251 hlbos_0061_review_shop` | The repository file is `20261201120000`: a version mismatch          |
-| No `20261230`/`20261231` entries                            | Matches: 0071 onwards are listed as unapplied                        |
-
-Open: repository 0062-0070 are dated 2026-12-16 to 2026-12-23, and are not listed as unapplied. If `20261203092251`
-is the newest ledger entry, they are not in production. Needed before any apply: the full ledger as version and name.
+**Not reconciled.** Do not apply any migration, run `supabase db push` or repair the migration history until the ledger
+has been compared row by row with this repository and the comparison reviewed. The detail is not kept in this public
+repository.
 
 ## Release order, for review
 
